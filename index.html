@@ -5825,7 +5825,7 @@ function chBridge(nx, dl) {
     d.onclick = go; setTimeout(go, 3400);
   }, dl == null ? 900 : dl);
 }
-function swExit() { SBH.on = false; SW.gf = null; if (THM.on) thmToggle(false); P.lad = null; if (P.a) P.a.dk = null; { for (const id of ['sbTop', 'sbFx']) { const t = $(id); if (t) t.remove(); } } hfxClear(); CINE.t = 0; CINE.w = 0; snowPts.visible = true; if (VW.m !== 3 && SW.act === 112 && JN.fpAuto) { JN.fpAuto = false; vwSet(3); } enxClear(); FLR.on = false; FLC = 0; FXY = 0; scExit(); rdHeatClear(); if (VEH.cur) vehExit(); engine(false); SW.on = false; clearWorld(); smokeClear(); swHudRestore(); snowGeo.setDrawRange(0, SNOW_N); }
+function swExit() { SBH.on = false; SW.gf = null; if (DQ.shEvery === 4 && DQ.lv < 3) { DQ.shEvery = 1; renderer.shadowMap.autoUpdate = true; } if (THM.on) thmToggle(false); P.lad = null; if (P.a) P.a.dk = null; { for (const id of ['sbTop', 'sbFx']) { const t = $(id); if (t) t.remove(); } } hfxClear(); CINE.t = 0; CINE.w = 0; snowPts.visible = true; if (VW.m !== 3 && SW.act === 112 && JN.fpAuto) { JN.fpAuto = false; vwSet(3); } enxClear(); FLR.on = false; FLC = 0; FXY = 0; scExit(); rdHeatClear(); if (VEH.cur) vehExit(); engine(false); SW.on = false; clearWorld(); smokeClear(); swHudRestore(); snowGeo.setDrawRange(0, SNOW_N); }
 function swRadar(X, Y, k) {
   if (SW_DEF[SW.act].radar) { SW_DEF[SW.act].radar(X, Y, k); const X0 = SW_DEF[SW.act].extract; rx.strokeStyle = '#4fb6ff'; rx.lineWidth = 2; rx.beginPath(); rx.arc(X(X0[0]), Y(X0[1]), 3.2 * k, 0, TAU); rx.stroke(); return; }
   rx.fillStyle = 'rgba(30,70,110,.5)'; rx.fillRect(X(-36), Y(-40), 9.6 * k, 80 * k);
@@ -14480,7 +14480,7 @@ function dqApply() {
   renderer.setPixelRatio(pr); resize(); if (BLOOM.c) { BLOOM.c.setPixelRatio(pr); BLOOM.c.setSize(innerWidth, innerHeight); }
   if (ART.bloom) ART.bloom.enabled = lv < 2;
   // 그림자를 아예 끄면 모든 재질을 다시 만들어 몇 초 멈춘다 → 끄지 않고, 낮은 단계에선 그림자 지도를 3장에 한 번만 다시 그린다
-  DQ.shEvery = lv >= 3 ? 3 : 1; renderer.shadowMap.autoUpdate = DQ.shEvery === 1;
+  DQ.shEvery = lv >= 3 ? 3 : 1; if (SW.on && SW.act === 2027) DQ.shEvery = Math.max(4, lv >= 3 ? 6 : 4); renderer.shadowMap.autoUpdate = DQ.shEvery === 1;
   try { localStorage.setItem('uw_dq', String(lv)); } catch (e) {}
 }
 function dqTick() {
@@ -15813,7 +15813,7 @@ function sbModel(k) {
 }
 // fit: {h} 높이 맞춤 · {w} 폭 맞춤 · {s:[x,y,z]} 크기 직접. 앞면은 모델의 +z, ry로 돌린다
 function sbPut(k, x, z, ry, fit, hide, y) {
-  const root = SW.g;
+  const root = SW.g; for (const b of hide || []) if (b) b.userData.noMerge = 1; // 모델이 오면 숨길 자리표시 상자는 합치지 않는다
   sbModel(k).then((m) => { if (!m || SW.g !== root) return; const o = m.clone(), sz = m.userData.sz;
     if (fit.s) o.scale.set(fit.s[0] / sz.x, fit.s[1] / sz.y, fit.s[2] / sz.z); else o.scale.setScalar(fit.h ? fit.h / sz.y : fit.w / sz.x);
     o.position.set(x, y != null ? y : z < -10.05 ? -SBH.H : 0, z); o.rotation.y = ry || 0; root.add(o); for (const b of hide || []) if (b) b.visible = false; });
@@ -15926,9 +15926,38 @@ function sbBuild() {
   for (let i = 0; i < 10; i++) decal(pick([0, 1, 3]), rand(-18, 18), rand(-30, 22), rand(0.8, 1.6), null, 0.18, SW.g);
   for (let i = sec1; i < SW.g.children.length; i++) { const o = SW.g.children[i]; o.position.y += sbH(o.position.x, o.position.z) || (o.position.z < -10 ? -HB : 0); }
   sbDecks(); // 사다리·지붕(제자리 높이로 따로 놓음)
+  sbMerge(); // 움직이지 않는 상자·바닥·벽을 재질별로 한 덩어리로 (그리기 호출 1100 → 수백)
+}
+// 정적 상자 합치기: 같은 모양의 재질끼리 묶어 위치를 굳힌 한 메시로. 내장 그래픽에서 버벅임의 주원인(그리기 호출)을 줄인다
+// 지하역은 해 그림자가 거의 움직이지 않는다: 그림자 지도는 4장에 한 번만 다시 그리고, 화면 배율은 1.25배까지만
+function sbPerf() { DQ.shEvery = Math.max(DQ.shEvery || 1, 4); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; const pr = Math.min(renderer.getPixelRatio(), 1.25); if (pr < renderer.getPixelRatio()) { renderer.setPixelRatio(pr); resize(); if (BLOOM.c) { BLOOM.c.setPixelRatio(pr); BLOOM.c.setSize(innerWidth, innerHeight); } } }
+function sbMerge() {
+  const g = SW.g; g.updateMatrixWorld(true);
+  for (const o of SW.obst) if (o.m && o.top == null) o.top = o.m.position.y + (o.hh || 0);
+  const sig = (m) => { if (m.transparent || m.userData && Object.keys(m.userData).length || (m.emissive && m.emissive.getHex()) || m.onBeforeCompile && m.onBeforeCompile.toString().length > 40) return m.uuid; return [m.type, m.color ? m.color.getHex() : 0, m.map ? m.map.uuid : '', m.roughness, m.metalness, m.side, m.toneMapped].join('|'); };
+  const groups = new Map(), drop = [];
+  for (const o of g.children) {
+    if (!o.isMesh || Array.isArray(o.material) || o.renderOrder || o.isSkinnedMesh || o.isInstancedMesh || o.userData.noMerge) continue; const ge = o.geometry, at = ge.attributes;
+    if (!ge.index || !at.position || !at.normal || !at.uv || Object.keys(at).length !== 3 || ge.morphAttributes.position) continue;
+    if (!o.visible) { drop.push(o); continue; }
+    const k = sig(o.material) + '|' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0); let L = groups.get(k); if (!L) groups.set(k, L = { m: o.material, cs: o.castShadow, rs: o.receiveShadow, list: [] }); L.list.push(o);
+  }
+  let made = 0, gone = 0; const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+  for (const L of groups.values()) {
+    if (L.list.length < 2) continue; let nv = 0, ni = 0; for (const o of L.list) { nv += o.geometry.attributes.position.count; ni += o.geometry.index.count; }
+    const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), I = new Uint32Array(ni); let ov = 0, oi = 0;
+    for (const o of L.list) { const ge = o.geometry, pa = ge.attributes.position, na = ge.attributes.normal, ua = ge.attributes.uv, ix = ge.index, mw = o.matrixWorld; nm.getNormalMatrix(mw);
+      for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(mw); P.set([v.x, v.y, v.z], (ov + i) * 3); v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); N.set([v.x, v.y, v.z], (ov + i) * 3); U[(ov + i) * 2] = ua.getX(i); U[(ov + i) * 2 + 1] = ua.getY(i); }
+      for (let i = 0; i < ix.count; i++) I[oi + i] = ix.getX(i) + ov; ov += pa.count; oi += ix.count; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(U, 2)); geo.setIndex(new THREE.BufferAttribute(I, 1)); geo.computeBoundingSphere(); geo.computeBoundingBox();
+    const M = new THREE.Mesh(geo, L.m); M.castShadow = L.cs; M.receiveShadow = L.rs; M.matrixAutoUpdate = false; M.userData.merged = L.list.length; g.add(M); made++;
+    for (const o of L.list) { g.remove(o); o.geometry.dispose(); gone++; }
+  }
+  for (const o of drop) { g.remove(o); gone++; }
+  SW.sbMerged = [made, gone];
 }
 function sbSetup() {
-  SW.gf = null; xpReset(); P.out = false; if (SBMD.md === 'tdm' || SBMD.md === 'gf') { gfSetup(SBMD.md); netSetupFix(); return; }
+  SW.gf = null; xpReset(); P.out = false; sbPerf(); if (SBMD.md === 'tdm' || SBMD.md === 'gf') { gfSetup(SBMD.md); netSetupFix(); return; }
   // 무장 인질범 12명(대합실 2 · 환승통로 2 · 안내센터 통로 2 · 섬 승강장 3 · 바깥 선로 1 · 전동차 2) + 주동자
   const H = (t, x, z, f, o) => swHide(t, x, z, f, Object.assign({ react: rand(0.8, 1.2) }, o || {}));
   H('rifle', -4.4, 1.6, 0); H('grunt', 4.2, -6.4, 0, { free: true });
@@ -16038,7 +16067,7 @@ function sbDeckTick(dt) {
   const hint = $('ldHint'), n = sbLadNear(a); if (hint) { hint.hidden = !n; if (n) hint.innerHTML = '<b>E</b> ' + (n.up ? '사다리 오르기 · ' + n.D.n : '사다리 내려가기'); }
 }
 // 높은 자리에서 쏘거나(또는 그 자리로 쏠 때) 그보다 낮은 칸막이·스크린도어·의자는 넘겨 본다
-function obLow(o, y) { return y != null && o.m && o.m.parent && o.m.position.y + (o.hh || 0) < y + 0.1; }
+function obLow(o, y) { if (y == null) return false; if (o.top != null) return o.top < y + 0.1; return !!(o.m && o.m.parent && o.m.position.y + (o.hh || 0) < y + 0.1); }
 function dkUnder(x, z, k) { return x > k.x0 && x < k.x1 && z > k.z0 && z < k.z1; } // 지붕 바로 아래(열차 안)는 지붕에 가려 안 보인다
 function dkAt(x0, z0, x1, z1) { const pa = P.a; if (!SBH.on || !pa || !pa.dk) return null; return (Math.abs(x0 - pa.x) < 0.06 && Math.abs(z0 - pa.z) < 0.06) || (Math.abs(x1 - pa.x) < 0.06 && Math.abs(z1 - pa.z) < 0.06) ? pa.dk.y : null; }
 
