@@ -16371,6 +16371,9 @@ function netSetupFix() {
   if (NET.guest) { for (const e of SW.enemies) { removeBody(e.ch); if (e.label) { e.label.remove(); e.label = null; } e.removed = true; e.alive = false; } SW.enemies = []; SW.sbBoss = null; if (SW.gf) SW.gf.q = []; }
 }
 addEventListener('beforeunload', () => { if (NET.on) netSend('bye', {}); });
+// 방장이 다른 탭으로 가도(브라우저가 화면 그리기를 멈춰도) 게임 진행은 계속: 작업자 타이머로 0.1초마다 그림 없이 한 걸음씩
+try { const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'], { type: 'text/javascript' })));
+  wk.onmessage = () => { if (!document.hidden || !NET.host || !NET.started || !SW.on || G.state !== 'play') return; const nr = window.__noRender; window.__noRender = true; try { frame(true); frame(true); } finally { window.__noRender = nr; } }; } catch (e) { /* no worker */ }
 SW_DEF[2027] = {
   name: '광교중앙역 인질극', kick: '2027 · 1화', sub: '2027.3.14 오후 2시 · 신분당선 광교중앙(아주대)역', h1: '지하철 <span>인질극</span>',
   story: '2027년 3월 14일 오후 2시, 무장한 일당이 신분당선 광교중앙역을 점거했습니다. 멈춘 열차와 승강장, 편의점과 고객안내센터에 승객들이 붙잡혀 있습니다. 경찰특공대 알파1, 세 갈래 길 중 하나를 골라 내려가세요.',
