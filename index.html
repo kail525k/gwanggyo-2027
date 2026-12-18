@@ -16256,7 +16256,7 @@ function netClose() { if (NET.ch) try { NET.ch.close(); } catch (e) { /* ignore 
 function netSend(t, o) { if (!NET.ch) return; const m = Object.assign({ t, f: NET.id }, o || {}); try { NET.ch.send(m); } catch (e) { /* drop */ } }
 function netRecv(m) {
   if (!m || m.f === NET.id) return; let p = NET.peers.get(m.f);
-  if (!p) { p = { id: m.f, n: m.n || '대원', h: !!m.h, t: performance.now(), s: null, a: null }; NET.peers.set(m.f, p); if (m.t !== 'hi') netSend('hi', { n: NET.name, h: NET.host }); netLobby(); if (SW.on && rl('netJ' + m.f, 3000)) feed((m.n || '대원') + ' 합류', 'good'); }
+  if (!p) { p = { id: m.f, n: m.n || '대원', h: !!m.h, t: performance.now(), s: null, a: null }; NET.peers.set(m.f, p); netSend('hi', { n: NET.name, h: NET.host }); netLobby(); if (SW.on && rl('netJ' + m.f, 3000)) feed((m.n || '대원') + ' 합류', 'good'); }
   p.t = performance.now(); if (m.n) p.n = m.n; if (m.h != null) p.h = !!m.h;
   if (m.t === 'hi') { if (NET.host && NET.started) netSend('start', { md: SBMD.md, to: m.f }); netLobby(); }
   else if (m.t === 'bye') { netDropPeer(p); NET.peers.delete(m.f); netLobby(); }
@@ -16353,7 +16353,7 @@ function netLobby() {
   if (!NET.on) { box.innerHTML = '<h3>친구와 협동 <small>최대 4명 · 같은 링크에서</small></h3><div class="nrow"><button class="btn pri" id="netMk">방 만들기</button><input id="netCode" maxlength="4" placeholder="방 코드 4자리" autocomplete="off"><button class="btn" id="netJn">들어가기</button></div><p class="nnote">방을 만들면 코드가 나와요. 친구는 같은 주소에서 코드를 넣으면 들어옵니다.</p>';
     $('netMk').onclick = () => { ac(); const c = Math.random().toString(36).slice(2, 6).toUpperCase(); netOpen(c, true).catch((e) => { feed('방을 열지 못했어요', 'bad'); console.warn(e); }); };
     $('netJn').onclick = () => { ac(); const c = ($('netCode').value || '').trim().toUpperCase(); if (c.length < 4) return; netOpen(c, false).catch((e) => { feed('방에 들어가지 못했어요', 'bad'); console.warn(e); }); };
-    const q = (location.search.match(/[?&]room=([A-Za-z0-9]{4})/) || [])[1]; if (q && !NET.tried) { NET.tried = 1; $('netCode').value = q.toUpperCase(); } return; }
+    const q = (location.search.match(/[?&]room=([A-Za-z0-9]{4})/) || [])[1]; if (q) { $('netCode').value = q.toUpperCase(); $('netJn').classList.add('pri'); } return; }
   const L = [NET.name + ' (나)' + (NET.host ? ' · 방장' : '')].concat([...NET.peers.values()].map((p) => p.n + (p.h ? ' · 방장' : '')));
   const link = location.origin + location.pathname + '?room=' + NET.room;
   box.innerHTML = '<h3>방 ' + NET.room + ' <small>' + L.length + ' / 4명</small></h3><ul class="nppl">' + L.map((n) => '<li></li>').join('') + '</ul><div class="nrow"><input id="netLink" readonly><button class="btn sm" id="netCp">링크 복사</button><button class="btn sm" id="netEx">나가기</button></div>' +
