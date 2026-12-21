@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>광교 2027 — 지하철 인질극</title>
-<meta name="description" content="광교 2027 · 지하철 인질극. 경찰특공대원이 되어 세 갈래 길로 승강장까지 내려가 인질을 구하는 1인칭 웹 FPS 체험판">
-<meta property="og:title" content="광교 2027">
-<meta property="og:description" content="광교 2027 · 지하철 인질극 체험판">
+<title>서울 2027 — 시청역 인질극</title>
+<meta name="description" content="서울 2027 · 시청역 인질극. 정전된 서울 시청역에서 경찰특공대원이 되어 인질을 구하는 웹 FPS 체험판">
+<meta property="og:title" content="서울 2027">
+<meta property="og:description" content="서울 2027 · 시청역 인질극 체험판">
 <meta property="og:type" content="website">
 <meta property="og:image" content="img/img_keyart.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13695,7 +13695,7 @@ function tcBuild() {
     TC_ACTS.map((b) => '<button class="tact' + (b.a === 'fire' ? ' fire' : '') + '" id="' + b.id + '" data-a="' + b.a + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + b.ic + '</svg>' + (b.n ? '<span>' + b.n + '</span>' : '') + '<em></em></button>').join('') +
     '<div id="tcSt"></div><div id="tcGate"><span><span id="tcGateLab">청와대 방어선</span> <b>100%</b></span><i><u></u></i></div><button id="tcGo" hidden></button><button id="tcPause" aria-label="일시정지">Ⅱ</button>';
   $('hud').appendChild(el);
-  const rot = document.createElement('div'); rot.id = 'tcRot'; rot.innerHTML = '<div>📱↻</div><b>가로 화면으로 돌려 주세요</b><span>광교 2027은 가로 화면에서 플레이해요</span>'; document.body.appendChild(rot);
+  const rot = document.createElement('div'); rot.id = 'tcRot'; rot.innerHTML = '<div>📱↻</div><b>가로 화면으로 돌려 주세요</b><span>서울 2027은 가로 화면에서 플레이해요</span>'; document.body.appendChild(rot);
   // 이동 스틱: 평소엔 왼쪽 아래 제자리에 보이고, 다른 곳을 누르면 그 자리로 따라옴
   const stL = $('stL'), stR = $('stR');
   const homeL = () => { TC.home = [104 + (parseFloat(getComputedStyle(document.body).getPropertyValue('--sal')) || 0), window.innerHeight - 104]; stL.style.left = TC.home[0] + 'px'; stL.style.top = TC.home[1] + 'px'; };
@@ -15816,7 +15816,7 @@ ACTS[12] = Object.assign({}, ACTS[1], { id: 12, nw: 3, vmap: [0, 2, 7, 10], reli
   waves: WAVES_A12, hist: HIST_A12, counters: {}, fronts: WAVE_FRONTS_A12, objs: () => m12Objs() });
 ACTS[684] = Object.assign({}, ACTS[1], { id: 684, snow: false, swOnly: true, kick: '특수작전 · 작전명 684', sub: '1971 · 북한 침투', h1: '작전명 <span>684</span>', hud: '특수작전 · 684 북한 침투', go: '출동 · 684 북한 침투', story: '' });
 const TXT0 = { ev: EVENTS.map((e) => ({ t: e.t, d: e.d, a: e.a.map((o) => o.slice()) })), so: Object.fromEntries(Object.entries(SORTIES).map(([k, v]) => [k, { n: v.n, d: v.d, reward: v.reward }])), cd: Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [k, { n: v.n, d: v.d }])) };
-ACTS[2027] = Object.assign({}, ACTS[1], { id: 2027, snow: false, swOnly: true, kick: '2027 · 1화', sub: '2027.3.14 오후 2시 · 신분당선 광교중앙(아주대)역', h1: '지하철 <span>인질극</span>', hud: '2027 · 광교중앙역', go: '진입 · 광교중앙역', story: '' });
+ACTS[2027] = Object.assign({}, ACTS[1], { id: 2027, snow: false, swOnly: true, kick: '2027 · 1화', sub: '2027.6.24 밤 9시 14분 · 1·2호선 시청역', h1: '지하철 <span>인질극</span>', hud: '2027 · 시청역', go: '진입 · 시청역', story: '' });
 ACTS[1923] = Object.assign({}, ACTS[1], { id: 1923, snow: true, swOnly: true, kick: '챕터 1 · 경성의 열흘', sub: '1923.1.22 · 효제동 포위망', h1: '효제동 <span>포위망</span>', hud: '1945 · 효제동', go: '출동 · 효제동', story: '' });
 const GS_FOE0 = Object.assign({}, SKIN.foe);
 ACTS[112] = Object.assign({}, ACTS[1], { id: 112, snow: true, swOnly: true, kick: '챕터 1 · 경성의 열흘', sub: '1923.1.12 · 종로경찰서 투탄', h1: '종로경찰서 <span>투탄</span>', hud: '1945 · 종로', go: '출동 · 종로경찰서', story: '' });
@@ -15880,8 +15880,8 @@ function sbBuild() {
   // 남쪽 출입 홀(x -12~12) · 계단 입구 표시
   W(-20, 14, -14, 14); W(12, 14, 20, 14); W(-12, 14, -12, 27.9); W(12, 14, 12, 27.9); W(-14, 14, -14, 14.2);
   swBox(8, 0.3, 2.4, darkM, 0, 0.15, 26.6); for (let i = 0; i < 6; i++) swBox(8, 0.12, 0.08, mat('#f0c419'), 0, 0.31, 25.6 + i * 0.4);
-  sbBoard('광교중앙 (아주대)', 'Gwanggyojungang · 신분당선 D18', 0, 3.2, 27.8, Math.PI, 7, 1.1, '#c8102e');
-  sbBoard('④ 경기도청 · 이의119안전센터', null, -8, 3.2, 27.8, Math.PI, 4.8, 0.7, '#f0c419', '#1b1b1b'); sbBoard('① 광교호수공원 · 아주대학교', null, 8, 3.2, 27.8, Math.PI, 4.8, 0.7, '#f0c419', '#1b1b1b');
+  sbBoard('시청 (서울시청)', 'City Hall · 1호선 132 · 2호선 201', 0, 3.2, 27.8, Math.PI, 7, 1.1, '#00a84d');
+  sbBoard('④ 서울시청 · 서울광장', null, -8, 3.2, 27.8, Math.PI, 4.8, 0.7, '#f0c419', '#1b1b1b'); sbBoard('① 정동 · 정동극장', null, 8, 3.2, 27.8, Math.PI, 4.8, 0.7, '#f0c419', '#1b1b1b');
   // 개찰구 줄(가운데 길 입구) — 틈 세 곳
   for (const [a, b] of [[-7, -4.6], [-3.4, -0.6], [0.6, 3.4], [4.6, 7]]) { const hd = [C(b - a, 1.05, 0.7, (a + b) / 2, 14, steelM)]; for (let x = a + 0.6; x < b; x += 1.2) hd.push(swBox(0.06, 0.25, 0.5, mat('#3fd16a', { emissive: '#1b8f3d' }), x, 1.15, 14)); const n = Math.max(2, Math.round((b - a) / 1.0)); for (let i = 0; i < n; i++) sbPut('gate', a + (b - a) * (i + 0.5) / n, 14, 0, { s: [(b - a) / n * 1.02, 1.1, 1.25] }, hd); }
   sbBoard('승차장 Platform ↓', null, 0, 3.3, 14.2, Math.PI, 5.6, 0.8, '#203a6e');
@@ -15889,7 +15889,7 @@ function sbBuild() {
   for (const z of [9, 3, -3]) for (const x of [-3.6, 3.6]) { swBox(0.9, 4.05, 0.9, mat('#cfd5da', { roughness: 0.4 }), x, 2.02, z, 'wall'); }
   for (const x of [-5.6, 5.6]) { const b = C(1.6, 1.9, 0.7, x, 11.4, mat('#2d6cc0')); sbPut('vend', x - 0.42, 11.4, 0, { h: 1.9 }, [b]); sbPut('vend', x + 0.42, 11.4, 0, { h: 1.9 }); }
   // (대합실에서 승강장으로는 양쪽 통로의 계단·에스컬레이터로만 내려간다)
-  sbBoard('◀ 1·2 타는 곳 (왼쪽 통로)  |  3·4 타는 곳 (오른쪽 통로) ▶', null, 0, 3.4, -2.6, Math.PI, 7.2, 0.7, '#c8102e');
+  sbBoard('◀ 1호선 타는 곳 (왼쪽 통로)  |  2호선 타는 곳 (오른쪽 통로) ▶', null, 0, 3.4, -2.6, Math.PI, 7.2, 0.7, '#1d3b5c');
   // 왼쪽 길: 환승통로(x -14~-7) · 옆 편의점
   W(-7, 14, -7, 6); W(-7, 4, -7, -2); W(-7, -4, -7, -10); // 대합실과 통하는 틈 두 곳(z 4~6, -2~-4)
   W(-14, 14, -14, 9.2); W(-14, 6.8, -14, -10); W(-20, 2, -14, 2); W(-20, -10, -14, -10);
@@ -15921,7 +15921,7 @@ function sbBuild() {
     SBH.E.push({ x0: ex - 0.6, x1: ex + 0.6, z0: -10.6, z1: -3.6, v: dir * 0.9 });
     swPlane(1.1, 6.2, mat('#3a3d42', { roughness: 0.5, metalness: 0.4 }), ex, -7, -HB / 2).rotation.x = -Math.PI / 2 - Math.atan2(HB, 6) * -1;
   }
-  sbBoard('▼ 1·2 타는 곳 · 신사 · 강남 방면', null, -10.5, 3.4, -3.8, Math.PI, 5.6, 0.6, '#c8102e'); sbBoard('▼ 3·4 타는 곳 · 광교 · 호매실 방면', null, 10, 3.4, -3.8, Math.PI, 5.6, 0.6, '#c8102e');
+  sbBoard('▼ 1호선 타는 곳 · 종각 · 서울역 방면', null, -10.5, 3.4, -3.8, Math.PI, 5.6, 0.6, '#0052a4'); sbBoard('▼ 2호선 타는 곳 · 을지로입구 · 충정로 방면', null, 10, 3.4, -3.8, Math.PI, 5.6, 0.6, '#00a84d');
   sbPoster(1, 0, -9.82, 0, 1.75); sbPoster(2, -3, -9.82, 0, 1.75); sbPoster(3, 3, -9.82, 0, 1.75);
   const sec0 = SW.g.children.length;
   // 광교중앙역 실제 구조: 섬식 승강장 두 개(쌍섬식, 2면 4선)
@@ -15946,9 +15946,9 @@ function sbBuild() {
   swBox(3.0, 3.4, 13.4, darkM, -15, 1.7, -25.3, 'wall').visible = false; sbPut('train', -15, -25.3, 0, { s: [3.0, 3.5, 13.6] }, null, 0.05 - HB);
   const tacM = g27M('tactile', 0.6, { roughness: 0.6 });
   for (let z = -11; z > -32; z -= 4) for (const x of [-11.4, -4.6, 4.6, 11.4]) swBox(0.3, 0.02, 3.5, tacM, x, 0.02, z - 1.5);
-  sbBoard('1 · 2  신사 · 강남 방면 (상행)', null, -8, 3.2, -31.85, 0, 7.2, 0.8, '#c8102e'); sbBoard('3 · 4  광교 · 호매실 방면 (하행)', null, 8, 3.2, -31.85, 0, 7.2, 0.8, '#c8102e');
+  sbBoard('1호선  종각 · 청량리 / 서울역 · 인천', null, -8, 3.2, -31.85, 0, 7.2, 0.8, '#0052a4'); sbBoard('2호선  을지로입구 (내선) / 충정로 (외선)', null, 8, 3.2, -31.85, 0, 7.2, 0.8, '#00a84d');
   // 가운데 선로 2·3의 전동차 두 대: 양쪽 문이 모두 열려 있어 섬 A ↔ 섬 B를 열차 안으로 건너갈 수 있다
-  const carM = new THREE.MeshStandardMaterial({ map: canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#d9dde2'; c.fillRect(0, 0, w, h); c.fillStyle = '#c8102e'; c.fillRect(0, h * 0.72, w, h * 0.1); c.fillStyle = '#1b2733'; for (let i = 0; i < 8; i++) c.fillRect(20 + i * 62, h * 0.2, 44, h * 0.38); }, [3, 1]), roughness: 0.35, metalness: 0.4 });
+  const carM = new THREE.MeshStandardMaterial({ map: canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#d9dde2'; c.fillRect(0, 0, w, h); c.fillStyle = '#00a84d'; c.fillRect(0, h * 0.72, w, h * 0.1); c.fillStyle = '#1b2733'; for (let i = 0; i < 8; i++) c.fillRect(20 + i * 62, h * 0.2, 44, h * 0.38); }, [3, 1]), roughness: 0.35, metalness: 0.4 });
   const Z0 = -10.1, Z1 = -31.8, ZL = Z0 - Z1, ZC = (Z0 + Z1) / 2;
   const car = (cx, label) => {
     for (const sx of [cx - 1.7, cx + 1.7]) { let zc = Z0; for (const dz of doorsZ) { const z1 = dz + 0.8; if (zc > z1) swBox(0.2, 3.1, zc - z1, carM, sx, 1.55, (zc + z1) / 2, 'wall'); zc = dz - 0.8; } swBox(0.2, 3.1, zc - Z1, carM, sx, 1.55, (zc + Z1) / 2, 'wall'); }
@@ -15957,7 +15957,7 @@ function sbBuild() {
     for (let z = -12; z > -31; z -= 1.4) swBox(0.04, 0.04, 1.2, steelM, cx, 2.4, z); // 손잡이 봉
     for (const [sx, ry] of [[cx - 1.82, -Math.PI / 2], [cx + 1.82, Math.PI / 2]]) sbBoard(label, null, sx, 2.7, -16.5, ry, 2.6, 0.4, '#111', '#55ff88');
   };
-  car(-2.1, '신분당선 · 신사 방면'); car(2.1, '신분당선 · 광교 방면');
+  car(-2.1, '1호선 · 서울역 방면'); car(2.1, '2호선 · 을지로입구 방면');
   swBox(0.6, 3.1, ZL, darkM, 0, 1.55, ZC, 'wall'); // 두 열차 사이
   for (let i = sec0; i < SW.g.children.length; i++) SW.g.children[i].position.y -= HB; const sec1 = SW.g.children.length;
   for (let i = 0; i < 10; i++) decal(pick([0, 1, 3]), rand(-18, 18), rand(-30, 22), rand(0.8, 1.6), null, 0.18, SW.g);
@@ -16025,8 +16025,8 @@ function sbTick(dt) {
   if (SW.gf) { gfTick(dt); return; }
   const p = P.a; sbReinf(dt);
   if (SW.ph === 'search' && SW.resolved >= SW.total) {
-    SW.ph = 'extract'; setMarker(SB_EXIT[0], SB_EXIT[1], '4번 출구'); banner('역 안 인질범 전원 제압', '남은 인질을 데리고 4번 출구(경기도청)로'); SFX.clear();
-    radio('상황실', '전원 제압 확인. 알파1, 4번 출구 경기도청 쪽으로 나와라. 구급대 대기 중이다.');
+    SW.ph = 'extract'; setMarker(SB_EXIT[0], SB_EXIT[1], '4번 출구'); banner('역 안 인질범 전원 제압', '남은 인질을 데리고 4번 출구(서울시청)로'); SFX.clear();
+    radio('상황실', '전원 제압 확인. 알파1, 4번 출구 서울시청 쪽으로 나와라. 구급대 대기 중이다.');
   }
   if (SW.ph === 'extract' && p && Math.hypot(p.x - SB_EXIT[0], p.z - SB_EXIT[1]) < 3.2) { SW.ph = 'done'; setTimeout(() => endGame(true), 600); }
   sbExTick(dt);
@@ -16290,7 +16290,7 @@ function gfObjs() {
 function gfResult(win) {
   const F = SW.gf, mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60);
   return { rank: !win ? '-' : F.us >= F.them * 2 ? 'S' : F.us >= F.them * 1.5 ? 'A' : 'B', h1: F.md === 'tdm' ? '팀 데스매치 <span>' + (win ? '승리' : '패배') + '</span>' : '2대2 건파이트 <span>' + (win ? '승리' : '패배') + '</span>',
-    rows: [[F.md === 'tdm' ? '처치 점수' : '라운드', F.us + ' : ' + F.them], ['획득 XP', (SW.xp || 0) + ' XP'], ['최고 연속 처치', (XPK.best || 0) + '킬'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']], histHead: '', hist: [], note: '광교중앙역을 그대로 쓴 연습 대전입니다. 적은 봇이에요.' };
+    rows: [[F.md === 'tdm' ? '처치 점수' : '라운드', F.us + ' : ' + F.them], ['획득 XP', (SW.xp || 0) + ' XP'], ['최고 연속 처치', (XPK.best || 0) + '킬'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']], histHead: '', hist: [], note: '시청역을 그대로 쓴 연습 대전입니다. 적은 봇이에요.' };
 }
 
 // ================= 인질극 템포: 총성이 울리면 승강장에서 증원조가 계단으로 돌격해 올라온다 (두 번)
@@ -16480,10 +16480,10 @@ function sbCineTick(dt) {
 const _skV = new THREE.Vector3();
 function sbSkull(a) { if (!(SW.on && SW.act === 2027 && VW.m === 3)) return; const el = document.createElement('div'); el.className = 'skl'; el.innerHTML = '<i></i><b></b>'; el.querySelector('b').textContent = (a.name || '').replace('인질범 ', ''); ($('sbFx') || document.body).appendChild(el); BO.skl.push({ el, x: a.x, y: a.fy || 0, z: a.z, t: 2.6 }); }
 SW_DEF[2027] = {
-  name: '광교중앙역 인질극', kick: '2027 · 1화', sub: '2027.3.14 오후 2시 · 신분당선 광교중앙(아주대)역', h1: '지하철 <span>인질극</span>',
-  story: '2027년 3월 14일 오후 2시, 무장한 일당이 신분당선 광교중앙역을 점거했습니다. 멈춘 열차와 승강장, 편의점과 고객안내센터에 승객들이 붙잡혀 있습니다. 경찰특공대 알파1, 세 갈래 길 중 하나를 골라 내려가세요.',
-  brief: '<div class="box"><h3>진행 방식</h3><ol><li>남쪽 출입구에서 <b>특공대원 3명</b>(소총 2 · 저격 1)과 함께 시작합니다. B 따라와 · H 사수 · N 저기로 · Y 측면 · X 저격수로 지휘하세요.</li><li><b>왼쪽 통로</b> · <b>가운데 개찰구·에스컬레이터</b> · <b>오른쪽 고객안내센터 통로</b>로 내려가면 두 섬 승강장(1·2 / 3·4 타는 곳)이 나옵니다. 가운데 두 열차는 양쪽 문이 열려 있어 열차 안으로 건너갈 수 있습니다.</li><li><b>주동자 협박</b>: 2분 30초 안에 주동자(섬 B 끝)를 못 잡으면 숨은 인질이 한 명씩 희생됩니다. 인질을 찾을 때마다 +20초.</li><li>숨은 인질을 찾으면 스스로 출구로 뛰어갑니다. 인질 쪽으로는 쏘지 마세요.</li><li>인질범을 모두 제압하면 4번 출구(경기도청)로 나옵니다.</li><li><b>T 열화상</b>(약 25초, 끄면 충전): 사람 체온만 하얗게 보여 연막 속 적도 찾습니다. 인질도 똑같이 하얗게 보이니 확인하고 쏘세요.</li><li><b>E 사다리</b>: 전동차 끝 칸 비상 해치나 바깥 선로 열차 앞 사다리로 지붕에 올라 승강장을 내려다보며 쏠 수 있습니다.</li><li><b>거점 A~D</b>(대합실 · 계단 · 승강장 · 열차 안): 적이 없을 때 안에 머물면 확보되고, 확보할 때마다 탄약 · 체력 · 연막탄을 보급받습니다.</li></ol></div>',
-  clock0: 14 * 60 + 7, extract: SB_EXIT, start: [0, 23.4], jeep: null, dog: false, fl: false, snow: 0,
+  name: '시청역 인질극', kick: '2027 · 1화', sub: '2027.6.24 밤 9시 14분 · 1·2호선 시청역', h1: '지하철 <span>인질극</span>',
+  story: '2027년 6월 24일 밤 9시 14분, 전국이 정전된 순간 무장한 침투조가 서울 시청역을 점거했습니다. 멈춘 열차와 승강장, 편의점과 고객안내센터에 승객들이 붙잡혀 있습니다. 경찰특공대 알파1, 세 갈래 길 중 하나를 골라 내려가세요.',
+  brief: '<div class="box"><h3>진행 방식</h3><ol><li>남쪽 출입구에서 <b>특공대원 3명</b>(소총 2 · 저격 1)과 함께 시작합니다. B 따라와 · H 사수 · N 저기로 · Y 측면 · X 저격수로 지휘하세요.</li><li><b>왼쪽 통로</b> · <b>가운데 개찰구·에스컬레이터</b> · <b>오른쪽 고객안내센터 통로</b>로 내려가면 두 섬 승강장(1호선 / 2호선 타는 곳)이 나옵니다. 가운데 두 열차는 양쪽 문이 열려 있어 열차 안으로 건너갈 수 있습니다.</li><li><b>주동자 협박</b>: 2분 30초 안에 주동자(섬 B 끝)를 못 잡으면 숨은 인질이 한 명씩 희생됩니다. 인질을 찾을 때마다 +20초.</li><li>숨은 인질을 찾으면 스스로 출구로 뛰어갑니다. 인질 쪽으로는 쏘지 마세요.</li><li>인질범을 모두 제압하면 4번 출구(경기도청)로 나옵니다.</li><li><b>T 열화상</b>(약 25초, 끄면 충전): 사람 체온만 하얗게 보여 연막 속 적도 찾습니다. 인질도 똑같이 하얗게 보이니 확인하고 쏘세요.</li><li><b>E 사다리</b>: 전동차 끝 칸 비상 해치나 바깥 선로 열차 앞 사다리로 지붕에 올라 승강장을 내려다보며 쏠 수 있습니다.</li><li><b>거점 A~D</b>(대합실 · 계단 · 승강장 · 열차 안): 적이 없을 때 안에 머물면 확보되고, 확보할 때마다 탄약 · 체력 · 연막탄을 보급받습니다.</li></ol></div>',
+  clock0: 21 * 60 + 14, extract: SB_EXIT, start: [0, 23.4], jeep: null, dog: false, fl: false, snow: 0,
   sky: { bg: '#15181c', fn: 34, hs: '#eef3f8', hg: '#5a5650', hi: 1.15, sc: '#fff6e8', si: 0.42, ex: 1.12, day: true },
   build: sbBuild, setup: sbSetup, tick: sbTick,
   vis: (e) => { const p = P.a; return !!p && Math.hypot(p.x - e.x, p.z - e.z) < 26 && !blocked(p.x, p.z, e.x, e.z); },
@@ -16492,14 +16492,14 @@ SW_DEF[2027] = {
   dogBox: '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.6" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><path d="M3 20c0-4 2.4-7 5-7s5 3 5 7zM11 20c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor"/></svg></i><b>경찰특공대 알파팀 · 소총 2 + 저격 1</b><span id="dgSt">분대: 따라오기 · 저격수: 후방 엄호 대기</span></div><div class="gxo"><button data-gxo="follow">B 따라와</button><button data-gxo="hold">H 사수</button><button data-gxo="move">N 저기로</button><button data-gxo="flank">Y 측면</button><button data-gxo="snipe">X 저격수</button></div>',
   kia: '제압 <b id="swK">0</b> / <b id="swT">13</b> · 인질 <b id="swC">0</b> / 6<b id="kiaN" hidden></b><b id="killN" hidden></b>',
   ctrl: 'L 손전등 · T 열화상 · E 사다리 · F4 전체 화면 정보 · B/H/N/Y/X 분대 지휘 · WASD 이동 · Shift 달리기 · Space 점프 · C 숙이기(달리며 C 슬라이딩) · 좌클릭 사격 · 우클릭 조준경 · V 개머리판 · R 재장전 · 1~4 무기 · Q 수류탄 · F 연막탄 · F1 1인칭 · F3 쿼터뷰',
-  result: (win) => { if (SW.gf) return gfResult(win); const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60), sv = SW.saved, pts = (win ? 2 : 0) + sv * 0.5 - SW.civHit * 0.7 - (SW.sbLost || 0) * 1.2 + (SW.t < 300 ? 1 : 0) + (SW.sbPn || 0) * 0.2; return { rank: !win ? '-' : pts >= 5 ? 'S' : pts >= 4 ? 'A' : pts >= 3 ? 'B' : 'C', h1: win ? '광교중앙역 <span>인질 구출</span>' : '작전 <span>실패</span>', rows: [['인질범 제압', SW.resolved + ' / ' + SW.total], ['인질 구출', sv + ' / ' + (SW.sbN || 6)], ['인질 오인 사격', SW.civHit + '회'], ['희생된 인질', (SW.sbLost || 0) + '명'], ['거점 확보', (SW.sbPn || 0) + ' / 4'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']], histHead: '', hist: [], note: '가상의 역과 사건입니다.' }; },
-  intro() { vwSet(view1() ? 1 : 3); if (SW.gf) { const g = SW.gf.md === 'tdm'; if (g) banner('팀 데스매치', '알파팀 4명 대 인질범 · 먼저 30킬 · 6분'); radio('상황실', g ? '알파팀, 훈련 시작. 역 안 인질범 봇은 쓰러져도 다시 나온다. 먼저 30명.' : '알파1, 알파2와 둘이서 2대2. 라운드 40초, 먼저 4승.'); SFX.horn(); return; } setTimeout(() => { if (SW.on && !SW.gf) radio('상황실', '알파1, 놈들이 역 전원을 내렸다. 비상등뿐이다. 총 손전등 켜고 들어가. 안 보이면 T 열화상.'); }, 5200); banner('광교중앙역 인질극', '2027.3.14 14:07 · 신분당선 D18 · 세 갈래 길 중 하나로 승강장까지'); SFX.horn(); radio('상황실', '알파1, 무장 인질범 십여 명이 신분당선 광교중앙역을 점거했다. 승강장 열차 안에도 인질이 있다. 확인하고 쏴라.'); }
+  result: (win) => { if (SW.gf) return gfResult(win); const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60), sv = SW.saved, pts = (win ? 2 : 0) + sv * 0.5 - SW.civHit * 0.7 - (SW.sbLost || 0) * 1.2 + (SW.t < 300 ? 1 : 0) + (SW.sbPn || 0) * 0.2; return { rank: !win ? '-' : pts >= 5 ? 'S' : pts >= 4 ? 'A' : pts >= 3 ? 'B' : 'C', h1: win ? '시청역 <span>인질 구출</span>' : '작전 <span>실패</span>', rows: [['인질범 제압', SW.resolved + ' / ' + SW.total], ['인질 구출', sv + ' / ' + (SW.sbN || 6)], ['인질 오인 사격', SW.civHit + '회'], ['희생된 인질', (SW.sbLost || 0) + '명'], ['거점 확보', (SW.sbPn || 0) + ' / 4'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']], histHead: '', hist: [], note: '가상의 역과 사건입니다.' }; },
+  intro() { vwSet(view1() ? 1 : 3); if (SW.gf) { const g = SW.gf.md === 'tdm'; if (g) banner('팀 데스매치', '알파팀 4명 대 인질범 · 먼저 30킬 · 6분'); radio('상황실', g ? '알파팀, 훈련 시작. 역 안 인질범 봇은 쓰러져도 다시 나온다. 먼저 30명.' : '알파1, 알파2와 둘이서 2대2. 라운드 40초, 먼저 4승.'); SFX.horn(); return; } setTimeout(() => { if (SW.on && !SW.gf) radio('상황실', '알파1, 놈들이 역 전원을 내렸다. 비상등뿐이다. 총 손전등 켜고 들어가. 안 보이면 T 열화상.'); }, 5200); banner('시청역 인질극', '2027.6.24 21:14 · 1·2호선 시청 · 세 갈래 길 중 하나로 승강장까지'); SFX.horn(); radio('상황실', '알파1, 무장 침투조 십여 명이 시청역을 점거했다. 승강장 열차 안에도 인질이 있다. 확인하고 쏴라.'); }
 };
 
 const CH_ORDER = [2027];
 // 화면에는 챕터 하나(경성의 열흘)로 묶어 보여 주고, 안에서 1막 종로 → 2막 삼판통 → 3막 효제동으로 이어진다
 const CH_SHOW = [2027], CH_GROUP = {};
-const STAGE_N = { 112: '종로경찰서', 117: '삼판통·남산', 1923: '효제동', 2027: '광교중앙역' };
+const STAGE_N = { 112: '종로경찰서', 117: '삼판통·남산', 1923: '효제동', 2027: '시청역' };
 // 구간 사이 장면 전환 카드 (결과 화면 없이 바로 이어짐)
 const CH_BRIDGE = { 117: ['1923년 1월 17일 새벽 3시', '닷새 뒤 · 삼판통', '은신처가 드러났다. 눈 덮인 남산을 넘어야 한다.'], 1923: ['1923년 1월 22일 새벽', '다시 닷새 뒤 · 효제동', '일본 경찰 수백 명이 골목을 에워쌌다.'] };
 const CHRUN = { legs: [] };
@@ -16602,7 +16602,7 @@ function titleHTML(loading) {
   };
   const acts = '<div class="actw"><button class="anav l" id="actPrev" aria-label="이전 챕터">‹</button><div class="acts" id="acts">' + CH_SHOW.map(slide).join('') + '</div><button class="anav r" id="actNext" aria-label="다음 챕터">›</button></div>' +
     '<div class="adots" id="adots">' + CH_SHOW.map((id) => '<i class="' + (chOpen(id) ? '' : 'lock') + ((R.cleared || {})[(CH_GROUP[id] || [id]).slice(-1)[0]] ? ' done' : '') + '"></i>').join('') + '</div>';
-  return '<div class="panel"><div class="logo">20<i>27</i><small>광교 2027 · 경찰특공대 체험판</small></div>' + acts +
+  return '<div class="panel"><div class="logo">20<i>27</i><small>서울 2027 · 경찰특공대 체험판</small></div>' + acts +
     '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (CH_GROUP[chGrp(ACT.id)] ? stageBtns(loading) : SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' + (ACT.id === 2027 ? '<div class="box" id="netBox"></div>' : '') + (ACT.id === 2027 ? '<button class="btn pri" data-sbmd="tdm"' + (loading ? ' disabled' : '') + '>팀 데스매치 · 30킬</button><button class="btn pri" data-sbmd="gf"' + (loading ? ' disabled' : '') + '>2대2 건파이트</button>' : '') : '') + (true ? '<button class="btn" id="gsBtn"' + (loading ? ' disabled' : '') + '>무기고 · 건스미스</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + '' + '<span id="load"></span></div>' + '<p class="cred" style="font-size:11px;opacity:.55;margin:6px 0 0">1인칭 손·총: "FPS AK-74m animations" by Cransh (CC-BY 4.0) · 실사 텍스처: Poly Haven (CC0)</p>' + charBox() + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
     '<div class="brief">' + (ACT.swOnly ? (SW_DEF[ACT.id].brief || RAID_BRIEF) : '<div class="box"><h3>진행 방식</h3><ol>' +
     '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : ACT.id === 4 ? ' · 동쪽 갯바위의 <b>잠수함</b>에서 승조원이 계속 내리고, 서쪽 <b>괘방산</b>에는 저격수가 숨어 있어요' : ACT.id === 5 ? ' · 마지막 단계에 <b>반잠수정</b>이 다시 붙습니다. 해안에 닿기 전에 격침하세요' : ACT.id === 6 ? ' · 길목에 <b>목함지뢰</b>가 숨겨져 있어요. 가까이 가면 빨간 표시가 보이고, 쏘면 안전하게 제거돼요' : ACT.id === 12 ? ' · 1~11챕터의 위협이 한꺼번에 와요. 무인기·풍선은 <b>그림자</b>를 보고 쏘고, 낙하물은 <b>옆에 서서 수거</b>, 고사총은 <b>빨간 띠</b>를 피하세요' : ACT.id === 11 ? ' · 처음엔 <b>빨간 구역(MDL 이남)</b>에 대응 사격 30발. 그다음 <b>폭파조</b>(주황 표시)가 감시탑으로 뛰어요. 설치된 폭약은 <b>옆에 2초 서 있으면 해체</b>돼요' : ACT.id === 10 ? ' · 풍선을 쏘면 <b>그 자리에 낙하물</b>이 떨어져요. 대피소 위가 아니라 <b>논밭 위</b>에서 쏘세요. 그림자가 <b>빨갛게 깜빡이면</b> 곧 타이머가 터져요. 떨어진 낙하물은 <b>옆에 서 있으면 수거</b>돼요' : ACT.id === 9 ? ' · 무인기는 <b>바닥 그림자</b>를 보고 쏘세요. 마우스를 무인기에 대면 자동으로 조준돼요. <b>주황 구역</b>은 민가라 거기서 떨어뜨리면 잔해 피해가 나요. <b>두루미</b>가 발령되면 [G]로 <b>발칸 대공포</b>를 쓸 수 있어요' : ACT.id === 8 ? ' · 북측 <b>고사총 진지</b>가 쏘기 전에 빨간 띠가 깔려요. 피하고 진지를 부수세요. 북쪽 <b>K-6 중기관총</b>은 공이가 부러져 있어요. 옆에 서 있으면 갈아 끼우고 [G]로 쏠 수 있어요' : ACT.id === 7 ? ' · 쓰러진 <b>귀순 병사</b>에게 가서 [G]로 끌고 <b>자유의집</b> 앞까지 데려오세요. 늦을수록 출혈로 위험해져요' : '') + '</li>' +
