@@ -743,6 +743,30 @@ body.gfDead::after{content:'전사 · 출발점에서 재투입';position:fixed;
 #netBox .nppl{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #netBox .nppl li{padding:6px 8px;border-radius:6px;background:rgba(80,200,140,.18);border:1px solid rgba(125,255,176,.35);font:700 12px 'Noto Sans KR';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #netBox .nnote{margin:0;font-size:12px;opacity:.75}
+
+/* 광교 2027 쿼터뷰 최소 HUD + 정전 */
+body.sbc #bottom{display:none}
+body.sbc #left{zoom:.8;opacity:.85}
+body.sbc #right{zoom:.85}
+body.sbc #wsBox{zoom:.75;opacity:.8}
+body.sbc #radio{zoom:.85}
+#bpm{display:none;position:fixed;right:20px;top:270px;align-items:center;gap:6px;color:#fff;font:800 15px/1 'Noto Sans KR';pointer-events:none;z-index:7;text-shadow:0 1px 3px #000}
+#bpm i{width:16px;height:14px;clip-path:polygon(50% 100%,0 40%,10% 10%,35% 5%,50% 22%,65% 5%,90% 10%,100% 40%);background:#ff9a9a;animation:hb 0.9s infinite}
+#bpm.low i{background:#ff3b30;animation-duration:.5s}
+#bpm.low b{color:#ff6b5e}
+#bpm small{font-size:10px;opacity:.75}
+@keyframes hb{0%,100%{transform:scale(1)}12%{transform:scale(1.25)}24%{transform:scale(1)}}
+body.sbc #bpm{display:flex}
+#ammoTag{position:fixed;transform:translate(8px,-50%);font:800 12px 'Noto Sans KR';color:#fff;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);pointer-events:none;z-index:7;white-space:nowrap}
+#ammoTag.z{color:#ff5a4a}
+#ammoTag[hidden]{display:none}
+.skl{position:fixed;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:7}
+.skl i{width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.85);display:block;position:relative}
+.skl i::before{content:'';position:absolute;left:6px;top:4px;width:10px;height:9px;border-radius:50% 50% 40% 40%;background:#fff}
+.skl i::after{content:'';position:absolute;left:8px;top:13px;width:6px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 1.5px,transparent 1.5px 2.5px)}
+.skl b{font:800 11px 'Noto Sans KR';color:#fff;text-shadow:0 1px 3px #000;letter-spacing:.5px}
+#vig{display:none;position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.55) 100%),radial-gradient(ellipse at center,transparent 40%,rgba(160,0,0,calc(var(--r,0)*.55)) 100%)}
+body.sbc #vig{display:block}
 </style>
 </head>
 <body>
@@ -1900,6 +1924,7 @@ function gxFlinch(a, d, opt) {
 function hasClip(ch, n) { return !!(ch && ch.acts && ch.acts[n]); }
 function hurt(a, dmg, src, opt) {
   if (!a.alive || isDown(a)) return 0;
+  if (a.player) BO.hitT = G.t;
   if (a.net) { if (NET.host && src === 'foe') netSend('dmg', { to: a.net, d: Math.round(dmg), kb: opt && opt.kb }); return 0; } // 친구 몸: 피해는 그 친구 화면으로
   if (a.team === 'civ' || a.team === 'pow') { if (SW.on && a.team === 'civ') swCivHurt(a, dmg, src); return 0; }
   opt = opt || {};
@@ -1987,6 +2012,7 @@ function kill(a, by) {
   const sb27 = SW.on && SW.act === 2027; // 광교 2027: 처치 보상은 xpKill(XP·메달)로 따로 — 옛 레벨업·장비 떨어뜨리기·연속 처치 큰 글씨는 끔
   if (!sb27) gainXp((a.boss ? 420 : a.grunt ? 6 : 22) * (D.on ? 0.5 : 1));
   if (mine && ST.sp.adren) P.adrT = 3;
+  if (sb27 && a.team === FOE) sbSkull(a);
   if (sb27) { /* 장비 안 떨어짐 */ } else if (a.boss) { dropLoot(a.x, a.z, 'boss'); dropLoot(a.x, a.z, 'boss'); } else if (Math.random() < (a.grunt ? 0.05 : 0.32)) dropLoot(a.x, a.z, a.grunt ? 'grunt' : 'elite');
   if (mine) {
     G.pKills++; P.hmK = 0.22; gsKill(); if (SW.on && GXA[SW.act] && rl('gxTick', 90)) { GXS.t = 0; gxPlayV('tick', 0.5, 1, 0); } if (!sb27) kfxPush(a); if (VW.act) { slowmo(0.1, 0.07); G.shake = Math.max(G.shake, 0.06); }
@@ -2018,6 +2044,7 @@ const tracerGeo = new THREE.BoxGeometry(0.06, 0.06, 1.1), tracerGeoL = new THREE
 const tracerGeoGX = new THREE.BoxGeometry(0.016, 0.016, 0.95), tracerGXF = new THREE.MeshBasicMaterial({ color: '#ffe6a8', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }), tracerGXE = new THREE.MeshBasicMaterial({ color: '#ff9a6a', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false });
 const tracerM = { blue: new THREE.MeshBasicMaterial({ color: '#ffe08a' }), red: new THREE.MeshBasicMaterial({ color: '#ff5a3a' }), od: new THREE.MeshBasicMaterial({ color: '#8fe0ff' }), fire: new THREE.MeshBasicMaterial({ color: '#ff8a2a' }) };
 function fire(from, yaw, o) {
+  if (from && from.player) P.lastShotT = G.t;
   if (from && from.team === FOE) from.nShots = (from.nShots || 0) + 1;
   // 적 소총수는 탄창을 다 쓰면 재장전한다 (그동안은 쏘지 않음)
   if (from && from.type && from.team !== FRIEND && !from.boss && from.ch && from.ch.holder && !from.ch.holder.userData.one) { from.mag = (from.mag == null ? 12 + ((Math.random() * 8) | 0) : from.mag) - 1; if (from.mag <= 0) { from.mag = 14; from.relT = 1.7; from.cd = Math.max(from.cd || 0, 1.9); if (from.st === 'shoot' || from.st === 'burst') from.shots = 0; } }
@@ -5635,7 +5662,7 @@ function swKey(e) {
   if (e.code === 'KeyR') { wsReload(); return true; }
   if (e.code === 'KeyG') { swUse(); return true; }
   if ((GXA[SW.act] || SW.act === 2027) && !e.repeat) { if (e.code === 'KeyO') { fogToggle(); return true; } const o = { KeyB: 'follow', KeyH: 'hold', KeyN: 'move', KeyX: 'snipe', KeyY: 'flank' }[e.code]; if (o) { gxOrder(o); return true; } }
-  if (SW.act === 2027 && !e.repeat) { if (e.code === 'KeyT') { thmToggle(); return true; } if (e.code === 'KeyE' && sbLadderUse()) return true; }
+  if (SW.act === 2027 && !e.repeat) { if (e.code === 'KeyT') { thmToggle(); return true; } if (e.code === 'KeyL') { flToggle(); return true; } if (e.code === 'F4') { e.preventDefault(); BO.full = !BO.full; return true; } if (e.code === 'KeyE' && sbLadderUse()) return true; }
   if (e.code === 'KeyF' || e.code === 'KeyX') { if (!e.repeat) skillSmoke(); return true; }
   return false;
 }
@@ -5825,7 +5852,7 @@ function chBridge(nx, dl) {
     d.onclick = go; setTimeout(go, 3400);
   }, dl == null ? 900 : dl);
 }
-function swExit() { SBH.on = false; SW.gf = null; if (DQ.shEvery === 4 && DQ.lv < 3) { DQ.shEvery = 1; renderer.shadowMap.autoUpdate = true; } if (THM.on) thmToggle(false); P.lad = null; if (P.a) P.a.dk = null; { for (const id of ['sbTop', 'sbFx']) { const t = $(id); if (t) t.remove(); } } hfxClear(); CINE.t = 0; CINE.w = 0; snowPts.visible = true; if (VW.m !== 3 && SW.act === 112 && JN.fpAuto) { JN.fpAuto = false; vwSet(3); } enxClear(); FLR.on = false; FLC = 0; FXY = 0; scExit(); rdHeatClear(); if (VEH.cur) vehExit(); engine(false); SW.on = false; clearWorld(); smokeClear(); swHudRestore(); snowGeo.setDrawRange(0, SNOW_N); }
+function swExit() { if (BO.on) sbBlackout(false); SBH.on = false; SW.gf = null; if (DQ.shEvery === 4 && DQ.lv < 3) { DQ.shEvery = 1; renderer.shadowMap.autoUpdate = true; } if (THM.on) thmToggle(false); P.lad = null; if (P.a) P.a.dk = null; { for (const id of ['sbTop', 'sbFx']) { const t = $(id); if (t) t.remove(); } } hfxClear(); CINE.t = 0; CINE.w = 0; snowPts.visible = true; if (VW.m !== 3 && SW.act === 112 && JN.fpAuto) { JN.fpAuto = false; vwSet(3); } enxClear(); FLR.on = false; FLC = 0; FXY = 0; scExit(); rdHeatClear(); if (VEH.cur) vehExit(); engine(false); SW.on = false; clearWorld(); smokeClear(); swHudRestore(); snowGeo.setDrawRange(0, SNOW_N); }
 function swRadar(X, Y, k) {
   if (SW_DEF[SW.act].radar) { SW_DEF[SW.act].radar(X, Y, k); const X0 = SW_DEF[SW.act].extract; rx.strokeStyle = '#4fb6ff'; rx.lineWidth = 2; rx.beginPath(); rx.arc(X(X0[0]), Y(X0[1]), 3.2 * k, 0, TAU); rx.stroke(); return; }
   rx.fillStyle = 'rgba(30,70,110,.5)'; rx.fillRect(X(-36), Y(-40), 9.6 * k, 80 * k);
@@ -15420,7 +15447,7 @@ function tick(dt) { G.frame = (G.frame || 0) + 1;
   if (FLR.on) { flrTick(dt); const pa = P.a; FLC = pa ? pa.fl | 0 : 0; FXY = pa ? pa.fy || 0 : 0; }
   if (SBH.on) { for (const a of G.actors) { if (a.removed) continue; const y = sbH(a.x, a.z); a.fy = y; if (a.ch) a.ch.fy = y; } FXY = P.a ? P.a.fy || 0 : 0; sbRide(dt); }
   updatePlayer(dt);
-  if (SBH.on && SW.act === 2027) { sbDeckTick(dt); if (!NET.guest) sbpTick(dt); thmTick(dt); sbTopHud(); netTick(dt); if (P.out) P.fireT = Math.max(P.fireT || 0, 0.3); }
+  if (SBH.on && SW.act === 2027) { sbCineTick(dt); sbDeckTick(dt); if (!NET.guest) sbpTick(dt); thmTick(dt); sbTopHud(); netTick(dt); if (P.out) P.fireT = Math.max(P.fireT || 0, 0.3); }
   for (const a of G.actors) {
     if (a.removed) continue;
     if (FLR.on) { FLC = a.fl | 0; FXY = a.fy || 0; } else if (SBH.on) FXY = a.fy || 0;
@@ -15489,7 +15516,7 @@ function frame(man) {
   CINE.w += ((CINE.t > 0 ? 1 : 0) - CINE.w) * Math.min(1, raw * 2.2); if (CINE.t > 0) CINE.t -= raw; document.body.classList.toggle('cine', CINE.t > 0);
   const fxc = fx + (CINE.x - fx) * CINE.w, fzc = fz + (CINE.z - fz) * CINE.w;
   camX += (fxc - camX) * Math.min(1, raw * 6); camZ += (fzc - camZ) * Math.min(1, raw * 6);
-  const wideW = FLR.on && P.a && (P.a.fl | 0) === 3 && G.state === 'play' ? 1.3 : !OP.on && D.on && G.state === 'play' && (D.st === 'place' || D.st === 'prep' || D.st === 'clear' || D.st === 'map') ? 1.32 : VEH.cur ? 1.24 : 1;
+  const wideW = SW.on && SW.act === 2027 && G.state === 'play' ? 0.8 : FLR.on && P.a && (P.a.fl | 0) === 3 && G.state === 'play' ? 1.3 : !OP.on && D.on && G.state === 'play' && (D.st === 'place' || D.st === 'prep' || D.st === 'clear' || D.st === 'map') ? 1.32 : VEH.cur ? 1.24 : 1;
   CAM.wide += (wideW - CAM.wide) * Math.min(1, raw * 2.5);
   zoom += (zoomT * CAM.wide * (1 + (CINE.zm - 1) * CINE.w) * ((window.__QA && window.__QA.zoom) || 1) * (ST2.on ? ST2.zoom : 1) - zoom) * Math.min(1, raw * (ST2.on ? 2.5 : 8));
   G.shake = Math.max(0, G.shake - raw * 1.8);
@@ -15835,7 +15862,7 @@ function sbBuild() {
   swPlane(44, 32, floorM, 0, 12, 0.005); for (const [x0, x1] of [[-22, -14], [-7, 7], [13, 22]]) swPlane(x1 - x0, 6, floorM, (x0 + x1) / 2, -7, 0.005);
   // 천장(그림자 안 만듦) · 형광등 줄
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(44, 64), mat('#d6d8da', { roughness: 0.9 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 4.05, -2); ceil.castShadow = false; SW.g.add(ceil);
-  const tubeM = new THREE.MeshBasicMaterial({ color: '#f4f8ff', toneMapped: false });
+  const tubeM = SBH.tubeM = new THREE.MeshBasicMaterial({ color: '#f4f8ff', toneMapped: false });
   for (let z = 24; z > -32; z -= 4.5) for (const x of [-16.5, -10.5, -3.5, 3.5, 10.5, 16.5]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 2.4), tubeM); t.position.set(x, 4.0, z); SW.g.add(t); }
   const W = (x0, z0, x1, z1, h, m) => { const w = Math.abs(x1 - x0) || 0.3, d = Math.abs(z1 - z0) || 0.3; return swBox(w, h || 4.05, d, m || wallM, (x0 + x1) / 2, (h || 4.05) / 2, (z0 + z1) / 2, 'wall'); };
   const C = (w, h, d, x, z, m, ry) => swBox(w, h, d, m || steelM, x, h / 2, z, h < 1.3 ? 'crate' : 'wall', ry);
@@ -15927,6 +15954,7 @@ function sbBuild() {
   for (let i = sec1; i < SW.g.children.length; i++) { const o = SW.g.children[i]; o.position.y += sbH(o.position.x, o.position.z) || (o.position.z < -10 ? -HB : 0); }
   sbDecks(); // 사다리·지붕(제자리 높이로 따로 놓음)
   sbMerge(); // 움직이지 않는 상자·바닥·벽을 재질별로 한 덩어리로 (그리기 호출 1100 → 수백)
+  sbEmergency(); // 정전 때만 보이는 비상등
 }
 // 정적 상자 합치기: 같은 모양의 재질끼리 묶어 위치를 굳힌 한 메시로. 내장 그래픽에서 버벅임의 주원인(그리기 호출)을 줄인다
 // 지하역은 해 그림자가 거의 움직이지 않는다: 그림자 지도는 4장에 한 번만 다시 그리고, 화면 배율은 1.25배까지만
@@ -15957,7 +15985,7 @@ function sbMerge() {
   SW.sbMerged = [made, gone];
 }
 function sbSetup() {
-  SW.gf = null; xpReset(); P.out = false; sbPerf(); if (SBMD.md === 'tdm' || SBMD.md === 'gf') { gfSetup(SBMD.md); netSetupFix(); return; }
+  SW.gf = null; xpReset(); P.out = false; sbPerf(); sbBlackout(true); if (SBMD.md === 'tdm' || SBMD.md === 'gf') { gfSetup(SBMD.md); netSetupFix(); return; }
   // 무장 인질범 12명(대합실 2 · 환승통로 2 · 안내센터 통로 2 · 섬 승강장 3 · 바깥 선로 1 · 전동차 2) + 주동자
   const H = (t, x, z, f, o) => swHide(t, x, z, f, Object.assign({ react: rand(0.8, 1.2) }, o || {}));
   H('rifle', -4.4, 1.6, 0); H('grunt', 4.2, -6.4, 0, { free: true });
@@ -16403,6 +16431,43 @@ addEventListener('beforeunload', () => { if (NET.on) netSend('bye', {}); });
 // 방장이 다른 탭으로 가도(브라우저가 화면 그리기를 멈춰도) 게임 진행은 계속: 작업자 타이머로 0.1초마다 그림 없이 한 걸음씩
 try { const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'], { type: 'text/javascript' })));
   wk.onmessage = () => { if (!document.hidden || !NET.host || !NET.started || !SW.on || G.state !== 'play') return; const nr = window.__noRender; window.__noRender = true; try { frame(true); frame(true); } finally { window.__noRender = nr; } }; } catch (e) { /* no worker */ }
+// ================= 정전 작전(밤 분위기): 인질범이 역 전원을 내렸다 — 비상등만 남고, 내 총 손전등(진짜 그림자)이 시야의 전부
+// 레퍼런스: 탑다운 야간 슈터(quiteboringgames) — 어둠 + 손전등 원뿔 + 최소 HUD(라운드·처치 / 심박) + 처치 해골 표시 + 피 자국
+const BO = window.__BO = { on: false, skl: [], bpmT: 0, ecg: [], hit: 0 };
+const SKY_BO = { bg: '#040508', fn: 14, hs: '#2c3240', hg: '#120c0e', hi: 0.2, sc: '#7f8fb0', si: 0.035, ex: 1.18, day: false };
+function sbBlackout(on) {
+  BO.on = on; applySky(on ? SKY_BO : SW_DEF[2027].sky); if (SBH.tubeM) SBH.tubeM.color.set(on ? '#14161a' : '#f4f8ff'); if (SBH.exitM) SBH.exitM.color.set(on ? '#ff2a1c' : '#3fd16a');
+  if (SBH.emg) for (const m of SBH.emg) m.visible = on;
+  FL.on = on; flHud(); if (moon.shadow) moon.shadow.autoUpdate = !on; DQ.shEvery = on ? 1 : Math.max(4, DQ.shEvery || 1); renderer.shadowMap.autoUpdate = DQ.shEvery === 1; renderer.shadowMap.needsUpdate = true;
+  document.body.classList.toggle('sbbo', on);
+}
+// 비상등: 빛(PointLight)은 무거워서 안 쓰고, 벽의 붉은 등과 바닥에 번진 빛 자국만
+function sbEmergency() {
+  const L = SBH.emg = [], lampM = new THREE.MeshBasicMaterial({ color: '#ff3b26', toneMapped: false }), poolT = canvasTex(64, 64, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,60,40,.28)'); g.addColorStop(1, 'rgba(255,60,40,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  const poolM = new THREE.MeshBasicMaterial({ map: poolT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  const put = (x, z, y0) => { const y = y0 || 0; const b = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.12), lampM); b.position.set(x, y + 3.2, z); const p = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), poolM); p.rotation.x = -Math.PI / 2; p.position.set(x, y + 0.03, z); p.renderOrder = 2; for (const o of [b, p]) { o.visible = false; SW.g.add(o); L.push(o); } };
+  for (const [x, z] of [[-12, 20], [12, 20], [-14, 8], [14, 8], [0, -1], [-12, -4], [12, -4]]) put(x, z, 0);
+  for (const [x, z] of [[-8, -12], [8, -12], [-8, -22], [8, -22], [-8, -30], [8, -30]]) put(x, z, -SBH.H);
+}
+// 최소 HUD(쿼터뷰): 아래 기술 막대·조작 안내는 숨기고, 오른쪽 위 심박(체력) · 내 옆 남은 탄 · 쓰러진 적 해골만
+function sbCineTick(dt) {
+  const cine = SW.on && SW.act === 2027 && VW.m === 3 && !BO.full; document.body.classList.toggle('sbc', cine);
+  let el = $('bpm'); const a = P.a; if (!a) return;
+  if (!el) { const fx = $('sbFx') || $('hud'); el = document.createElement('div'); el.id = 'bpm'; el.innerHTML = '<i></i><canvas width="120" height="30"></canvas><b>72</b><small>BPM</small>'; fx.appendChild(el); const t = document.createElement('div'); t.id = 'ammoTag'; fx.appendChild(t); const v = document.createElement('div'); v.id = 'vig'; fx.appendChild(v); }
+  // 심박: 체력이 낮을수록·교전 중일수록 빨라진다
+  const hr = a.hp / (a.maxhp || 1), fight = G.t - (P.lastShotT || -9) < 3 || G.t - (BO.hitT || -9) < 3, bpm = Math.round(68 + (1 - hr) * 85 + (fight ? 24 : 0));
+  BO.bpm = (BO.bpm || bpm) + (bpm - (BO.bpm || bpm)) * Math.min(1, dt * 1.5); el.querySelector('b').textContent = Math.round(BO.bpm); el.classList.toggle('low', hr < 0.35);
+  BO.ph = (BO.ph || 0) + dt * BO.bpm / 60; const cv = el.querySelector('canvas'), c = cv.getContext('2d'); BO.bpmT += dt; if (BO.bpmT > 1 / 30) { BO.bpmT = 0; const f = BO.ph % 1; BO.ecg.push(f < 0.06 ? -11 : f < 0.1 ? 9 : f < 0.14 ? -3 : f > 0.4 && f < 0.5 ? -2.5 : 0); if (BO.ecg.length > 60) BO.ecg.shift();
+    c.clearRect(0, 0, 120, 30); c.strokeStyle = hr < 0.35 ? '#ff5a4a' : '#e8f1ff'; c.lineWidth = 1.6; c.beginPath(); BO.ecg.forEach((y, i) => { const x = i * 2; i ? c.lineTo(x, 15 + y) : c.moveTo(x, 15 + y); }); c.stroke(); }
+  $('vig').style.setProperty('--r', Math.max(0, (0.45 - hr) / 0.45).toFixed(2));
+  // 내 옆 남은 탄: 적게 남았거나 재장전 중일 때만
+  const tg = $('ammoTag'), D0 = WS_DEF[WS.cur], mx = D0 && !D0.melee ? wsMagMax(WS.cur) : 0, mg = WS.mag[WS.cur];
+  if (cine && mx && (WS.relT > 0 || mg <= Math.ceil(mx * 0.34))) { const v = _skV.set(a.x + 0.6, (a.fy || 0) + 0.3, a.z).project(camera); tg.hidden = false; tg.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; tg.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; tg.textContent = WS.relT > 0 ? '재장전' : mg + ' 남음'; tg.classList.toggle('z', mg === 0); } else tg.hidden = true;
+  // 쓰러진 적: 해골 + 이름 2.6초
+  for (let i = BO.skl.length - 1; i >= 0; i--) { const s = BO.skl[i]; s.t -= dt; if (s.t <= 0 || !cine) { s.el.remove(); BO.skl.splice(i, 1); continue; } const v = _skV.set(s.x, s.y + 1.9, s.z).project(camera); s.el.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; s.el.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; s.el.style.opacity = Math.min(1, s.t * 2); }
+}
+const _skV = new THREE.Vector3();
+function sbSkull(a) { if (!(SW.on && SW.act === 2027 && VW.m === 3)) return; const el = document.createElement('div'); el.className = 'skl'; el.innerHTML = '<i></i><b></b>'; el.querySelector('b').textContent = (a.name || '').replace('인질범 ', ''); ($('sbFx') || document.body).appendChild(el); BO.skl.push({ el, x: a.x, y: a.fy || 0, z: a.z, t: 2.6 }); }
 SW_DEF[2027] = {
   name: '광교중앙역 인질극', kick: '2027 · 1화', sub: '2027.3.14 오후 2시 · 신분당선 광교중앙(아주대)역', h1: '지하철 <span>인질극</span>',
   story: '2027년 3월 14일 오후 2시, 무장한 일당이 신분당선 광교중앙역을 점거했습니다. 멈춘 열차와 승강장, 편의점과 고객안내센터에 승객들이 붙잡혀 있습니다. 경찰특공대 알파1, 세 갈래 길 중 하나를 골라 내려가세요.',
@@ -16415,9 +16480,9 @@ SW_DEF[2027] = {
   hint: () => ['', '', '권고'], use: () => {}, canUse: () => false,
   dogBox: '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.6" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><path d="M3 20c0-4 2.4-7 5-7s5 3 5 7zM11 20c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor"/></svg></i><b>경찰특공대 알파팀 · 소총 2 + 저격 1</b><span id="dgSt">분대: 따라오기 · 저격수: 후방 엄호 대기</span></div><div class="gxo"><button data-gxo="follow">B 따라와</button><button data-gxo="hold">H 사수</button><button data-gxo="move">N 저기로</button><button data-gxo="flank">Y 측면</button><button data-gxo="snipe">X 저격수</button></div>',
   kia: '제압 <b id="swK">0</b> / <b id="swT">13</b> · 인질 <b id="swC">0</b> / 6<b id="kiaN" hidden></b><b id="killN" hidden></b>',
-  ctrl: 'T 열화상 · E 사다리 · B/H/N/Y/X 분대 지휘 · WASD 이동 · Shift 달리기 · Space 점프 · C 숙이기(달리며 C 슬라이딩) · 좌클릭 사격 · 우클릭 조준경 · V 개머리판 · R 재장전 · 1~4 무기 · Q 수류탄 · F 연막탄 · F1 1인칭 · F3 쿼터뷰',
+  ctrl: 'L 손전등 · T 열화상 · E 사다리 · F4 전체 화면 정보 · B/H/N/Y/X 분대 지휘 · WASD 이동 · Shift 달리기 · Space 점프 · C 숙이기(달리며 C 슬라이딩) · 좌클릭 사격 · 우클릭 조준경 · V 개머리판 · R 재장전 · 1~4 무기 · Q 수류탄 · F 연막탄 · F1 1인칭 · F3 쿼터뷰',
   result: (win) => { if (SW.gf) return gfResult(win); const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60), sv = SW.saved, pts = (win ? 2 : 0) + sv * 0.5 - SW.civHit * 0.7 - (SW.sbLost || 0) * 1.2 + (SW.t < 300 ? 1 : 0) + (SW.sbPn || 0) * 0.2; return { rank: !win ? '-' : pts >= 5 ? 'S' : pts >= 4 ? 'A' : pts >= 3 ? 'B' : 'C', h1: win ? '광교중앙역 <span>인질 구출</span>' : '작전 <span>실패</span>', rows: [['인질범 제압', SW.resolved + ' / ' + SW.total], ['인질 구출', sv + ' / ' + (SW.sbN || 6)], ['인질 오인 사격', SW.civHit + '회'], ['희생된 인질', (SW.sbLost || 0) + '명'], ['거점 확보', (SW.sbPn || 0) + ' / 4'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']], histHead: '', hist: [], note: '가상의 역과 사건입니다.' }; },
-  intro() { vwSet(view1() ? 1 : 3); if (SW.gf) { const g = SW.gf.md === 'tdm'; if (g) banner('팀 데스매치', '알파팀 4명 대 인질범 · 먼저 30킬 · 6분'); radio('상황실', g ? '알파팀, 훈련 시작. 역 안 인질범 봇은 쓰러져도 다시 나온다. 먼저 30명.' : '알파1, 알파2와 둘이서 2대2. 라운드 40초, 먼저 4승.'); SFX.horn(); return; } banner('광교중앙역 인질극', '2027.3.14 14:07 · 신분당선 D18 · 세 갈래 길 중 하나로 승강장까지'); SFX.horn(); radio('상황실', '알파1, 무장 인질범 십여 명이 신분당선 광교중앙역을 점거했다. 승강장 열차 안에도 인질이 있다. 확인하고 쏴라.'); }
+  intro() { vwSet(view1() ? 1 : 3); if (SW.gf) { const g = SW.gf.md === 'tdm'; if (g) banner('팀 데스매치', '알파팀 4명 대 인질범 · 먼저 30킬 · 6분'); radio('상황실', g ? '알파팀, 훈련 시작. 역 안 인질범 봇은 쓰러져도 다시 나온다. 먼저 30명.' : '알파1, 알파2와 둘이서 2대2. 라운드 40초, 먼저 4승.'); SFX.horn(); return; } setTimeout(() => { if (SW.on && !SW.gf) radio('상황실', '알파1, 놈들이 역 전원을 내렸다. 비상등뿐이다. 총 손전등 켜고 들어가. 안 보이면 T 열화상.'); }, 5200); banner('광교중앙역 인질극', '2027.3.14 14:07 · 신분당선 D18 · 세 갈래 길 중 하나로 승강장까지'); SFX.horn(); radio('상황실', '알파1, 무장 인질범 십여 명이 신분당선 광교중앙역을 점거했다. 승강장 열차 안에도 인질이 있다. 확인하고 쏴라.'); }
 };
 
 const CH_ORDER = [2027];
