@@ -767,6 +767,28 @@ body.sbc #bpm{display:flex}
 .skl b{font:800 11px 'Noto Sans KR';color:#fff;text-shadow:0 1px 3px #000;letter-spacing:.5px}
 #vig{display:none;position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.55) 100%),radial-gradient(ellipse at center,transparent 40%,rgba(160,0,0,calc(var(--r,0)*.55)) 100%)}
 body.sbc #vig{display:block}
+
+#pro{position:fixed;inset:0;z-index:60;background:#000;overflow:hidden;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:opacity .7s}
+#pro.out{opacity:0;pointer-events:none}
+#pro .pbg{position:absolute;inset:-4%;opacity:0;transition:opacity 1.1s;background-repeat:no-repeat;filter:saturate(.85) contrast(1.05)}
+#pro .pbg.on{opacity:1}#pro .pbg.kb{animation:pkb 6s linear forwards}
+@keyframes pkb{from{transform:scale(1.0)}to{transform:scale(1.07) translate(-1%,-1%)}}
+#pro::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.7));pointer-events:none}
+#pro .pcard{position:absolute;inset:0;z-index:2;color:#fff;animation:pin .5s ease-out}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+#pro .pcard.news .pch{position:absolute;right:3vw;top:3vh;font:900 clamp(14px,1.6vw,22px)/1 'Noto Sans KR';letter-spacing:1px;text-shadow:0 2px 6px #000}
+#pro .pcard.news .pch span{display:block;font-size:.65em;font-weight:700;opacity:.8;margin-top:6px;text-align:right}
+#pro .pcard.news .psub{position:absolute;left:0;right:0;bottom:calc(9vh + 76px);text-align:center;font:700 clamp(14px,1.5vw,20px) 'Noto Sans KR';text-shadow:0 2px 4px #000,0 0 12px #000}
+#pro .pcard.news .plow{position:absolute;left:4vw;right:4vw;bottom:7vh;display:flex;height:64px;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+#pro .plow em{font-style:normal;background:#d81e2a;color:#fff;font:900 22px/64px 'Noto Sans KR';padding:0 18px;letter-spacing:2px}
+#pro .plow b{flex:1;background:rgba(240,242,245,.96);color:#111;font:900 clamp(20px,2.4vw,34px)/64px 'Noto Sans KR';padding:0 22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pro .pcard.big{display:flex;align-items:center;justify-content:center}
+#pro .pcard.big b{font:900 clamp(40px,6vw,88px) 'Noto Sans KR';letter-spacing:12px;animation:pin 1.4s ease-out}
+#pro .pcard.place{display:flex;flex-direction:column;justify-content:flex-end;padding:0 6vw 10vh;gap:10px}
+#pro .pcard.place b{font:900 clamp(22px,2.8vw,40px) 'Noto Sans KR';text-shadow:0 2px 10px #000}
+#pro .pcard.place small{font:700 clamp(13px,1.3vw,18px) 'Noto Sans KR';color:#ffd27a;text-shadow:0 2px 6px #000}
+#pro .pskip{position:absolute;right:24px;bottom:22px;z-index:3;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:8px 16px;font:700 13px 'Noto Sans KR';cursor:pointer}
+#pro .pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12);z-index:3}#pro .pbar i{display:block;height:100%;background:#d81e2a;width:0;transition:width .4s}
 </style>
 </head>
 <body>
@@ -15996,7 +16018,7 @@ function sbMerge() {
   SW.sbMerged = [made, gone];
 }
 function sbSetup() {
-  SW.gf = null; xpReset(); P.out = false; sbPerf(); sbBlackout(true); if (SBMD.md === 'tdm' || SBMD.md === 'gf') { gfSetup(SBMD.md); netSetupFix(); return; }
+  SW.gf = null; xpReset(); P.out = false; sbPerf(); { const st = SBMD.md === 'story'; sbBlackout(!st); BO.at = st ? 15 : 0; } if (SBMD.md === 'tdm' || SBMD.md === 'gf') { gfSetup(SBMD.md); netSetupFix(); return; }
   // 무장 인질범 12명(대합실 2 · 환승통로 2 · 안내센터 통로 2 · 섬 승강장 3 · 바깥 선로 1 · 전동차 2) + 주동자
   const H = (t, x, z, f, o) => swHide(t, x, z, f, Object.assign({ react: rand(0.8, 1.2) }, o || {}));
   H('rifle', -4.4, 1.6, 0); H('grunt', 4.2, -6.4, 0, { free: true });
@@ -16462,6 +16484,7 @@ function sbEmergency() {
 }
 // 최소 HUD(쿼터뷰): 아래 기술 막대·조작 안내는 숨기고, 오른쪽 위 심박(체력) · 내 옆 남은 탄 · 쓰러진 적 해골만
 function sbCineTick(dt) {
+  if (BO.at && !BO.on && SW.t >= BO.at) { BO.at = 0; sbBlackoutEvent(); }
   const cine = SW.on && SW.act === 2027 && VW.m === 3 && !BO.full; document.body.classList.toggle('sbc', cine);
   let el = $('bpm'); const a = P.a; if (!a) return;
   if (!el) { const fx = $('sbFx') || $('hud'); el = document.createElement('div'); el.id = 'bpm'; el.innerHTML = '<i></i><canvas width="120" height="30"></canvas><b>72</b><small>BPM</small>'; fx.appendChild(el); const t = document.createElement('div'); t.id = 'ammoTag'; fx.appendChild(t); const v = document.createElement('div'); v.id = 'vig'; fx.appendChild(v); }
@@ -16479,11 +16502,54 @@ function sbCineTick(dt) {
 }
 const _skV = new THREE.Vector3();
 function sbSkull(a) { if (!(SW.on && SW.act === 2027 && VW.m === 3)) return; const el = document.createElement('div'); el.className = 'skl'; el.innerHTML = '<i></i><b></b>'; el.querySelector('b').textContent = (a.name || '').replace('인질범 ', ''); ($('sbFx') || document.body).appendChild(el); BO.skl.push({ el, x: a.x, y: a.fy || 0, z: a.z, t: 2.6 }); }
+
+// ── 프롤로그: 가상 뉴스 속보 → 1년 후 → 시청역 밤 9시 13분 (클릭·Space로 넘김) ──
+const PRO = { on: false, skipAll: /[?&]nopro\b/.test(location.search) };
+const PRO_CARDS = [
+  { bg: 'g27_pro_1', pos: '0% 0%', ch: '한빛24 뉴스', d: '2026. 7. 14', tag: '속보', h: '한미 방위비·전작권 협상 끝내 결렬', sub: '양국 정부는 오늘 협상 중단을 공식 발표했습니다.' },
+  { bg: 'g27_pro_1', pos: '100% 0%', ch: '한빛24 뉴스', d: '2026. 9. 2', tag: '속보', h: '한미상호방위조약 종료 합의', sub: '조약은 1년 뒤 효력을 잃게 됩니다.' },
+  { bg: 'g27_pro_1', pos: '0% 100%', ch: '한빛24 뉴스', d: '2026. 11. 30', tag: '속보', h: '주한미군 6개월 내 전면 철수', sub: '마지막 부대는 내년 상반기에 한반도를 떠납니다.' },
+  { bg: 'g27_pro_1', pos: '100% 100%', ch: '한빛24 뉴스', d: '2027. 5. 20', tag: '단독', h: '휴전선 일대 북한군 병력 이동 포착', sub: "정부는 '특이 동향은 없다'고 밝혔습니다." },
+  { big: '1년 후' },
+  { bg: 'g27_pro_2', pos: '0% 0%', place: '2027년 6월 24일 목요일 · 오후 9시 13분', where: '서울 시청 앞' },
+  { bg: 'g27_pro_2', pos: '100% 0%', place: '1·2호선 시청역', where: "역 안 TV: '북, 휴전선 일대 이상 징후'" },
+];
+window.addEventListener('keydown', (e) => { if (PRO.on && PRO.key) { e.preventDefault(); e.stopImmediatePropagation(); PRO.key(e); } }, true);
+function sbPrologue(done) {
+  PRO.on = true; const prev = G.state; G.state = 'cine'; mouse.down = false;
+  let el = $('pro'); if (el) el.remove(); el = document.createElement('div'); el.id = 'pro'; document.body.appendChild(el);
+  el.innerHTML = '<div class="pbg"></div><div class="pbg b"></div><div class="pcard"></div><button class="pskip">건너뛰기 ▸▸</button><div class="pbar"><i></i></div>';
+  const bgs = el.querySelectorAll('.pbg'), card = el.querySelector('.pcard'), bar = el.querySelector('.pbar i'); let i = -1, flip = 0, tm = 0, end = false;
+  const finish = () => { if (end) return; end = true; clearTimeout(tm); el.classList.add('out'); setTimeout(() => el.remove(), 700); PRO.on = false; G.state = 'play'; clock.getDelta(); done && done(); };
+  const show = () => {
+    i++; if (i >= PRO_CARDS.length) { finish(); return; }
+    const c = PRO_CARDS[i], b = bgs[flip ^= 1], o = bgs[flip ^ 1];
+    if (c.bg) { b.style.backgroundImage = 'url(img/' + c.bg + '.jpg), radial-gradient(ellipse at 60% 40%, #24324a, #05070c 75%)'; b.style.backgroundPosition = c.pos; b.style.backgroundSize = '200% 200%'; } else b.style.backgroundImage = 'none';
+    b.classList.remove('kb'); void b.offsetWidth; b.classList.add('on', 'kb'); o.classList.remove('on');
+    card.className = 'pcard ' + (c.big ? 'big' : c.place ? 'place' : 'news');
+    card.innerHTML = c.big ? '<b>' + c.big + '</b>' : c.place ? '<small>' + c.where + '</small><b>' + c.place + '</b>' :
+      '<div class="pch">' + c.ch + '<span>' + c.d + '</span></div><div class="psub">' + c.sub + '</div><div class="plow"><em>' + c.tag + '</em><b>' + c.h + '</b></div>';
+    bar.style.width = ((i + 1) / PRO_CARDS.length * 100) + '%';
+    if (sndInit()) { const t0 = AC.currentTime + 0.01; if (c.tag) { sOsc(t0, 0.09, 0.05, 'square', 880); sOsc(t0 + 0.12, 0.12, 0.05, 'square', 660); } if (c.big) sOsc(t0, 1.6, 0.3, 'sine', 70, 40); }
+    tm = setTimeout(show, c.big ? 2600 : c.place ? 3600 : 4200);
+  };
+  el.querySelector('.pskip').onclick = (e) => { e.stopPropagation(); finish(); };
+  el.onclick = () => { clearTimeout(tm); show(); };
+  PRO.key = (e) => { if (!PRO.on) return false; if (e.code === 'Escape') finish(); else if (e.code === 'Space' || e.code === 'Enter') { clearTimeout(tm); show(); } return true; };
+  show();
+}
+// 21:14 전국 정전 — 깜빡이다 꺼짐
+function sbBlackoutEvent() {
+  const t = [0, 140, 260, 520, 700]; t.forEach((d, k) => setTimeout(() => { if (SW.on && SW.act === 2027) sbBlackout(k % 2 === 0); }, d));
+  setTimeout(() => { if (!SW.on || SW.act !== 2027) return; sbBlackout(true); if (sndInit()) { const t0 = AC.currentTime + 0.01; sOsc(t0, 1.6, 0.25, 'sawtooth', 120, 30); sNoise(t0, 0.25, 0.2, 'lowpass', 900, 0.8, null, 0.3); }
+    banner('21:14 · 정전', '서울 전역 전력 차단'); radio('상황실', '정전이다! 서울 전체가 나갔다. 역은 비상등뿐이다. 총 손전등 켜고 들어가. 안 보이면 T 열화상.');
+    setTimeout(() => { if (SW.on && SW.act === 2027) radio('상황실', '…알파1, 휴전선 쪽 통신도 끊겼다. 이건 단순한 인질극이 아니다. 일단 인질부터 구해.'); }, 6500); }, 900);
+}
 SW_DEF[2027] = {
   name: '시청역 인질극', kick: '2027 · 1화', sub: '2027.6.24 밤 9시 14분 · 1·2호선 시청역', h1: '지하철 <span>인질극</span>',
   story: '2027년 6월 24일 밤 9시 14분, 전국이 정전된 순간 무장한 침투조가 서울 시청역을 점거했습니다. 멈춘 열차와 승강장, 편의점과 고객안내센터에 승객들이 붙잡혀 있습니다. 경찰특공대 알파1, 세 갈래 길 중 하나를 골라 내려가세요.',
   brief: '<div class="box"><h3>진행 방식</h3><ol><li>남쪽 출입구에서 <b>특공대원 3명</b>(소총 2 · 저격 1)과 함께 시작합니다. B 따라와 · H 사수 · N 저기로 · Y 측면 · X 저격수로 지휘하세요.</li><li><b>왼쪽 통로</b> · <b>가운데 개찰구·에스컬레이터</b> · <b>오른쪽 고객안내센터 통로</b>로 내려가면 두 섬 승강장(1호선 / 2호선 타는 곳)이 나옵니다. 가운데 두 열차는 양쪽 문이 열려 있어 열차 안으로 건너갈 수 있습니다.</li><li><b>주동자 협박</b>: 2분 30초 안에 주동자(섬 B 끝)를 못 잡으면 숨은 인질이 한 명씩 희생됩니다. 인질을 찾을 때마다 +20초.</li><li>숨은 인질을 찾으면 스스로 출구로 뛰어갑니다. 인질 쪽으로는 쏘지 마세요.</li><li>인질범을 모두 제압하면 4번 출구(경기도청)로 나옵니다.</li><li><b>T 열화상</b>(약 25초, 끄면 충전): 사람 체온만 하얗게 보여 연막 속 적도 찾습니다. 인질도 똑같이 하얗게 보이니 확인하고 쏘세요.</li><li><b>E 사다리</b>: 전동차 끝 칸 비상 해치나 바깥 선로 열차 앞 사다리로 지붕에 올라 승강장을 내려다보며 쏠 수 있습니다.</li><li><b>거점 A~D</b>(대합실 · 계단 · 승강장 · 열차 안): 적이 없을 때 안에 머물면 확보되고, 확보할 때마다 탄약 · 체력 · 연막탄을 보급받습니다.</li></ol></div>',
-  clock0: 21 * 60 + 14, extract: SB_EXIT, start: [0, 23.4], jeep: null, dog: false, fl: false, snow: 0,
+  clock0: 21 * 60 + 13, extract: SB_EXIT, start: [0, 23.4], jeep: null, dog: false, fl: false, snow: 0,
   sky: { bg: '#15181c', fn: 34, hs: '#eef3f8', hg: '#5a5650', hi: 1.15, sc: '#fff6e8', si: 0.42, ex: 1.12, day: true },
   build: sbBuild, setup: sbSetup, tick: sbTick,
   vis: (e) => { const p = P.a; return !!p && Math.hypot(p.x - e.x, p.z - e.z) < 26 && !blocked(p.x, p.z, e.x, e.z); },
@@ -16493,7 +16559,7 @@ SW_DEF[2027] = {
   kia: '제압 <b id="swK">0</b> / <b id="swT">13</b> · 인질 <b id="swC">0</b> / 6<b id="kiaN" hidden></b><b id="killN" hidden></b>',
   ctrl: 'L 손전등 · T 열화상 · E 사다리 · F4 전체 화면 정보 · B/H/N/Y/X 분대 지휘 · WASD 이동 · Shift 달리기 · Space 점프 · C 숙이기(달리며 C 슬라이딩) · 좌클릭 사격 · 우클릭 조준경 · V 개머리판 · R 재장전 · 1~4 무기 · Q 수류탄 · F 연막탄 · F1 1인칭 · F3 쿼터뷰',
   result: (win) => { if (SW.gf) return gfResult(win); const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60), sv = SW.saved, pts = (win ? 2 : 0) + sv * 0.5 - SW.civHit * 0.7 - (SW.sbLost || 0) * 1.2 + (SW.t < 300 ? 1 : 0) + (SW.sbPn || 0) * 0.2; return { rank: !win ? '-' : pts >= 5 ? 'S' : pts >= 4 ? 'A' : pts >= 3 ? 'B' : 'C', h1: win ? '시청역 <span>인질 구출</span>' : '작전 <span>실패</span>', rows: [['인질범 제압', SW.resolved + ' / ' + SW.total], ['인질 구출', sv + ' / ' + (SW.sbN || 6)], ['인질 오인 사격', SW.civHit + '회'], ['희생된 인질', (SW.sbLost || 0) + '명'], ['거점 확보', (SW.sbPn || 0) + ' / 4'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']], histHead: '', hist: [], note: '가상의 역과 사건입니다.' }; },
-  intro() { vwSet(view1() ? 1 : 3); if (SW.gf) { const g = SW.gf.md === 'tdm'; if (g) banner('팀 데스매치', '알파팀 4명 대 인질범 · 먼저 30킬 · 6분'); radio('상황실', g ? '알파팀, 훈련 시작. 역 안 인질범 봇은 쓰러져도 다시 나온다. 먼저 30명.' : '알파1, 알파2와 둘이서 2대2. 라운드 40초, 먼저 4승.'); SFX.horn(); return; } setTimeout(() => { if (SW.on && !SW.gf) radio('상황실', '알파1, 놈들이 역 전원을 내렸다. 비상등뿐이다. 총 손전등 켜고 들어가. 안 보이면 T 열화상.'); }, 5200); banner('시청역 인질극', '2027.6.24 21:14 · 1·2호선 시청 · 세 갈래 길 중 하나로 승강장까지'); SFX.horn(); radio('상황실', '알파1, 무장 침투조 십여 명이 시청역을 점거했다. 승강장 열차 안에도 인질이 있다. 확인하고 쏴라.'); }
+  intro() { vwSet(view1() ? 1 : 3); if (SW.gf) { const g = SW.gf.md === 'tdm'; if (g) banner('팀 데스매치', '알파팀 4명 대 인질범 · 먼저 30킬 · 6분'); radio('상황실', g ? '알파팀, 훈련 시작. 역 안 인질범 봇은 쓰러져도 다시 나온다. 먼저 30명.' : '알파1, 알파2와 둘이서 2대2. 라운드 40초, 먼저 4승.'); SFX.horn(); return; } const go = () => { banner('시청역 인질극', '2027.6.24 21:13 · 1·2호선 시청 · 세 갈래 길 중 하나로 승강장까지'); SFX.horn(); radio('상황실', '알파1, 시청역에 무장 괴한 십여 명이 들어갔다는 신고다. 승강장 열차 안에도 인질이 있다. 확인하고 쏴라.'); }; if (NET.on || PRO.skipAll) go(); else sbPrologue(go); }
 };
 
 const CH_ORDER = [2027];
