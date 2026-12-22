@@ -825,6 +825,7 @@ body.sbc #rpgTag{display:block}
 .t27s .charbox{margin-top:8px}
 .t27c{font-size:10.5px!important;opacity:.45!important;margin:8px 0 0!important}
 @media (max-width:760px){.t27m,.t27grid,.t27kb{grid-template-columns:1fr}.t27row{grid-template-columns:1fr}}
+#sflash{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0;mix-blend-mode:screen}
 </style>
 </head>
 <body>
@@ -1658,6 +1659,11 @@ const SKILLS = [
   { id: 'f', label: 'F', name: '포병 지원', cd: 1, icon: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="currentColor" stroke-width="2.2"/>' }
 ];
 const P = { a: null, cd: { dodge: 0, q: 0, e: 0, r: 0, f: 0 }, gauge: 0, fireT: 0, odT: 0, shotT: 9, dodge: null, regenT: 0, mg: null, streak: 0, streakT: 0, hm: 0, hmK: 0, hbT: 0, cdMax: {}, adrT: 0, rapidT: 0 };
+// 손맛(threejs-gameplay-systems game-feel 기준): 히트스톱(게임 시간만 멈칫, 화면은 계속) · 화면 번쩍 · 시야각 펀치
+const HS = { t: 0, k: 0.05 }, FOVP = { v: 0 };
+function hitstop(ms, k) { if (ms / 1000 > HS.t) { HS.t = ms / 1000; HS.k = k == null ? 0.05 : k; } }
+function fovPunch(d) { if (shk() === 0) return; FOVP.v = Math.min(10, FOVP.v + d); }
+function scrFlash(col, a, ms) { if (shk() === 0 && a > 0.3) a = 0.3; let el = $('sflash'); if (!el) { el = document.createElement('div'); el.id = 'sflash'; document.body.appendChild(el); } el.style.background = col; el.animate([{ opacity: a }, { opacity: 0 }], { duration: ms || 110, easing: 'ease-out' }); }
 function slowmo(k, t) { if (t > G.slowT || k < G.slowK) { G.slowK = k; G.slowT = t; } }
 
 function newActor(o) {
@@ -1983,7 +1989,7 @@ function gxFlinch(a, d, opt) {
 function hasClip(ch, n) { return !!(ch && ch.acts && ch.acts[n]); }
 function hurt(a, dmg, src, opt) {
   if (!a.alive || isDown(a)) return 0;
-  if (a.player) BO.hitT = G.t;
+  if (a.player) { BO.hitT = G.t; if (SBH.on && dmg >= 25 && !a.net) { hitstop(dmg >= 60 ? 80 : 55); scrFlash('#ff2a1a', Math.min(0.32, dmg / 260), 150); G.shake = Math.max(G.shake, 0.4); } }
   if (a.net) { if (NET.host && src === 'foe') netSend('dmg', { to: a.net, d: Math.round(dmg), kb: opt && opt.kb }); return 0; } // 친구 몸: 피해는 그 친구 화면으로
   if (a.team === 'civ' || a.team === 'pow') { if (SW.on && a.team === 'civ') swCivHurt(a, dmg, src); return 0; }
   opt = opt || {};
@@ -14048,7 +14054,7 @@ function gunSnd(kind, k) {
   if (!sndInit()) return; const t = AC.currentTime + 0.004, [v, bf, th, tv, send] = GUN_SND[kind]; k = k || 1;
   sNoise(t, 0.018, v * 1.4 * k, 'highpass', 3200, 0.7, null, send * 0.3);
   sNoise(t, kind === 'sniper' ? 0.2 : 0.11, v * k, 'bandpass', bf * (0.92 + Math.random() * 0.16), 0.9, bf * 0.55, send);
-  sOsc(t, kind === 'sniper' ? 0.16 : 0.09, tv * k, 'sine', th, 45, send * 0.5);
+  sOsc(t, kind === 'sniper' ? 0.16 : 0.09, tv * k, 'sine', th * (0.94 + Math.random() * 0.12), 45, send * 0.5);
   if (kind !== 'foe') sOsc(t + 0.02, 0.012, 0.022 * k, 'square', 2600 + Math.random() * 400, null, 0);
 }
 function boomSnd(v) {
@@ -15551,6 +15557,7 @@ function frame(man) {
   if (man !== true) requestAnimationFrame(frame);
   const raw = window.__CAP ? (clock.getDelta(), window.__CAP) : Math.min(0.05, clock.getDelta());
   if (G.slowT > 0) { G.slowT -= raw; if (G.slowT <= 0) G.slowK = 1; }
+  if (HS.t > 0) HS.t -= raw;
   // 느린 화면은 뚝 바뀌지 않고 부드럽게 들어갔다 풀린다
   { const tk = G.slowT > 0 ? G.slowK : 1; G.slowC = G.slowC == null ? tk : G.slowC + (tk - G.slowC) * Math.min(1, raw * (tk < G.slowC ? 14 : 3.5)); }
   P.hm -= raw; P.hmK -= raw; P.streakT -= raw;
@@ -15559,7 +15566,7 @@ function frame(man) {
     MUS.want = G.boss ? 2 : G.actors.filter((x) => x.alive && x.team === FOE && !x.hid && !x.static).length >= 3 ? 1 : 0;
     musicTick(); updateCas(raw);
     for (const g of MGS) g.ring.visible = !P.mg && !!P.a && Math.hypot(g.x - P.a.x, g.z - P.a.z) < 9;
-    let left = raw * G.timeScale * (G.slowC == null ? 1 : G.slowC), n = 0;
+    let left = raw * G.timeScale * (G.slowC == null ? 1 : G.slowC) * (HS.t > 0 ? HS.k : 1), n = 0;
     while (left > 1e-6 && n++ < 12 && G.state === 'play') { const s = Math.min(left, 1 / 50); tick(s); left -= s; }
     if (OP.on) opHud(); else updateHud();
   } else if (G.state === 'story') { storyTick(raw);
@@ -15584,6 +15591,7 @@ function frame(man) {
   camera.position.set(camX + rand(-sh, sh), cd * Math.sin(CAM.pitch) + rand(-sh, sh) * 0.5 + FLR.camY, lz + cd * Math.cos(CAM.pitch));
   camera.lookAt(camX, FLR.camY, lz);
   if (SC.on) scCam(raw); else vwCam(raw);
+  if (FOVP.v > 0.02) { camera.fov += FOVP.v; camera.updateProjectionMatrix(); FOVP.v *= Math.exp(-raw * 5); } else FOVP.v = 0;
   moon.position.set(camX + SUNO[0], SUNO[2] || 30, lz + SUNO[1]); moon.target.position.set(camX, 0, lz); moon.target.updateMatrixWorld();
   const shK = Math.round((13 + 13 * zoom) * 2) / 2;
   if (shK !== CAM.shK) { CAM.shK = shK; Object.assign(moon.shadow.camera, { left: -shK, right: shK, top: shK, bottom: -shK }); moon.shadow.camera.updateProjectionMatrix(); }
@@ -16245,7 +16253,7 @@ function sbTopHud() {
 // ================= 처치 보상 연출 (로블록스 Gunfight식): +XP · 메달 · 처치 효과음 · 빨간 X
 const XPK = window.__XPK = { t: [], streak: 0, xp: 0 };
 function xpKill(a, opt) {
-  const p = P.a; if (!p) return; const now = G.t, d = Math.hypot(a.x - p.x, a.z - p.z), lh = a.lastHit || {};
+  const p = P.a; if (!p) return; if (SBH.on) { hitstop(40); G.shake = Math.max(G.shake, 0.3); } const now = G.t, d = Math.hypot(a.x - p.x, a.z - p.z), lh = a.lastHit || {};
   XPK.t = XPK.t.filter((t) => now - t < 4); XPK.t.push(now); XPK.streak++; XPK.best = Math.max(XPK.best || 0, XPK.streak);
   const L = [['처치 · ' + (a === SW.sbBoss ? '주동자' : (a.name || '인질범')), 100]];
   if (WS_DEF[WS.cur] && WS_DEF[WS.cur].melee) L.push(['근접 처치', 100]);
@@ -16611,7 +16619,7 @@ function rpgFire() {
   const [tx, tz] = cursorDist(38), dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz) || 1; a.yaw = angTo(dx, dz);
   const y0 = (a.fy || 0) + 1.35, o = { x: a.x + dx / d * 0.7, z: a.z + dz / d * 0.7, y: y0, vx: dx / d * 34, vz: dz / d * 34, l: Math.min(d + 2, 40), fy: a.fy || 0, by: NET.on ? (NET.name || '대원') : '분대장' };
   rpgSpawn(o); if (NET.on && NET.started) netSend('rk', o);
-  G.shake = Math.max(G.shake, 0.25); SFX.boom && SFX.boom(0.12);
+  G.shake = Math.max(G.shake, 0.25); fovPunch(4); SFX.boom && SFX.boom(0.12);
   if (sndInit()) { const t0 = AC.currentTime; sNoise(t0, 0.5, 0.25, 'bandpass', 900, 0.6, null, 0.3); sOsc(t0, 0.4, 0.08, 'sawtooth', 220, 80); }
   xfxTex(); for (let i = 0; i < 6; i++) xSprite({ x: a.x - dx / d * 1.2, y: y0, z: a.z - dz / d * 1.2, s0: 0.5, s1: rand(1.6, 2.6), life: rand(1.2, 2.2), op: 0.55, col: '#b9b4ab', vx: -dx / d * rand(2, 5) + rand(-1, 1), vy: rand(0.2, 0.8), vz: -dz / d * rand(2, 5) + rand(-1, 1), drag: 2.5, smoke: true });
 }
@@ -16638,7 +16646,8 @@ function rpgBoom(x, z, fy, r) {
   r = r || {}; const f0 = FXY; FXY = SBH.on ? sbH(x, z) : (fy || 0);
   boom(x, z, 4.2, r.foe ? '#ff7a3a' : '#ffb25a');
   if (!NET.on || NET.host) { if (r.foe) blast(x, z, 4.2, 85, false, { src: 'foe', stag: 1 }); else blast(x, z, 4.4, 260, true, { src: r.net ? 'ally' : 'player', by: r.by || '분대장', stun: 1.4, stag: 1 }); } sbDustCloud(x, z, 4.2, FXY);
-  if (THM.on) BO.hitT = G.t; FXY = f0; swAlertAt && swAlertAt(x, z, 24);
+  if (THM.on) BO.hitT = G.t; FXY = f0;
+  { const p = P.a, d = p ? Math.hypot(p.x - x, p.z - z) : 99, k = Math.max(0, Math.min(1, 1.25 - d / 14)); if (k > 0) { hitstop(90 * k); scrFlash('#fff6e0', 0.55 * k, 120); fovPunch(8 * k); G.shake = Math.max(G.shake, 0.7 * k); } } swAlertAt && swAlertAt(x, z, 24);
 }
 // 버섯처럼 피어오르는 큰 먼지 구름(10초 넘게 남음) + 바닥을 쓸고 퍼지는 흙먼지 고리
 function dustTex() { if (RPG.dt) return RPG.dt; RPG.dt = canvasTex(128, 128, (c, w, h) => { for (let i = 0; i < 14; i++) { const x = w / 2 + rand(-26, 26), y = h / 2 + rand(-26, 26), r = rand(18, 38), g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(0.6, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); } }); return RPG.dt; }
