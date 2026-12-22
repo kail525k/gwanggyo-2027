@@ -796,6 +796,35 @@ body.sbc #vig{display:block}
 body.sbc .tshift{display:block}
 #rpgTag{display:none;position:fixed;right:20px;top:300px;z-index:7;font:800 13px 'Noto Sans KR';color:#ffd27a;text-shadow:0 1px 3px #000;pointer-events:none;letter-spacing:.5px}
 body.sbc #rpgTag{display:block}
+
+.panel.t27{width:min(1040px,100%)}
+.t27m{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 0}
+.t27m #load{grid-column:1/-1}
+.btn.m27{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;padding:12px 16px;min-height:68px;column-gap:10px}
+.btn.m27 i{grid-row:1/3;font-style:normal;font-size:26px;text-align:center}
+.btn.m27 b{font:900 18px 'Noto Sans KR'}.btn.m27 small{font:600 12px 'Noto Sans KR';opacity:.8}
+.btn.m27:first-child{background:linear-gradient(135deg,#ff5a3c,#c8301a);border-color:#ff8a6a}
+.t27row{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:10px;align-items:stretch}
+.t27row #netBox{order:0;margin:0;padding:10px 14px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px}
+.t27row #netBox h3{font-size:14px;white-space:nowrap}.t27row #netBox .nnote{display:none}
+.btn.t27g{min-width:120px;font-weight:800}
+.t27row #netBox .btn{padding:8px 16px;font-size:14px;min-height:0}.t27row #netBox input{padding:7px 10px}
+.t27grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px;margin-top:10px}
+.t27grid .box{margin:0;padding:12px 14px}.t27grid h3{margin:0 0 8px;font:800 14px 'Noto Sans KR';color:#ffd27a}
+.t27o{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:n}
+.t27o li{display:grid;grid-template-columns:52px 1fr;gap:8px;font:500 13px/1.45 'Noto Sans KR';color:#d7dbe2;align-items:baseline}
+.t27o li b{font:800 12px 'Noto Sans KR';color:#fff;background:rgba(255,255,255,.08);border-radius:6px;padding:2px 0;text-align:center}
+.t27o kbd,.t27d kbd{font:800 11px 'Noto Sans KR';padding:1px 5px;border-radius:4px;background:#2a3140;border:1px solid #4a5568;color:#fff}
+.t27kb{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center}
+.kb27,.ms27{width:100%;height:auto;display:block}
+.t27leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font:700 12px 'Noto Sans KR';color:#c9ced8}
+.t27leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.t27d{margin-top:8px}.t27d summary{cursor:pointer;font:700 12px 'Noto Sans KR';color:#9aa3b2;list-style:none}.t27d summary::before{content:'▸ '}.t27d[open] summary::before{content:'▾ '}
+.t27d .box{margin:8px 0 0;padding:0;background:none;border:0}.t27d .box h3{display:none}.t27d ol{font-size:12px;line-height:1.5;padding-left:18px;margin:0}
+.t27s{margin-top:10px;padding:10px 14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(10,14,24,.55)}
+.t27s .charbox{margin-top:8px}
+.t27c{font-size:10.5px!important;opacity:.45!important;margin:8px 0 0!important}
+@media (max-width:760px){.t27m,.t27grid,.t27kb{grid-template-columns:1fr}.t27row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -16642,7 +16671,7 @@ function sbDestroy(x, z, r) {
 SW_DEF[2027] = {
   name: '시청역 인질극', kick: '2027 · 1화', sub: '2027.6.24 밤 9시 14분 · 1·2호선 시청역', h1: '지하철 <span>인질극</span>',
   story: '2027년 6월 24일 밤 9시 14분, 전국이 정전된 순간 무장한 침투조가 서울 시청역을 점거했습니다. 멈춘 열차와 승강장, 편의점과 고객안내센터에 승객들이 붙잡혀 있습니다. 경찰특공대 알파1, 세 갈래 길 중 하나를 골라 내려가세요.',
-  brief: '<div class="box"><h3>진행 방식</h3><ol><li>남쪽 출입구에서 <b>특공대원 3명</b>(소총 2 · 저격 1)과 함께 시작합니다. B 따라와 · H 사수 · N 저기로 · Y 측면 · X 저격수로 지휘하세요.</li><li><b>왼쪽 통로</b> · <b>가운데 개찰구·에스컬레이터</b> · <b>오른쪽 고객안내센터 통로</b>로 내려가면 두 섬 승강장(1호선 / 2호선 타는 곳)이 나옵니다. 가운데 두 열차는 양쪽 문이 열려 있어 열차 안으로 건너갈 수 있습니다.</li><li><b>주동자 협박</b>: 2분 30초 안에 주동자(섬 B 끝)를 못 잡으면 숨은 인질이 한 명씩 희생됩니다. 인질을 찾을 때마다 +20초.</li><li>숨은 인질을 찾으면 스스로 출구로 뛰어갑니다. 인질 쪽으로는 쏘지 마세요.</li><li>인질범을 모두 제압하면 4번 출구(경기도청)로 나옵니다.</li><li><b>T 열화상</b>(약 25초, 끄면 충전): 사람 체온만 하얗게 보여 연막 속 적도 찾습니다. 인질도 똑같이 하얗게 보이니 확인하고 쏘세요.</li><li><b>E 사다리</b>: 전동차 끝 칸 비상 해치나 바깥 선로 열차 앞 사다리로 지붕에 올라 승강장을 내려다보며 쏠 수 있습니다.</li><li><b>거점 A~D</b>(대합실 · 계단 · 승강장 · 열차 안): 적이 없을 때 안에 머물면 확보되고, 확보할 때마다 탄약 · 체력 · 연막탄을 보급받습니다.</li></ol></div>',
+  brief: '<div class="box"><h3>진행 방식</h3><ol><li>남쪽 출입구에서 <b>특공대원 3명</b>(소총 2 · 저격 1)과 함께 시작합니다. B 따라와 · H 사수 · N 저기로 · Y 측면 · X 저격수로 지휘하세요.</li><li><b>왼쪽 통로</b> · <b>가운데 개찰구·에스컬레이터</b> · <b>오른쪽 고객안내센터 통로</b>로 내려가면 두 섬 승강장(1호선 / 2호선 타는 곳)이 나옵니다. 가운데 두 열차는 양쪽 문이 열려 있어 열차 안으로 건너갈 수 있습니다.</li><li><b>주동자 협박</b>: 2분 30초 안에 주동자(섬 B 끝)를 못 잡으면 숨은 인질이 한 명씩 희생됩니다. 인질을 찾을 때마다 +20초.</li><li>숨은 인질을 찾으면 스스로 출구로 뛰어갑니다. 인질 쪽으로는 쏘지 마세요.</li><li>인질범을 모두 제압하면 4번 출구(서울시청)로 나옵니다.</li><li><b>T 열화상</b>(약 25초, 끄면 충전): 사람 체온만 하얗게 보여 연막 속 적도 찾습니다. 인질도 똑같이 하얗게 보이니 확인하고 쏘세요.</li><li><b>E 사다리</b>: 전동차 끝 칸 비상 해치나 바깥 선로 열차 앞 사다리로 지붕에 올라 승강장을 내려다보며 쏠 수 있습니다.</li><li><b>거점 A~D</b>(대합실 · 계단 · 승강장 · 열차 안): 적이 없을 때 안에 머물면 확보되고, 확보할 때마다 탄약 · 체력 · 연막탄을 보급받습니다.</li></ol></div>',
   clock0: 21 * 60 + 13, extract: SB_EXIT, start: [0, 23.4], jeep: null, dog: false, fl: false, snow: 0,
   sky: { bg: '#15181c', fn: 34, hs: '#eef3f8', hg: '#5a5650', hi: 1.15, sc: '#fff6e8', si: 0.42, ex: 1.12, day: true },
   build: sbBuild, setup: sbSetup, tick: sbTick,
@@ -16762,6 +16791,7 @@ function titleHTML(loading) {
   };
   const acts = '<div class="actw"><button class="anav l" id="actPrev" aria-label="이전 챕터">‹</button><div class="acts" id="acts">' + CH_SHOW.map(slide).join('') + '</div><button class="anav r" id="actNext" aria-label="다음 챕터">›</button></div>' +
     '<div class="adots" id="adots">' + CH_SHOW.map((id) => '<i class="' + (chOpen(id) ? '' : 'lock') + ((R.cleared || {})[(CH_GROUP[id] || [id]).slice(-1)[0]] ? ' done' : '') + '"></i>').join('') + '</div>';
+  if (ACT.id === 2027) return t27HTML(acts, loading);
   return '<div class="panel"><div class="logo">20<i>27</i><small>서울 2027 · 경찰특공대 체험판</small></div>' + acts +
     '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (CH_GROUP[chGrp(ACT.id)] ? stageBtns(loading) : SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' + (ACT.id === 2027 ? '<div class="box" id="netBox"></div>' : '') + (ACT.id === 2027 ? '<button class="btn pri" data-sbmd="tdm"' + (loading ? ' disabled' : '') + '>팀 데스매치 · 30킬</button><button class="btn pri" data-sbmd="gf"' + (loading ? ' disabled' : '') + '>2대2 건파이트</button>' : '') : '') + (true ? '<button class="btn" id="gsBtn"' + (loading ? ' disabled' : '') + '>무기고 · 건스미스</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + '' + '<span id="load"></span></div>' + '<p class="cred" style="font-size:11px;opacity:.55;margin:6px 0 0">1인칭 손·총: "FPS AK-74m animations" by Cransh (CC-BY 4.0) · 실사 텍스처: Poly Haven (CC0)</p>' + charBox() + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
     '<div class="brief">' + (ACT.swOnly ? (SW_DEF[ACT.id].brief || RAID_BRIEF) : '<div class="box"><h3>진행 방식</h3><ol>' +
@@ -16776,6 +16806,60 @@ function titleHTML(loading) {
     '<div class="box"><h3>조작</h3><div class="keys"><div><kbd>WASD</kbd>이동</div><div><kbd>좌클릭</kbd>사격</div><div><kbd>Z</kbd>앉기/일어서기</div><div><kbd>우클릭</kbd>조준경</div><div><kbd>SPC</kbd>구르기(무적)</div><div><kbd>Q</kbd>수류탄</div><div><kbd>E</kbd>섬광 카운터</div><div><kbd>R</kbd>재장전(방어전)</div><div><kbd>C</kbd>집중 사격</div><div><kbd>Shift</kbd>지원 요청 코드</div><div><kbd>F</kbd>포병 지원</div><div><kbd>G</kbd>거치 기관총</div><div><kbd>1·2·3</kbd>보급 선택</div><div><kbd>Enter</kbd>다음 웨이브 바로</div><div><kbd>I</kbd>재정비(장비·스킬)</div><div><kbd>휠</kbd>확대/축소</div><div><kbd>M</kbd>음악 켜기/끄기</div></div></div></div>' +
     '<p class="note">오른쪽 위 레이더에 적(빨강)·목표(노랑)·아군(파랑)이 표시되고, 화면 밖 적은 가장자리 화살표로 알려 줍니다. 빨간 장판은 적 공격 예고예요. PC는 키보드·마우스, 휴대폰은 가로 화면 터치로 할 수 있어요.</p>' +
     '</div>';
+}
+
+// ── 서울 2027 첫 화면: 모드 카드 3개 · 협동 한 줄 · 작전 요약 · 키보드/마우스 그림 · 접는 설정 ──
+const K27 = { mv: ['#4fa3ff', '이동'], wp: ['#ff6a55', '사격·무기'], eq: ['#ffc14d', '장비'], sq: ['#3fd16a', '분대 지휘'], vw: ['#b69cff', '시점'] };
+const K27MAP = { W: ['mv', '앞'], A: ['mv', '왼'], S: ['mv', '뒤'], D: ['mv', '오른'], Shift: ['mv', '달리기'], Space: ['mv', '점프'], C: ['mv', '숙이기'],
+  1: ['wp', '무기1'], 2: ['wp', '무기2'], 3: ['wp', '무기3'], 4: ['wp', '무기4'], R: ['wp', '재장전'], V: ['wp', '개머리판'], Q: ['wp', '수류탄'], Z: ['wp', 'RPG'], F: ['wp', '연막탄'],
+  T: ['eq', '열화상'], L: ['eq', '손전등'], E: ['eq', '사다리'], G: ['eq', '사용'],
+  B: ['sq', '따라와'], H: ['sq', '사수'], N: ['sq', '저기로'], Y: ['sq', '측면'], X: ['sq', '저격'],
+  F1: ['vw', '1인칭'], F3: ['vw', '쿼터뷰'], F4: ['vw', '정보'] };
+function t27Keys() {
+  const U = 44, G = 5, rows = [
+    [['Esc', 1], ['F1', 1], ['F2', 1], ['F3', 1], ['F4', 1]],
+    [['`', 1], ['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['0', 1]],
+    [['Tab', 1.5], ['Q', 1], ['W', 1], ['E', 1], ['R', 1], ['T', 1], ['Y', 1], ['U', 1], ['I', 1], ['O', 1], ['P', 1]],
+    [['Caps', 1.75], ['A', 1], ['S', 1], ['D', 1], ['F', 1], ['G', 1], ['H', 1], ['J', 1], ['K', 1], ['L', 1]],
+    [['Shift', 2.25], ['Z', 1], ['X', 1], ['C', 1], ['V', 1], ['B', 1], ['N', 1], ['M', 1]],
+    [['Ctrl', 1.5], ['Alt', 1.25], ['Space', 6]]];
+  let h = '', W = 0;
+  rows.forEach((r, ri) => { let x = 0; const y = ri * (U + G) + (ri ? 8 : 0);
+    for (const [k, w] of r) { const kw = w * U + (w - 1) * G, m = K27MAP[k], c = m ? K27[m[0]][0] : null;
+      h += '<g transform="translate(' + x + ',' + y + ')"><rect width="' + kw + '" height="' + U + '" rx="7" fill="' + (c ? c + '26' : 'rgba(255,255,255,.04)') + '" stroke="' + (c || 'rgba(255,255,255,.14)') + '" stroke-width="' + (c ? 1.6 : 1) + '"/>' +
+        '<text x="' + (kw / 2) + '" y="' + (m ? 19 : 27) + '" text-anchor="middle" font-size="' + (k.length > 2 ? 11 : 15) + '" font-weight="800" fill="' + (c ? '#fff' : 'rgba(255,255,255,.3)') + '">' + k + '</text>' +
+        (m ? '<text x="' + (kw / 2) + '" y="35" text-anchor="middle" font-size="10" font-weight="700" fill="' + c + '">' + m[1] + '</text>' : '') + '</g>';
+      x += kw + G; }
+    W = Math.max(W, x); });
+  const H = rows.length * (U + G) + 8;
+  return '<svg class="kb27" viewBox="-2 -2 ' + (W + 4) + ' ' + (H + 2) + '" font-family="Noto Sans KR, sans-serif">' + h + '</svg>';
+}
+function t27Mouse() {
+  const L = K27.wp[0], M = K27.vw[0];
+  return '<svg class="ms27" viewBox="0 0 230 200" font-family="Noto Sans KR, sans-serif">' +
+    '<path d="M60 30 Q60 8 90 8 L90 78 L30 78 L30 60 Q30 30 60 30Z" fill="' + L + '26" stroke="' + L + '" stroke-width="1.6"/>' +
+    '<path d="M100 8 Q130 8 130 30 Q160 30 160 60 L160 78 L100 78Z" fill="' + L + '26" stroke="' + L + '" stroke-width="1.6"/>' +
+    '<rect x="87" y="22" width="16" height="30" rx="8" fill="' + M + '33" stroke="' + M + '" stroke-width="1.4"/>' +
+    '<path d="M30 82 L160 82 L160 120 Q160 190 95 190 Q30 190 30 120Z" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.2)"/>' +
+    '<text x="60" y="58" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">사격</text>' +
+    '<text x="130" y="58" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">조준경</text>' +
+    '<line x1="103" y1="36" x2="178" y2="36" stroke="' + M + '" stroke-width="1"/><text x="182" y="40" font-size="11" font-weight="700" fill="' + M + '">휠 확대</text>' +
+    '<text x="95" y="140" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.55)">마우스로 조준</text></svg>';
+}
+function t27HTML(acts, loading) {
+  const dis = loading ? ' disabled' : '';
+  const card = (attr, t, sub, ico) => '<button class="btn m27"' + attr + dis + '><i>' + ico + '</i><b>' + t + '</b><small>' + sub + '</small></button>';
+  const leg = Object.values(K27).map(([c, n]) => '<span><i style="background:' + c + '"></i>' + n + '</span>').join('');
+  return '<div class="panel t27"><div class="logo">20<i>27</i><small>서울 2027 · 경찰특공대 체험판</small></div>' + acts +
+    '<div class="btns t27m">' + card(' id="swGo"', loading ? '불러오는 중…' : '인질 구출', '스토리 · 1장 시청역', '🚇') + card(' data-sbmd="tdm"', '팀 데스매치', '먼저 30킬 · 6분', '⚔') + card(' data-sbmd="gf"', '2대2 건파이트', '40초 라운드 · 먼저 4승', '🎯') + '<span id="load"></span></div>' +
+    '<div class="t27row"><div class="box" id="netBox"></div><button class="btn t27g" id="gsBtn"' + dis + '>🔧 무기고</button></div>' +
+    '<div class="t27grid"><div class="box t27b"><h3>작전 한눈에</h3><ol class="t27o">' +
+    '<li><b>출발</b><span>남쪽 입구 · 특공대 3명과 세 갈래 길로 승강장까지</span></li><li><b>21:14</b><span>전국 정전 · <kbd>L</kbd> 손전등 · <kbd>T</kbd> 열화상</span></li><li><b>인질</b><span>구출이 먼저 · 주동자는 2분 30초 안에</span></li><li><b>거점</b><span>A~D 점령 시 탄약·체력·RPG 보급</span></li><li><b>탈출</b><span>모두 구하면 4번 출구(서울시청)</span></li></ol>' +
+    '<details class="t27d"><summary>자세한 규칙</summary>' + (SW_DEF[2027].brief || '') + '</details></div>' +
+    '<div class="box t27k"><h3>조작</h3><div class="t27kb">' + t27Keys() + t27Mouse() + '</div><div class="t27leg">' + leg + '</div></div></div>' +
+    (TOUCH ? '<p class="tonly">📱 왼쪽 스틱 이동 · 오른쪽 큰 버튼 사격 · 가로 화면</p>' : '') +
+    '<details class="t27d t27s"><summary>⚙ 난이도 · 화면 설정 · 진행 기록</summary>' + charBox() + '</details>' +
+    '<p class="cred t27c">1인칭 손·총: "FPS AK-74m animations" by Cransh (CC-BY 4.0) · 실사 텍스처: Poly Haven (CC0) · 일부 텍스처·이미지 AI 생성</p></div>';
 }
 function charBox() {
   const il = itemLevel(), D = DIFF[R.diff], sf = spFree();
