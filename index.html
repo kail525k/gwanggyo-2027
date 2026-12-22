@@ -1993,7 +1993,7 @@ function hurt(a, dmg, src, opt) {
   if (a.net) { if (NET.host && src === 'foe') netSend('dmg', { to: a.net, d: Math.round(dmg), kb: opt && opt.kb }); return 0; } // 친구 몸: 피해는 그 친구 화면으로
   if (a.team === 'civ' || a.team === 'pow') { if (SW.on && a.team === 'civ') swCivHurt(a, dmg, src); return 0; }
   opt = opt || {};
-  if (a.team === FOE && SW.on && GXA[SW.act] && dmg > 3) gxBlood(a, dmg, opt);
+  if (a.team === FOE && SW.on && (GXA[SW.act] || SBH.on) && dmg > 3) gxBlood(a, dmg, opt);
   if (a.team === FRIEND) {
     if (a.player && ((P.dodge && P.dodge.inv > 0) || P.invT > 0)) return 0;
     if (src === 'foe') dmg *= DIFF[R.diff].dmg;
@@ -2065,7 +2065,7 @@ function kill(a, by) {
     if (OW && a.gxHit) { const bk = a.gxHit[0] * fwdX(a.yaw) + a.gxHit[1] * fwdZ(a.yaw); if ((a.gxDmg || 0) >= 55 && OW.dieBlown) dr = 'dieBlown'; else if (bk > 0.35 && OW.dieFwd) dr = 'dieFwd'; else if (bk < -0.3 && OW.die) dr = 'die'; }
     play(a.ch, dr); }
   a.kbx *= 2.4; a.kbz *= 2.4;
-  if (SW.on && GXA[SW.act] && a.team === FOE) gxDeathStart(a);
+  if (SW.on && (GXA[SW.act] || SBH.on) && a.team === FOE) { if (SBH.on) sbRoleClear(a); gxDeathStart(a); }
   if (Math.hypot(a.kbx, a.kbz) > 6 && !(SW.on && GXA[SW.act])) { a.vy = rand(4.5, 7); a.spin = rand(-5, 5); } else a.spin = 0;
   if (rl('thud', 70)) { noise(0.12, 0.05, 260); if (SW.on && GXA[SW.act]) gsThud(); }
   if (a.counted) G.kia++;
@@ -16032,7 +16032,7 @@ function sbBuild() {
   sbDecks(); // 사다리·지붕(제자리 높이로 따로 놓음)
   for (const o of SW.obst) if (o.m && o.m.material === glassM) { o.m.userData.noMerge = 1; SBH.glass.push(o); }
   sbApplyWUV();
-  sbMerge(); // 움직이지 않는 상자·바닥·벽을 재질별로 한 덩어리로 (그리기 호출 1100 → 수백)
+  sbMerge(); gxBloodInit(); // 움직이지 않는 상자·바닥·벽을 재질별로 한 덩어리로 (그리기 호출 1100 → 수백)
   sbEmergency(); // 정전 때만 보이는 비상등
 }
 // 정적 상자 합치기: 같은 모양의 재질끼리 묶어 위치를 굳힌 한 메시로. 내장 그래픽에서 버벅임의 주원인(그리기 호출)을 줄인다
@@ -16081,7 +16081,7 @@ function sbSetup() {
   swCiv('woman', '승객 · 임산부', 2.1, -24.4, Math.PI / 2, [[2.1, -24], [5, -24], [9.8, -22], [9.8, -12], ...PB]);
   swCiv('office', '편의점 직원', -17.4, 7.6, Math.PI / 2, [[-12.6, 8], [-10, 5], [-5, 5], [0, 10], [0, 18], SB_EXIT]);
   swCiv('student', '고객안내센터 직원', 16.6, 6.4, -Math.PI / 2, [[11, 8], [9, 7], [5, 7], [0, 10], [0, 18], SB_EXIT]);
-  SW.sbN = 6; SW.sbLost = 0; SBH.on = true; for (const e of SW.enemies) if (e !== SW.sbBoss) e.name = sbName(e);
+  SW.sbN = 6; SW.sbLost = 0; SBH.on = true; for (const e of SW.enemies) if (e !== SW.sbBoss) e.name = sbName(e); sbRoleInit();
   // 경기남부경찰청 특공대 알파팀 동료 3명(소총 2 + 저격 1) — B 따라와 · H 사수 · N 저기로 · Y 측면 · X 저격수
   gsAllies(0, 22.2); const nm = ['알파 2', '알파 3', '알파 4 · 저격수']; GX.rx.forEach((r, i) => { r.hp = r.maxhp = 190; r.yaw = Math.PI; r.name = nm[i]; }); GX.fy = Math.PI;
   // 주동자 협박: 시간 안에 주동자를 못 잡으면 숨은 인질 한 명을 해친다
@@ -16287,7 +16287,7 @@ function gfSetup(md) {
 }
 function gfSpawnFoe(x, z) {
   const e = spawnEnemy(pick(['rifle', 'rifle', 'grunt', 'rusher', 'grunt']), [x, z]); e.sw = { st: 'alert', hp0: e.hp, sus: 0, holdT: rand(0.2, 0.8), react: 0.6 }; e.hid = false; e.cd = rand(0.4, 0.9); e.st = 'adv'; e.gfE = true;
-  e.name = sbName(e); const p = P.a; if (p) e.yaw = angTo(p.x - x, p.z - z); SW.enemies.push(e); return e;
+  e.name = sbName(e); const p = P.a; if (p) e.yaw = angTo(p.x - x, p.z - z); SW.enemies.push(e); if (ROLE27[e.type]) sbRoleMark(e, e.type); return e;
 }
 function gfHunt(e, dt) {
   const p = P.a; if (!p || !p.alive) return false;
@@ -16531,7 +16531,7 @@ function sbEmergency() {
 }
 // 최소 HUD(쿼터뷰): 아래 기술 막대·조작 안내는 숨기고, 오른쪽 위 심박(체력) · 내 옆 남은 탄 · 쓰러진 적 해골만
 function sbCineTick(dt) {
-  tiltShift(); rpgTick(dt); rpgFoeTick(dt);
+  tiltShift(); rpgTick(dt); rpgFoeTick(dt); sbRoleTick(dt);
   if (BO.at && !BO.on && SW.t >= BO.at) { BO.at = 0; sbBlackoutEvent(); }
   const cine = SW.on && SW.act === 2027 && VW.m === 3 && !BO.full; document.body.classList.toggle('sbc', cine);
   let el = $('bpm'); const a = P.a; if (!a) return;
@@ -16600,7 +16600,7 @@ const RPG = { n: 3, list: [], cd: 0, geo: null, mat: null };
 function rpgFoeTick(dt) {
   if (!SW.on || (NET.on && NET.guest) || G.state !== 'play') return;
   const want = SW.gf ? (SW.gf.md === 'tdm' ? 1 : 0) : 2; RPG.foeT = (RPG.foeT || 0) - dt;
-  if (RPG.foeT <= 0) { RPG.foeT = 8; let have = SW.enemies.filter((e) => e.alive && e.rpg).length; for (const e of SW.enemies) { if (have >= want) break; if (e.alive && !e.rpg && !e.boss && !e.static) { e.rpg = { cd: rand(5, 9), aim: 0 }; have++; } } }
+  if (RPG.foeT <= 0) { RPG.foeT = 8; let have = SW.enemies.filter((e) => e.alive && e.rpg).length; for (const e of SW.enemies) { if (have >= want) break; if (e.alive && !e.rpg && !e.boss && !e.static && e.name !== '주동자') { e.rpg = { cd: rand(5, 9), aim: 0 }; sbRoleMark(e, 'rpg'); have++; } } }
   for (const e of SW.enemies) {
     const g = e.rpg; if (!g || !e.alive || isDown(e)) continue; g.cd -= dt;
     if (g.aim > 0) { g.aim -= dt; e.yaw = angTo(g.tx - e.x, g.tz - e.z); if (g.aim <= 0) { const dx = g.tx - e.x, dz = g.tz - e.z, d = Math.hypot(dx, dz) || 1, o = { x: e.x + dx / d * 0.7, z: e.z + dz / d * 0.7, y: (e.fy || 0) + 1.35, vx: dx / d * 24, vz: dz / d * 24, l: d + 1.5, fy: e.fy || 0, foe: 1 }; rpgSpawn(o); if (NET.on && NET.started) netSend('rk', o); g.cd = rand(9, 13); } continue; }
@@ -16677,6 +16677,26 @@ function sbDestroy(x, z, r) {
     sbShards(p.x, p.y, p.z, 10, 1, 6); const rb = new THREE.Mesh(new THREE.BoxGeometry(1, 0.35, 0.8), mat(p.k === 'vend' ? '#7a2222' : '#5b5048', { roughness: 0.9 })); rb.position.set(p.x, p.y + 0.17, p.z); rb.rotation.set(rand(-0.2, 0.2), rand(0, TAU), rand(-0.2, 0.2)); rb.castShadow = true; SW.g.add(rb); }
   if (glass) sbGlassSnd(); if (n) G.shake = Math.max(G.shake, 0.35);
 }
+
+// ── 적 역할이 한눈에: 발밑 색 링 + 머리 위 표식 + RPG 사수는 어깨에 발사관 ──
+const ROLE27 = { rpg: ['#ff8a1e', 'RPG'], sniper: ['#b07cff', '저격'], mg: ['#ffd23a', '기관총'], nader: ['#ff5ad1', '투척'], rusher: ['#ff5a5a', '돌격'], boss: ['#ff2a2a', '주동자'] };
+function roleTag(txt, col) { const key = 'rt_' + txt; RPG.tags = RPG.tags || {}; if (RPG.tags[key]) return RPG.tags[key];
+  const t = canvasTex(256, 96, (c, w, h) => { c.font = '900 52px Noto Sans KR, sans-serif'; const tw = Math.min(236, c.measureText(txt).width + 44); c.fillStyle = 'rgba(10,12,16,.82)'; c.beginPath(); c.roundRect((w - tw) / 2, 14, tw, 68, 34); c.fill(); c.strokeStyle = col; c.lineWidth = 6; c.stroke(); c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, w / 2, 50); });
+  t.colorSpace = THREE.SRGBColorSpace; return (RPG.tags[key] = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); }
+function sbRoleMark(e, k) {
+  if (!e || !e.ch || !e.ch.root || e.role27 === k) return; const R = ROLE27[k]; if (!R) return; sbRoleClear(e); e.role27 = k;
+  const g = new THREE.Group(), boss = k === 'boss';
+  const ring = new THREE.Mesh(new THREE.RingGeometry(boss ? 0.62 : 0.5, boss ? 0.74 : 0.58, 40), new THREE.MeshBasicMaterial({ color: R[0], transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; ring.renderOrder = 4; g.add(ring);
+  if (boss) { const r2 = ring.clone(); r2.scale.setScalar(1.25); r2.material = ring.material.clone(); r2.material.opacity = 0.45; g.add(r2); }
+  const sp = new THREE.Sprite(roleTag(R[1], R[0])); sp.scale.set(boss ? 1.5 : 1.1, boss ? 0.56 : 0.42, 1); sp.position.y = boss ? 2.55 : 2.35; g.add(sp);
+  if (k === 'rpg') { const tube = new THREE.Group(), om = new THREE.MeshStandardMaterial({ color: '#4b5320', roughness: 0.7 }); const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.05, 10), om); c1.rotation.x = Math.PI / 2; tube.add(c1);
+    const w = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.26, 10), new THREE.MeshStandardMaterial({ color: '#5d5a52', roughness: 0.5, metalness: 0.4 })); w.rotation.x = Math.PI / 2; w.position.z = 0.62; tube.add(w);
+    const gr = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.06), om); gr.position.set(0, -0.09, 0.08); tube.add(gr); tube.position.set(-0.2, 1.5, -0.05); tube.rotation.x = -0.05; tube.traverse((m) => { if (m.isMesh) m.castShadow = true; }); g.add(tube); g.userData.tube = tube; }
+  e.ch.root.add(g); e.roleM = g; e.roleRing = ring;
+}
+function sbRoleClear(e) { if (e && e.roleM) { if (e.roleM.parent) e.roleM.parent.remove(e.roleM); e.roleM = null; e.role27 = null; } }
+function sbRoleTick(dt) { const t = G.t; for (const e of SW.enemies) { if (!e.roleM) continue; if (!e.alive) { sbRoleClear(e); continue; } const vis = !e.hid || SW_DEF[2027].vis(e); e.roleM.visible = vis; if (e.roleRing) e.roleRing.material.opacity = 0.55 + Math.sin(t * 5 + e.x) * 0.25 + (e.rpg && e.rpg.aim > 0 ? 0.25 : 0); } }
+function sbRoleInit() { for (const e of SW.enemies) { if (!e.alive) continue; if (e === SW.sbBoss || e.name === '주동자') sbRoleMark(e, 'boss'); else if (ROLE27[e.type]) sbRoleMark(e, e.type); } }
 SW_DEF[2027] = {
   name: '시청역 인질극', kick: '2027 · 1화', sub: '2027.6.24 밤 9시 14분 · 1·2호선 시청역', h1: '지하철 <span>인질극</span>',
   story: '2027년 6월 24일 밤 9시 14분, 전국이 정전된 순간 무장한 침투조가 서울 시청역을 점거했습니다. 멈춘 열차와 승강장, 편의점과 고객안내센터에 승객들이 붙잡혀 있습니다. 경찰특공대 알파1, 세 갈래 길 중 하나를 골라 내려가세요.',
@@ -18057,7 +18077,7 @@ loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } }
 }).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
-window.__QA = { vwMan: (m) => vwMan(m), bo: (o) => sbBlackout(o), rpg: () => rpgFire(), rpgN: () => RPG.n, boom: (x, z) => rpgBoom(x, z, 0), rk: () => RPG.list.map((r) => ({ foe: r.foe, net: r.net })), dbgR: () => SW.enemies.filter((e) => e.rpg).map((e) => ({ x: +e.x.toFixed(1), z: +e.z.toFixed(1), fy: e.fy || 0, cd: +e.rpg.cd.toFixed(1), alive: e.alive, st: e.sw && e.sw.st, d: +Math.hypot(e.x - P.a.x, e.z - P.a.z).toFixed(1), los: !blocked(e.x, e.z, P.a.x, P.a.z) })), alertAll: () => { for (const e of SW.enemies) if (e.sw) e.sw.st = 'alert'; }, dstat: () => ({ g: SBH.glass.filter((o) => o.gone).length, p: SBH.props.filter((o) => o.gone).length, ob: SW.obst.length }),  renderer, scene, DQq: () => DQ, ARTq: () => ART, CIVWq: () => CIVW, GRASSq: () => GRASS, fpMelee, skillQ, WS, PROPSq: () => JPR, BKDq: () => BKD, FLAREq: () => FLARE, NESTq: () => NEST, SWq: () => SW, GXSTq: () => (typeof GXST !== "undefined" ? GXST : null), FPAq: () => FPA, VWAq: () => VWA, JTKq: () => JTK, vehHit: (b, n) => barrelHit(b, n), ARTq: () => ART, HFXq: () => HFX, FOGq: () => FOG, LAMPq: () => SW.lamps, gxDrumsSpawn, GXSTq: () => GXST, step: (n) => { for (let i = 0; i < (n || 1); i++) frame(true); }, GX, lob,  gxOrder, SWo: () => SW, depStart, DEP, hurt, swEnd, obstQ: () => OBST, gxCoverPt, BRL, barrelHit, GXST, JN, GXS, SWg: () => SW.g, fpgSet: (o) => Object.assign(FPG, o), FPG, DQ, dqApply, attLoad, FPA, fpaSet: (p, r, k) => { FPA_POS = p; FPA_ROT = r; FPA_S = k; }, VW, vwSet, GSV, ATT, gsDecorate, GSM, SC, scEnter, scExit, scMark, WS_DEF, THREE, makeBody, play, bodyUpdate, CHR, GUNS, wsModel, WAVES_A12, M11, M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+window.__QA = { vwMan: (m) => vwMan(m), bo: (o) => sbBlackout(o), rpg: () => rpgFire(), rpgN: () => RPG.n, boom: (x, z) => rpgBoom(x, z, 0), rk: () => RPG.list.map((r) => ({ foe: r.foe, net: r.net })), dbgR: () => SW.enemies.filter((e) => e.rpg).map((e) => ({ x: +e.x.toFixed(1), z: +e.z.toFixed(1), fy: e.fy || 0, cd: +e.rpg.cd.toFixed(1), alive: e.alive, st: e.sw && e.sw.st, d: +Math.hypot(e.x - P.a.x, e.z - P.a.z).toFixed(1), los: !blocked(e.x, e.z, P.a.x, P.a.z) })), roles: () => SW.enemies.filter((e) => e.roleM).map((e) => e.role27 + (e.hid ? '(h)' : '')), killNear: () => { const p = P.a; let b = null, bd = 99; for (const e of SW.enemies) { if (!e.alive) continue; const d = Math.hypot(e.x - p.x, e.z - p.z); if (d < bd) { bd = d; b = e; } } if (b) { hurt(b, 999, 'player', { kb: [1, 0] }); } return b && b.name; }, alertAll: () => { for (const e of SW.enemies) if (e.sw) e.sw.st = 'alert'; }, dstat: () => ({ g: SBH.glass.filter((o) => o.gone).length, p: SBH.props.filter((o) => o.gone).length, ob: SW.obst.length }),  renderer, scene, DQq: () => DQ, ARTq: () => ART, CIVWq: () => CIVW, GRASSq: () => GRASS, fpMelee, skillQ, WS, PROPSq: () => JPR, BKDq: () => BKD, FLAREq: () => FLARE, NESTq: () => NEST, SWq: () => SW, GXSTq: () => (typeof GXST !== "undefined" ? GXST : null), FPAq: () => FPA, VWAq: () => VWA, JTKq: () => JTK, vehHit: (b, n) => barrelHit(b, n), ARTq: () => ART, HFXq: () => HFX, FOGq: () => FOG, LAMPq: () => SW.lamps, gxDrumsSpawn, GXSTq: () => GXST, step: (n) => { for (let i = 0; i < (n || 1); i++) frame(true); }, GX, lob,  gxOrder, SWo: () => SW, depStart, DEP, hurt, swEnd, obstQ: () => OBST, gxCoverPt, BRL, barrelHit, GXST, JN, GXS, SWg: () => SW.g, fpgSet: (o) => Object.assign(FPG, o), FPG, DQ, dqApply, attLoad, FPA, fpaSet: (p, r, k) => { FPA_POS = p; FPA_ROT = r; FPA_S = k; }, VW, vwSet, GSV, ATT, gsDecorate, GSM, SC, scEnter, scExit, scMark, WS_DEF, THREE, makeBody, play, bodyUpdate, CHR, GUNS, wsModel, WAVES_A12, M11, M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
