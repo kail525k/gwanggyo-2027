@@ -1863,6 +1863,7 @@ function boom(x, z, r, col) {
   if (r >= 1.8) fireball(x, z, r);
   if (r >= 1.8) gxBlastMark(x, z, r);
   if (SW.on && r >= 1.8) phyBlast(x, z, r);
+  if (SBH.on && r >= 1.8) sbDestroy(x, z, r);
   const m = new THREE.Mesh(fxGeoS, new THREE.MeshBasicMaterial({ color: col || '#ffb25a', transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
   m.position.set(x, 0.5, z); m.scale.setScalar(0.3); scene.add(m); if (vwOn() && VW.m === 1) m.visible = false; // 1인칭: 반투명 구슬 섬광은 숨기고 실사 불덩이만
   const L = LPOOL[lpi++ % LPOOL.length]; L.color.set(col || '#ff9a4a'); L.distance = r * 4; L.position.set(x, 1.5, z); L.intensity = 80;
@@ -4503,7 +4504,7 @@ function xfxTick(dt) {
     f.t += dt;
     if (f.deb) {
       const m = f.deb; f.vy -= 24 * dt; m.position.x += f.vx * dt; m.position.y += f.vy * dt; m.position.z += f.vz * dt; m.rotation.x += f.spin * dt; m.rotation.z += f.spin * 0.7 * dt;
-      if (m.position.y < 0.06) { m.position.y = 0.06; f.vy *= -0.3; f.vx *= 0.5; f.vz *= 0.5; f.spin *= 0.5; }
+      if (m.position.y < (f.fl || 0) + 0.06) { m.position.y = (f.fl || 0) + 0.06; f.vy *= -0.3; f.vx *= 0.5; f.vz *= 0.5; f.spin *= 0.5; }
       if (f.t > f.life) { scene.remove(m); f.dead = true; if (gxOn() && SW.g && m.position.y < 0.2) { m.position.y = 0.06; SW.g.add(m); (GXS.rub || (GXS.rub = [])).push(m); while (GXS.rub.length > 90) { const o = GXS.rub.shift(); if (o.parent) o.parent.remove(o); } } } continue;
     }
     if (f.t < 0) continue;
@@ -15869,10 +15870,10 @@ function sbModel(k) {
 }
 // fit: {h} 높이 맞춤 · {w} 폭 맞춤 · {s:[x,y,z]} 크기 직접. 앞면은 모델의 +z, ry로 돌린다
 function sbPut(k, x, z, ry, fit, hide, y) {
-  const root = SW.g; for (const b of hide || []) if (b) b.userData.noMerge = 1; // 모델이 오면 숨길 자리표시 상자는 합치지 않는다
+  const root = SW.g; for (const b of hide || []) if (b) b.userData.noMerge = 1; const rec = { k, x, z, hide: hide || [], o: null, y: y != null ? y : z < -10.05 ? -SBH.H : 0 }; if (SBH.props) SBH.props.push(rec); // 모델이 오면 숨길 자리표시 상자는 합치지 않는다
   sbModel(k).then((m) => { if (!m || SW.g !== root) return; const o = m.clone(), sz = m.userData.sz;
     if (fit.s) o.scale.set(fit.s[0] / sz.x, fit.s[1] / sz.y, fit.s[2] / sz.z); else o.scale.setScalar(fit.h ? fit.h / sz.y : fit.w / sz.x);
-    o.position.set(x, y != null ? y : z < -10.05 ? -SBH.H : 0, z); o.rotation.y = ry || 0; root.add(o); for (const b of hide || []) if (b) b.visible = false; });
+    o.position.set(x, y != null ? y : z < -10.05 ? -SBH.H : 0, z); o.rotation.y = ry || 0; root.add(o); rec.o = o; if (rec.gone) o.visible = false; for (const b of hide || []) if (b) b.visible = false; });
 }
 // 벽 광고 포스터(Higgsfield로 만든 그림) — 테두리 + 조명 받는 광고판
 function sbPoster(n, x, z, ry, y) {
@@ -15890,7 +15891,7 @@ function sbWUV(o, S) { const g = o.geometry, p = g.attributes.position, nn = g.a
     uv.setXY(i, u / S, v / S); } uv.needsUpdate = true; }
 function sbApplyWUV() { for (const o of SW.g.children) if (o.isMesh && !Array.isArray(o.material) && SBH.WUV.has(o.material.uuid)) sbWUV(o, SBH.WUV.get(o.material.uuid)); }
 function sbBuild() {
-  SBH.WUV = new Map();
+  SBH.WUV = new Map(); SBH.props = []; SBH.glass = [];
   SW.bounds = { x0: -20, x1: 20, z0: -32, z1: 28 };
   const floorM = g27M('granite', 1.5, { roughness: 0.5 });
   const wallM = g27M('wall', 1.3, { roughness: 0.35 });
@@ -15992,6 +15993,7 @@ function sbBuild() {
   for (let i = 0; i < 10; i++) decal(pick([0, 1, 3]), rand(-18, 18), rand(-30, 22), rand(0.8, 1.6), null, 0.18, SW.g);
   for (let i = sec1; i < SW.g.children.length; i++) { const o = SW.g.children[i]; o.position.y += sbH(o.position.x, o.position.z) || (o.position.z < -10 ? -HB : 0); }
   sbDecks(); // 사다리·지붕(제자리 높이로 따로 놓음)
+  for (const o of SW.obst) if (o.m && o.m.material === glassM) { o.m.userData.noMerge = 1; SBH.glass.push(o); }
   sbApplyWUV();
   sbMerge(); // 움직이지 않는 상자·바닥·벽을 재질별로 한 덩어리로 (그리기 호출 1100 → 수백)
   sbEmergency(); // 정전 때만 보이는 비상등
@@ -16599,6 +16601,21 @@ function sbDustCloud(x, z, r, y0) {
 function tiltShift() {
   if ($('tsT')) return; for (const id of ['tsT', 'tsB']) { const d = document.createElement('div'); d.id = id; d.className = 'tshift'; document.body.appendChild(d); }
   const t = document.createElement('div'); t.id = 'rpgTag'; document.body.appendChild(t); rpgHud();
+}
+
+// ── 부서지는 것들: 스크린도어 유리 · 자판기 · 선반 · 벤치 (RPG·수류탄 폭발) ──
+function sbObstDel(o) { const i = SW.obst.indexOf(o); if (i >= 0) SW.obst.splice(i, 1); }
+function sbShards(x, y, z, n, col, sp) { xfxTex(); if (!XFX.debGeo) return; for (let i = 0; i < n && XFX.list.length < 330; i++) { const m = new THREE.Mesh(RPG.shG || (RPG.shG = new THREE.PlaneGeometry(0.16, 0.12)), RPG.shM || (RPG.shM = new THREE.MeshStandardMaterial({ color: '#cfe8f0', roughness: 0.1, metalness: 0.6, transparent: true, opacity: 0.8, side: THREE.DoubleSide }))); if (col) m.material = XFX.debM; m.position.set(x + rand(-0.4, 0.4), y + rand(0.2, 2.2), z + rand(-0.4, 0.4)); scene.add(m); const a = rand(0, TAU), v = rand(2, sp || 7); XFX.list.push({ deb: m, t: 0, life: rand(1.6, 2.6), vx: Math.cos(a) * v, vy: rand(1, 5), vz: Math.sin(a) * v, spin: rand(6, 16), fl: SBH.on ? sbH(x, z) : 0 }); } }
+function sbGlassSnd() { if (!sndInit()) return; const t0 = AC.currentTime; sNoise(t0, 0.5, 0.22, 'highpass', 4200, 0.7, null, 0.35); for (let i = 0; i < 7; i++) sOsc(t0 + rand(0, 0.35), 0.12, 0.03, 'sine', rand(2800, 5200)); }
+function sbDestroy(x, z, r) {
+  if (!SBH.on || !SBH.glass) return; let n = 0, glass = 0;
+  for (const o of SBH.glass) { if (o.gone) continue; const cx = (o.x0 + o.x1) / 2, cz = (o.z0 + o.z1) / 2, dx = Math.max(0, Math.abs(x - cx) - (o.x1 - o.x0) / 2), dz = Math.max(0, Math.abs(z - cz) - (o.z1 - o.z0) / 2); if (Math.hypot(dx, dz) > r * 0.9) continue;
+    o.gone = true; sbObstDel(o); if (o.m.parent) o.m.parent.remove(o.m); sbShards(cx, o.m.position.y - 1.3, cz, 14); glass++; n++; }
+  for (const p of SBH.props) { if (p.gone || Math.hypot(p.x - x, p.z - z) > r * 0.85) continue; p.gone = true; n++;
+    if (p.o) p.o.visible = false; for (const b of p.hide) { b.visible = false; const ob = SW.obst.find((q) => q.m === b); if (ob) sbObstDel(ob); }
+    const f0 = FXY; FXY = p.y; for (let i = 0; i < 10; i++) spark(p.x, p.y + 1, p.z, p.k === 'vend' ? '#9fd4ff' : '#ffcf7a', 7); FXY = f0;
+    sbShards(p.x, p.y, p.z, 10, 1, 6); const rb = new THREE.Mesh(new THREE.BoxGeometry(1, 0.35, 0.8), mat(p.k === 'vend' ? '#7a2222' : '#5b5048', { roughness: 0.9 })); rb.position.set(p.x, p.y + 0.17, p.z); rb.rotation.set(rand(-0.2, 0.2), rand(0, TAU), rand(-0.2, 0.2)); rb.castShadow = true; SW.g.add(rb); }
+  if (glass) sbGlassSnd(); if (n) G.shake = Math.max(G.shake, 0.35);
 }
 SW_DEF[2027] = {
   name: '시청역 인질극', kick: '2027 · 1화', sub: '2027.6.24 밤 9시 14분 · 1·2호선 시청역', h1: '지하철 <span>인질극</span>',
@@ -17925,7 +17942,7 @@ loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } }
 }).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
-window.__QA = { vwMan: (m) => vwMan(m), bo: (o) => sbBlackout(o), rpg: () => rpgFire(), rpgN: () => RPG.n,  renderer, scene, DQq: () => DQ, ARTq: () => ART, CIVWq: () => CIVW, GRASSq: () => GRASS, fpMelee, skillQ, WS, PROPSq: () => JPR, BKDq: () => BKD, FLAREq: () => FLARE, NESTq: () => NEST, SWq: () => SW, GXSTq: () => (typeof GXST !== "undefined" ? GXST : null), FPAq: () => FPA, VWAq: () => VWA, JTKq: () => JTK, vehHit: (b, n) => barrelHit(b, n), ARTq: () => ART, HFXq: () => HFX, FOGq: () => FOG, LAMPq: () => SW.lamps, gxDrumsSpawn, GXSTq: () => GXST, step: (n) => { for (let i = 0; i < (n || 1); i++) frame(true); }, GX, lob,  gxOrder, SWo: () => SW, depStart, DEP, hurt, swEnd, obstQ: () => OBST, gxCoverPt, BRL, barrelHit, GXST, JN, GXS, SWg: () => SW.g, fpgSet: (o) => Object.assign(FPG, o), FPG, DQ, dqApply, attLoad, FPA, fpaSet: (p, r, k) => { FPA_POS = p; FPA_ROT = r; FPA_S = k; }, VW, vwSet, GSV, ATT, gsDecorate, GSM, SC, scEnter, scExit, scMark, WS_DEF, THREE, makeBody, play, bodyUpdate, CHR, GUNS, wsModel, WAVES_A12, M11, M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+window.__QA = { vwMan: (m) => vwMan(m), bo: (o) => sbBlackout(o), rpg: () => rpgFire(), rpgN: () => RPG.n, boom: (x, z) => rpgBoom(x, z, 0), dstat: () => ({ g: SBH.glass.filter((o) => o.gone).length, p: SBH.props.filter((o) => o.gone).length, ob: SW.obst.length }),  renderer, scene, DQq: () => DQ, ARTq: () => ART, CIVWq: () => CIVW, GRASSq: () => GRASS, fpMelee, skillQ, WS, PROPSq: () => JPR, BKDq: () => BKD, FLAREq: () => FLARE, NESTq: () => NEST, SWq: () => SW, GXSTq: () => (typeof GXST !== "undefined" ? GXST : null), FPAq: () => FPA, VWAq: () => VWA, JTKq: () => JTK, vehHit: (b, n) => barrelHit(b, n), ARTq: () => ART, HFXq: () => HFX, FOGq: () => FOG, LAMPq: () => SW.lamps, gxDrumsSpawn, GXSTq: () => GXST, step: (n) => { for (let i = 0; i < (n || 1); i++) frame(true); }, GX, lob,  gxOrder, SWo: () => SW, depStart, DEP, hurt, swEnd, obstQ: () => OBST, gxCoverPt, BRL, barrelHit, GXST, JN, GXS, SWg: () => SW.g, fpgSet: (o) => Object.assign(FPG, o), FPG, DQ, dqApply, attLoad, FPA, fpaSet: (p, r, k) => { FPA_POS = p; FPA_ROT = r; FPA_S = k; }, VW, vwSet, GSV, ATT, gsDecorate, GSM, SC, scEnter, scExit, scMark, WS_DEF, THREE, makeBody, play, bodyUpdate, CHR, GUNS, wsModel, WAVES_A12, M11, M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
