@@ -793,7 +793,7 @@ body.sbc #vig{display:block}
 .tshift{display:none;position:fixed;left:0;right:0;height:26vh;pointer-events:none;z-index:4;backdrop-filter:blur(2.6px) saturate(1.08);-webkit-backdrop-filter:blur(2.6px)}
 #tsT{top:0;mask-image:linear-gradient(#000 15%,transparent);-webkit-mask-image:linear-gradient(#000 15%,transparent)}
 #tsB{bottom:0;mask-image:linear-gradient(transparent,#000 85%);-webkit-mask-image:linear-gradient(transparent,#000 85%)}
-body.sbc .tshift{display:block}
+body.sbc:not(.vwa) #thmBat{bottom:auto;top:328px;right:20px}
 #rpgTag{display:none;position:fixed;right:20px;top:300px;z-index:7;font:800 13px 'Noto Sans KR';color:#ffd27a;text-shadow:0 1px 3px #000;pointer-events:none;letter-spacing:.5px}
 body.sbc #rpgTag{display:block}
 
@@ -1350,7 +1350,7 @@ function rigInfo(k) {
     for (const b of bones) { const F = /^mixamorig(Left|Right)Hand(Middle|Index|Ring|Pinky|Thumb)([123])$/.exec(b.n); if (!F || !bind[b.n]) continue; const S = F[1], j = +F[3], th = F[2] === 'Thumb';
       const A = wp('mixamorig' + S + 'Hand'), B = wp('mixamorig' + S + 'HandMiddle2') || wp('mixamorig' + S + 'HandMiddle1'); if (!A || !B) continue;
       const d = B.sub(A).normalize(), palm = new THREE.Vector3(S === 'Left' ? -1 : 1, 0, 0); palm.addScaledVector(d, -palm.dot(d)).normalize(); // A자세에서 손바닥은 몸 쪽을 본다
-      const ax = new THREE.Vector3().crossVectors(d, palm).normalize(), ang = th ? [0.15, 0.45, 0.5][j - 1] : [0.75, 1.15, 0.9][j - 1] * (S === 'Left' ? 0.8 : 1);
+      const ax = new THREE.Vector3().crossVectors(d, palm).normalize(), ang = S === 'Left' ? (th ? [0.05, 0.25, 0.3][j - 1] : [0.3, 0.62, 0.55][j - 1]) : (th ? [0.15, 0.45, 0.5][j - 1] : [0.7, 1.1, 0.85][j - 1]);
       const pw = bind[b.p] || pq, ql = pw.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(ax, ang)).multiply(pw); b.q.copy(ql.multiply(b.q)); b.fg = true; const nb = src.scene.getObjectByName(b.n); if (nb) nb.quaternion.copy(b.q); } // 고정 자세라 동작 트랙에서는 뺀다
   }
   return (RIGI[k] = { bones, bind, pq });
@@ -1525,6 +1525,23 @@ function handBasis(h, side, B, out) { // 손 방향: 손가락이 총을 감싸�
   const fz = _ik.a.copy(gx).multiplyScalar(B[3]).addScaledVector(fy, -gx.dot(fy) * B[3]).normalize(), fx = _ik.b.crossVectors(fy, fz).normalize(); fz.crossVectors(fx, fy);
   return out.setFromRotationMatrix(_gM.makeBasis(fx, fy, fz));
 }
+// 총마다 실제로 쥐는 자리(총 모델 기준 m): g = 권총손잡이 가운데, h = 총열 덮개 아랫면의 받치는 자리. x는 왼쪽이 +
+const GPTS = { ak: { g: [0, -0.02, -0.195], h: [0, 0.06, 0.13] }, k1a: { g: [0, -0.03, -0.18], h: [0, 0.04, 0.12] }, hk416: { g: [0, -0.04, -0.225], h: [0, 0.05, 0.11] } };
+// 손목 자리와 손 방향(총 기준): d = 손목→손가락, p = 손바닥이 보는 쪽. 오른손은 손잡이를 옆에서 감싸고, 왼손은 총열 덮개를 아래에서 받친다
+const GHAND = window.__GHAND = { rw: [-0.03, 0.022, -0.085], rd: [0, -0.22, 0.97], rp: [1, 0, 0.05], lw: [0.045, -0.03, -0.075], ld: [-0.42, 0.02, 0.9], lp: [-0.25, 1, 0] };
+const HBL = {}, _hd = new THREE.Vector3(), _hp = new THREE.Vector3(), _hx = new THREE.Vector3(), _hq = new THREE.Quaternion(), _hm = new THREE.Matrix4();
+function handQ(d, p, out) { _hx.crossVectors(d, p).normalize(); _hp.crossVectors(_hx, d).normalize(); return out.setFromRotationMatrix(_hm.makeBasis(_hd.copy(d).normalize(), _hp, _hx)); }
+// 모델마다 손 뼈의 축이 달라서, 기본 자세(손바닥이 허벅지를 봄)에서 '손가락 방향·손바닥 방향'을 재 두고 거꾸로 쓴다
+function handLocal(k) {
+  if (HBL[k] !== undefined) return HBL[k]; const R = /^nk|^cop$|^alpha$/.test(k) ? rigInfo(k) : null; if (!R) return (HBL[k] = null); const o = {}, src = CHR.src[k];
+  let sk = null; src.scene.traverse((q) => { if (q.isSkinnedMesh && !sk) sk = q; }); const mq = new THREE.Quaternion(); sk.getWorldQuaternion(mq); const m = new THREE.Matrix4();
+  const wp = (n) => { const i = sk.skeleton.bones.findIndex((b) => b.name === n); if (i < 0) return null; m.copy(sk.bindMatrix).invert().multiply(sk.skeleton.boneInverses[i]).invert(); return new THREE.Vector3().setFromMatrixPosition(m).applyQuaternion(mq); };
+  for (const S of ['Left', 'Right']) { const h = wp('mixamorig' + S + 'Hand'), f = wp('mixamorig' + S + 'HandMiddle1'), a = wp('mixamorig' + S + 'ForeArm'), b = R.bind['mixamorig' + S + 'Hand']; if (!h || !a || !b) return (HBL[k] = null);
+    const d = f ? f.sub(h) : h.clone().sub(a); o[S] = b.clone().invert().multiply(handQ(d, new THREE.Vector3(S === 'Left' ? -1 : 1, 0, 0), new THREE.Quaternion())).invert(); }
+  return (HBL[k] = o);
+}
+const _hv = new THREE.Vector3(), _hv2 = new THREE.Vector3(), _hv3 = new THREE.Vector3();
+function handSet(h, off, G, w, out) { return out.set(G[0] + w[0], G[1] + w[1] + 0.02, G[2] + w[2] + off); }
 function gripAlign(ch, yaw, dt) {
   const h = ch.holder, A = window.__ga || GA;
   if (ch.lhand === undefined) { const g = (n) => (ch.model && ch.model.getObjectByName('mixamorig' + n)) || null; ch.lhand = g('LeftHand'); ch.larm = g('LeftArm'); ch.lfore = g('LeftForeArm'); ch.rarm = g('RightArm'); ch.rfore = g('RightForeArm'); }
@@ -1551,6 +1568,16 @@ function gripAlign(ch, yaw, dt) {
   }
   if (!h.userData.gi || P) { h.quaternion.copy(_gQ); h.userData.gi = 1; } else h.quaternion.slerp(_gQ, Math.min(1, (dt || 0.016) * 16));
   h.updateMatrixWorld(true);
+  const GP = P && ch.opt && GPTS[ch.opt.gun], HB = GP && !window.__oldGrip ? handLocal(ch.key) : null;
+  if (HB) {
+    const H = GHAND, off = GUNS[ch.opt.gun].fwd, dir = (a, o) => o.set(a[0], a[1], a[2]).applyQuaternion(h.quaternion);
+    h.localToWorld(handSet(h, off, GP.g, H.rw, _gL)); ik2(ch.rarm, ch.rfore, ch.hand, _gL, ch.ikw);
+    handQ(dir(H.rd, _hv2), dir(H.rp, _hv3), _hq).multiply(HB.Right); ch.hand.getWorldQuaternion(_ik.w); _ik.w.slerp(_hq, ch.ikw); ikSetWorldQ(ch.hand, _ik.w);
+    handSet(h, off, GP.h, H.lw, _gL); if (relR) { const ph = Math.min(1, ch.relT / 1.6), k = Math.sin(Math.min(1, ph / 0.85) * Math.PI), dip = Math.sin(Math.min(1, Math.max(0, (ph - 0.2) / 0.5)) * Math.PI); _gT.set(0.04, GP.g[1] - 0.12 - dip * 0.14, GP.g[2] + off + 0.14); _gL.lerp(_gT, k); }
+    h.localToWorld(_gL); ik2(ch.larm, ch.lfore, ch.lhand, _gL, ch.ikw);
+    handQ(dir(H.ld, _hv2), dir(H.lp, _hv3), _hq).multiply(HB.Left); ch.lhand.getWorldQuaternion(_ik.w); _ik.w.slerp(_hq, ch.ikw); ikSetWorldQ(ch.lhand, _ik.w);
+    return;
+  }
   if (P) {
     // 오른손 → 권총 손잡이, 왼손 → 총열 덮개 아래
     _gL.copy(P.grip).add(_gT.set(A.rw[0], A.rw[1], A.rw[2])); h.localToWorld(_gL); ik2(ch.rarm, ch.rfore, ch.hand, _gL, ch.ikw);
@@ -1566,7 +1593,7 @@ function gripAlign(ch, yaw, dt) {
     ch.lhand.getWorldQuaternion(_ik.w); _ik.w.slerp(handBasis(h, 'L', A.lb, _ik.q), 0.9 * ch.ikw); ikSetWorldQ(ch.lhand, _ik.w);
     fingerCurl(ch, 'Left', 0.8 * ch.ikw);
   }
-  if (ch.model && !h.userData.one) fingerCurl(ch, 'Right', ch.cw);
+  if (ch.model && !h.userData.one && !/^nk/.test(ch.key)) fingerCurl(ch, 'Right', ch.cw);
 }
 function flash(ch, r, g, b) { for (const m of ch.mats) if (m.emissive) m.emissive.setRGB(r, g, b); }
 function removeBody(ch) { scene.remove(ch.root); if (ch.holder) scene.remove(ch.holder); }
@@ -4519,14 +4546,15 @@ function flTick(dt) {
   if (!on) return;
   const yaw = angTo(aimPt.x - p.x, aimPt.z - p.z); FL.yaw = yaw;
   const ox = p.x + fwdX(yaw) * 0.42 + fwdZ(yaw) * 0.16, oz = p.z + fwdZ(yaw) * 0.42 - fwdX(yaw) * 0.16;
-  FL.L.intensity = FL.k * FL.fl * (SW.on ? 80 : 55); FL.L.distance = SW.on ? 30 : 26; FL.L.decay = 1.1;
-  FL.L.position.set(ox, 1.38, oz); FL.L.target.position.set(ox + fwdX(yaw) * 11, 0.15, oz + fwdZ(yaw) * 11); FL.L.target.updateMatrixWorld();
+  const s27 = SBH.on && SW.act === 2027, fp27 = s27 && VW.m === 1, y27 = s27 ? sbH(p.x, p.z) + (p.dk ? 3.25 : 0) : 0; if (fp27) FL.beam.visible = false;
+  FL.L.intensity = FL.k * FL.fl * (fp27 ? 46 : SW.on ? 80 : 55); FL.L.distance = SW.on ? 30 : 26; FL.L.decay = 1.1;
+  FL.L.position.set(ox, y27 + 1.38, oz); if (fp27) { camera.getWorldDirection(_flD); FL.L.target.position.copy(FL.L.position).addScaledVector(_flD, 11); } else FL.L.target.position.set(ox + fwdX(yaw) * 11, y27 + 0.15, oz + fwdZ(yaw) * 11); FL.L.target.updateMatrixWorld();
   // 빛줄기: 벽에 닿으면 짧게
   let hit = 1; const ex = ox + fwdX(yaw) * FL.len, ez = oz + fwdZ(yaw) * FL.len;
   for (const b of OBST) { if (b.low || b.wire) continue; const t = segHitsBox(ox, oz, ex, ez, b); if (t >= 0 && t < hit) hit = t; }
-  const s = Math.max(0.12, hit);
+  const s = Math.max(0.12, hit); if (fp27) FL.L.intensity *= clamp(s * FL.len / 6.5, 0.1, 1); // 벽에 바짝 붙었을 때 하얗게 날아가지 않게
   _flD.set(fwdX(yaw), -0.08, fwdZ(yaw)).normalize(); FL.beam.quaternion.setFromUnitVectors(_flUp, _flD);
-  FL.beam.position.set(ox, 1.38, oz); FL.beam.scale.set(s, s, s); FL.beam.material.opacity = 0.04 * FL.k * FL.fl * (SW.on ? 1 : 0.6) * (SMK.length ? 2.2 : 1); FL.L.castShadow = SW.on || !TC.on;
+  FL.beam.position.set(ox, y27 + 1.38, oz); FL.beam.scale.set(s, s, s); FL.beam.material.opacity = 0.04 * FL.k * FL.fl * (SW.on ? 1 : 0.6) * (SMK.length ? 2.2 : 1); FL.L.castShadow = SW.on || !TC.on;
 }
 // 손전등 빛이 닿는가 (적·민간인 보이게 하기)
 function flLit(a, noLamp) {
@@ -6167,7 +6195,7 @@ function bodyLayer(ch, L) { const hu = ch.holder ? ch.holder.uuid : ''; if (ch.b
     if (L) { if (!o.userData.m0) { o.userData.m0 = o.material; const mk = (m) => { const c = m.clone(); c.colorWrite = false; c.depthWrite = false; return c; }; o.userData.mS = Array.isArray(o.material) ? o.material.map(mk) : mk(o.material); } o.material = o.userData.mS; o.castShadow = true; }
     else if (o.userData.m0) o.material = o.userData.m0; };
   ch.root.traverse(f); if (ch.holder) ch.holder.traverse(f); }
-function vwBody(show) { const a = P.a; if (!a || !a.ch || VW.hid === !show) return; VW.hid = !show; a.ch.root.visible = show; if (a.ch.holder) a.ch.holder.visible = show; }
+function vwBody(show) { const a = P.a; if (!a || !a.ch || VW.hid === !show) return; VW.hid = !show; a.ch.root.visible = show; if (a.ch.holder) a.ch.holder.visible = show; if (show) bodyLayer(a.ch, 0); }
 // 1인칭 손·총 (카메라에 붙은 모델)
 function vwModel() {
   const a = P.a, h = a && a.ch && a.ch.holder; const key = (h ? h.uuid : '') + ':' + WS.cur;
@@ -6193,7 +6221,7 @@ function fpaLoad() {
     g.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 10; if (o.material) { o.material.envMapIntensity = 0.6; } } });
     g.updateMatrixWorld(true); const cn = g.getObjectByName('Camera'); if (cn) { const inv = cn.matrixWorld.clone().invert(); g.applyMatrix4(inv); FPA.cam = cn; }
     // 소매는 국군 디지털 무늬, 장갑은 검은 전술 장갑으로 다시 입힌다
-    g.traverse((o) => { if (o.isMesh && o.material && o.material.name === 'arms') loadTex('tex_police_arms.jpg').then((b) => { const t = b.clone(); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; o.material.map = t; o.material.needsUpdate = true; }).catch(() => {}); });
+    g.traverse((o) => { if (o.isMesh && o.material && o.material.name === 'arms') loadTex('tex_police_arms2.jpg').then((b) => { const t = b.clone(); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; o.material.map = t; o.material.needsUpdate = true; }).catch(() => {}); });
     FPA.g = g; FPA.root = root; FPA.mix = new THREE.AnimationMixer(g);
     for (const c of gl.animations) FPA.act[c.name.replace(/^.*AK_/, '')] = FPA.mix.clipAction(c);
     FPA.mix.addEventListener('finished', (e) => { FPA.once = false; FPA.cur = ''; FPA.last = e.action; });
@@ -6217,7 +6245,7 @@ function fpaTick(dt, sp) {
 // ================= 1인칭 무기 모델 (Meshy 제작 · 무기마다 다른 자세·재장전)
 // 모델은 총구가 -x, 위가 +y. 손 모델 규칙(길이 z, 개머리 min.z → 총구 +z)에 맞게 돌려 실제 크기로 맞춘다
 const FPW_DEF = {
-  rifle: { f: 'fpw_rifle', len: 0.84, gz: 0.3, gy: 0.3 },
+  rifle: { f: 'fpw_rifle', len: 0.9, gz: 0.3, gy: 0.3 },
   pistol: { f: 'fpw_silpistol', len: 0.36, gz: 0.2, gy: 0.42, one: true },
   knife: { f: 'fpw_knife', len: 0.3, melee: true, one: true },
   browning: { f: 'fpw_browning', len: 0.165, gz: 0.2, gy: 0.5, one: true },
@@ -6435,7 +6463,7 @@ function fpaGun() {
   const h = a.ch && a.ch.holder, key = (h ? h.uuid : '') + ':' + WS.cur;
   if (FPA.gk !== key) {
     FPA.gk = key; if (FPA.gun) { FPA.gun.o.removeFromParent(); FPA.gun = null; }
-    if (SW.on && WS.cur >= 0 && !window.__FPNATIVE) { const fm = fpwModel(WS.cur), m = fm || wsModel(WS.cur), o = new THREE.Group(); m.traverse((q) => { if (q.isMesh) { q.castShadow = false; q.frustumCulled = false; q.renderOrder = 10; } }); m.updateMatrixWorld(true); const b = FPGV.bx.setFromObject(m); o.add(m); FPA.root.add(o); if (fm) envApply(fm, 0.55); FPA.gun = { o, m, b: b.clone(), melee: !!WS_DEF[WS.cur].melee, kind: fm ? fm.userData.fpw : '' }; }
+    if (SW.on && WS.cur >= 0 && !window.__FPNATIVE) { const fm = fpwModel(WS.cur), m = fm || wsModel(WS.cur), o = new THREE.Group(); m.traverse((q) => { if (q.isMesh) { q.castShadow = false; q.frustumCulled = false; q.renderOrder = 10; } }); m.updateMatrixWorld(true); const b = FPGV.bx.setFromObject(m); o.add(m); FPA.root.add(o); if (fm) envApply(fm, SW.act === 2027 ? 1.0 : 0.55); if (SW.act === 2027 && !FPA.armEnv && envMapGet()) { FPA.armEnv = true; FPA.g.traverse((q) => { if (q.isMesh && q.material && q.material.name === 'arms') { q.material.envMap = ENVM.t; q.material.envMapIntensity = 0.75; q.material.roughnessMap = null; q.material.metalnessMap = null; q.material.roughness = 0.9; q.material.metalness = 0; q.material.color.setScalar(1); q.material.needsUpdate = true; } }); } FPA.gun = { o, m, b: b.clone(), melee: !!WS_DEF[WS.cur].melee, kind: fm ? fm.userData.fpw : '' }; }
     for (const q of FPA.ak) q.visible = !FPA.gun;
   }
   const G = FPA.gun; if (!G) return;
@@ -6443,6 +6471,7 @@ function fpaGun() {
   if (G.o.parent !== B.bone) B.bone.add(G.o); G.o.quaternion.copy(B.q);
   // 손잡이(총 길이·높이 비율)를 AK 손잡이 자리에 맞춘다
   const FD = FPW_DEF[G.kind] || {}, b = G.b, L = b.max.z - b.min.z, H = b.max.y - b.min.y, gz = G.melee ? b.min.z + L * 0.12 : b.min.z + L * (FD.gz != null ? FD.gz : FPG.z), gy = G.melee ? (b.min.y + b.max.y) / 2 : b.min.y + H * (FD.gy != null ? FD.gy : FPG.y);
+  if (G.kind === 'rifle') { fpaSeat(G, B); fpwTick(FPWR.dt || 0, G); fpaLeftHide(G, FPWR.dt || 0); return; }
   fpaTwoHand(G, B, FD, b, L, H, gy, gz);
   G.o.position.copy(B.grip); G.o.translateX(FPG.dx - (b.min.x + b.max.x) / 2); G.o.translateY(FPG.dy - gy); G.o.translateZ(FPG.dz - gz); G.o.rotation.z += 0;
   // 양손 총: AK보다 앞으로 나가 있던 총을 22cm 뒤로 당겨 오른손이 손잡이를, 왼손이 총열 덮개 옆을 감싸 쥐게 한다 (애니메이션 손 그대로)
@@ -6474,6 +6503,16 @@ function vwFwdAlign(arms, dt) {
   _fw.q.setFromUnitVectors(v.normalize(), d); _fw.q.slerp(new THREE.Quaternion(), 1 - w); arms.quaternion.premultiply(_fw.q);
   if (SW.act === 2027) { const h = 1 - (VW.ads || 0); arms.position.x += 0.075 * h; arms.position.y -= 0.06 * h; } // 허리 사격 자세: 총을 오른쪽 아래로(조준점을 가리지 않게)
   arms.updateMatrixWorld(true);
+}
+// 소총 앉히기: 손 동작은 원래 AK를 쥔 모양이다. AK의 권총손잡이·총열 덮개가 있던 두 자리에 지금 총의 같은 부위를 정확히 겹쳐 놓으면
+// 오른손은 손잡이를, 왼손은 총열 덮개를 그대로 감싼다 (예전엔 총이 7cm 높고 18° 틀어져 왼손이 허공을 쥐었다)
+// gz·gy: 총 모델에서 손잡이 가운데(m), af·au·ax: AK 손잡이 가운데(뼈 기준 앞·위·옆), p: 총열 덮개 높이를 맞추는 숙임
+const SEAT = window.__SEAT = { gz: -0.139, gy: -0.0535, af: -0.222, au: -0.138, ax: 0.003, p: 0.045 }, _se = { x: new THREE.Vector3(), a: new THREE.Vector3(), g: new THREE.Vector3() };
+function fpaSeat(G, B) {
+  const free = FPA.cur === 'Reload' || FPA.cur === 'Draw' || FPWR.on, dt = FPWR.dt || 0; FPA.thw = (FPA.thw || 0) + ((free ? 0 : 1) - (FPA.thw || 0)) * Math.min(1, dt * 8);
+  B = FPA.bas2 || B; const x = _se.x.crossVectors(B.up, B.f).normalize(); G.o.quaternion.copy(B.q); G.o.rotateX(SEAT.p);
+  const A = _se.a.set(0, 0, 0).addScaledVector(B.f, SEAT.af).addScaledVector(B.up, SEAT.au).addScaledVector(x, SEAT.ax);
+  G.o.position.copy(A).sub(_se.g.set((G.b.min.x + G.b.max.x) / 2, SEAT.gy, SEAT.gz).applyQuaternion(G.o.quaternion));
 }
 function fpaTwoHand(G, B, FD, b, L, H, gy, gz) {
   const free = !!(FD.one || G.melee) || FPA.cur === 'Reload' || FPA.cur === 'Draw' || FPWR.on, dt = FPWR.dt || 0;
@@ -6543,6 +6582,9 @@ function fpaBasis() {
   // 손잡이 자리: AK 무게중심에서 개머리 쪽으로 조금 (AK 권총 손잡이 위치)
   const grip = c.clone().add(f.clone().multiplyScalar(-0.15));
   FPA.bas = { bone, q, grip, f, up, c };
+  // 소총용 기준: 위쪽을 화면이 아니라 AK 모양(탄창·손잡이의 반대쪽)으로 정해 언제 재도 같은 값이 나오게 한다
+  { const dn = new THREE.Vector3(), t = new THREE.Vector3(); for (const p of P0) { t.copy(p).sub(c); t.addScaledVector(f, -t.dot(f)); if (t.length() > 0.1) dn.add(t); } dn.addScaledVector(f, -dn.dot(f)).normalize(); const u2 = dn.negate(), x2 = new THREE.Vector3().crossVectors(u2, f).normalize();
+    FPA.bas2 = { bone, f, up: u2, x: x2, c, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x2, u2, f)) }; }
 }function vwCam(dt) {
   const act = vwOn() && !SC.on; if (act !== !!VW.act) { VW.act = act; document.body.classList.toggle('vwa', act); }
   const a = P.a; if (FPA.root && (!vwOn() || SC.on || VW.m !== 1)) FPA.root.visible = false; if (!vwOn() || SC.on) { if (VW.vm) VW.vm.visible = false; if (VW.hid && !SC.on) vwBody(true); if (!vwOn() && !SC.on && (Math.abs(camera.fov - 44) > 0.01 || camera.near !== 0.1)) { camera.fov = 44; camera.near = 0.1; camera.updateProjectionMatrix(); } return false; }
@@ -14565,6 +14607,7 @@ const GRADE = {
   67: { sat: 0.82, cool: [0.84, 0.97, 1.08], warm: [1.10, 1.0, 0.84], con: 1.1, vig: 0.62, gr: 0.03, lift: 0.022, bl: [0.55, 0.4, 0.82] },
   112: { sat: 0.9, cool: [0.84, 0.94, 1.08], warm: [1.16, 1.0, 0.8], con: 1.06, vig: 0.42, gr: 0.01, lift: 0.042, bl: [0.55, 0.55, 0.7] },
   117: { sat: 0.92, cool: [0.9, 0.97, 1.08], warm: [1.03, 1.0, 0.96], con: 1.1, vig: 0.34, gr: 0.01, lift: 0.02, bl: [0.45, 0.5, 0.74] },
+  2027: { sat: 0.94, cool: [0.88, 0.98, 1.08], warm: [1.08, 1.0, 0.88], con: 1.1, vig: 0.5, gr: 0.012, lift: 0.01, bl: [0.4, 0.5, 0.84] },
   1923: { sat: 0.88, cool: [0.86, 0.95, 1.07], warm: [1.12, 1.0, 0.84], con: 1.05, vig: 0.44, gr: 0.01, lift: 0.042, bl: [0.48, 0.5, 0.72] }
 };
 function gradeSet(u, g) {
@@ -14575,9 +14618,9 @@ function gradeSet(u, g) {
 function filmOn() { return R.film !== 0; }
 const FILM = { t: 0, el: null, k: 0 };
 function filmTick(u, dt) {
-  const want = filmOn() && SW.on && VW.m === 1 && G.state === 'play' && !SC.on ? 1 : 0; FILM.k += (want - FILM.k) * Math.min(1, dt * 4); if (FILM.k < 0.01) FILM.k = 0; u.uFilm.value = FILM.k;
+  const want = filmOn() && SW.on && VW.m === 1 && G.state === 'play' && !SC.on ? (SW.act === 2027 ? 0.4 : 1) : 0; FILM.k += (want - FILM.k) * Math.min(1, dt * 4); if (FILM.k < 0.01) FILM.k = 0; u.uFilm.value = FILM.k;
   if (!FILM.el) { FILM.el = document.createElement('div'); FILM.el.id = 'filmTs'; document.body.appendChild(FILM.el); }
-  const show = FILM.k > 0.5; FILM.el.style.display = show ? 'block' : 'none'; if (!show) return; if (G.state === 'play') FILM.t += dt;
+  const show = FILM.k > 0.25; FILM.el.style.display = show ? 'block' : 'none'; if (!show) return; if (G.state === 'play') FILM.t += dt;
   const sec = (SW.act === 2027 ? 14 * 3600 + 7 * 60 : SW.act === 112 ? 20 * 3600 + 600 : SW.act === 117 ? 3 * 3600 : 5 * 3600) + Math.floor(FILM.t), hh = String(Math.floor(sec / 3600) % 24).padStart(2, '0'), mm = String(Math.floor(sec / 60) % 60).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
   const day = SW.act === 2027 ? '2027.03.14' : SW.act === 112 ? '1923.01.12' : SW.act === 117 ? '1923.01.17' : '1923.01.22', txt = (Math.floor(FILM.t * 1.6) % 2 ? '● ' : '○ ') + (SW.act === 2027 ? 'BODYCAM 02 · ' : '기록 · ') + day + ' ' + hh + ':' + mm + ':' + ss;
   if (FILM.el.textContent !== txt) FILM.el.textContent = txt;
@@ -14592,7 +14635,7 @@ function fpSqTick(dt) {
   const mem = GX.rx.map((a) => { const dn = !a.alive || isDown(a), hp = dn ? 0 : Math.max(0, Math.min(1, a.hp / (a.maxhp || 100))); return '<span class="' + (dn ? 'dn' : hp < 0.35 ? 'lo' : '') + '">' + a.name.split(' ·')[0] + '<u style="width:' + Math.round(hp * 34) + 'px"></u></span>'; }).join('');
   const h = ord + mem; if (FPSQ.h !== h) { FPSQ.h = h; FPSQ.el.innerHTML = h; }
 }
-function artTick(dt) { if (ART.ao) { const on = vwOn() && VW.m === 1 && !SC.on && SW.on && GXA[SW.act] && !(DQ.lv > 0) && !window.__noAO; if (ART.ao.enabled !== on) ART.ao.enabled = on; } const g = SW.on && GRADE[SW.act] && (SW.act === 67 || GXA[SW.act]) ? GRADE[SW.act] : null; if (ART.pass) { if (g) gradeSet(ART.pass.uniforms, g); else if (ART.bloom && ART.bloomK) { ART.bloomK = null; ART.bloom.strength = 0.3; ART.bloom.radius = 0.4; ART.bloom.threshold = 0.9; } } const on = !!g; const on67 = SW.on && SW.act === 67; const a = P.a; ARTL.intensity = on67 && a && G.state === 'play' ? 5.5 : on && a && G.state === 'play' ? (VW.m !== 1 ? 5 : 2.4) : 0; pxTick(); gxConeTick(dt); gxDrumTick(dt); if (a) ARTL.position.set(a.x, 2.6, a.z + 0.4); if (!ART.pass) return; const u = ART.pass.uniforms; filmTick(u, dt); fpSqTick(dt); u.uOn.value = on ? 1 : 0; u.uFp.value = 0; u.uTs.value = on && SW.act !== 67 && VW.m !== 1 ? 1 : 0; ART.t = (ART.t + dt * 60) % 997; u.uT.value = Math.floor(ART.t); u.uAsp.value = innerWidth / innerHeight; }
+function artTick(dt) { if (ART.ao) { const on = vwOn() && VW.m === 1 && !SC.on && SW.on && GXA[SW.act] && !(DQ.lv > 0) && !window.__noAO; if (ART.ao.enabled !== on) ART.ao.enabled = on; } const g = SW.on && GRADE[SW.act] && (SW.act === 67 || SW.act === 2027 || GXA[SW.act]) ? GRADE[SW.act] : null; if (ART.pass) { if (g) gradeSet(ART.pass.uniforms, g); else if (ART.bloom && ART.bloomK) { ART.bloomK = null; ART.bloom.strength = 0.3; ART.bloom.radius = 0.4; ART.bloom.threshold = 0.9; } } const on = !!g; const on67 = SW.on && SW.act === 67; const a = P.a; ARTL.intensity = on67 && a && G.state === 'play' ? 5.5 : on && a && G.state === 'play' ? (SW.act === 2027 ? (BO.on ? 0.6 : VW.m !== 1 ? 3.2 : 1.6) : VW.m !== 1 ? 5 : 2.4) : 0; pxTick(); gxConeTick(dt); gxDrumTick(dt); if (a) ARTL.position.set(a.x, 2.6, a.z + 0.4); if (!ART.pass) return; const u = ART.pass.uniforms; filmTick(u, dt); fpSqTick(dt); u.uOn.value = on ? 1 : 0; u.uFp.value = 0; u.uTs.value = on && SW.act !== 67 && SW.act !== 2027 && VW.m !== 1 ? 1 : 0; ART.t = (ART.t + dt * 60) % 997; u.uT.value = Math.floor(ART.t); u.uAsp.value = innerWidth / innerHeight; }
 // 자동 화질: 내장 그래픽처럼 느린 PC에서 프레임이 떨어지면 해상도·블룸·그림자를 단계적으로 낮춘다
 const DQ = { lv: +(localStorage.getItem('uw_dq') || 0), base: renderer.getPixelRatio(), last: 0, acc: 0, n: 0, good: 0, t0: 0 };
 // 픽셀 느낌 화면: 1923 경성 쿼터뷰에서는 낮은 해상도로 그린 뒤 각지게 키운다(성능도 좋아짐)
@@ -15556,7 +15599,7 @@ function tick(dt) { G.frame = (G.frame || 0) + 1;
   if (FLR.on) { flrTick(dt); const pa = P.a; FLC = pa ? pa.fl | 0 : 0; FXY = pa ? pa.fy || 0 : 0; }
   if (SBH.on) { for (const a of G.actors) { if (a.removed) continue; const y = sbH(a.x, a.z); a.fy = y; if (a.ch) a.ch.fy = y; } FXY = P.a ? P.a.fy || 0 : 0; sbRide(dt); }
   updatePlayer(dt);
-  if (SBH.on && SW.act === 2027) { sbCineTick(dt); sbDeckTick(dt); if (!NET.guest) sbpTick(dt); thmTick(dt); sbTopHud(); netTick(dt); if (P.out) P.fireT = Math.max(P.fireT || 0, 0.3); }
+  if (SBH.on && SW.act === 2027) { sbCineTick(dt); sbDressTick(dt); sbDeckTick(dt); if (!NET.guest) sbpTick(dt); thmTick(dt); sbTopHud(); netTick(dt); if (P.out) P.fireT = Math.max(P.fireT || 0, 0.3); }
   for (const a of G.actors) {
     if (a.removed) continue;
     if (FLR.on) { FLC = a.fl | 0; FXY = a.fy || 0; } else if (SBH.on) FXY = a.fy || 0;
@@ -15937,7 +15980,7 @@ ACTS[117] = Object.assign({}, ACTS[1], { id: 117, snow: true, swOnly: true, kick
 const SB_EXIT = [0, 24];
 function sbTile(base, line, w, h, n, m) { return canvasTex(256, 256, (c, W, H) => { c.fillStyle = base; c.fillRect(0, 0, W, H); c.strokeStyle = line; c.lineWidth = 3; for (let i = 0; i <= n; i++) { c.beginPath(); c.moveTo(i * W / n, 0); c.lineTo(i * W / n, H); c.stroke(); } for (let j = 0; j <= m; j++) { c.beginPath(); c.moveTo(0, j * H / m); c.lineTo(W, j * H / m); c.stroke(); } for (let k = 0; k < 900; k++) { c.fillStyle = 'rgba(0,0,0,' + Math.random() * 0.05 + ')'; c.fillRect(Math.random() * W, Math.random() * H, 2, 2); } }, [w, h]); }
 function sbSign(t, sub, bg, fg, w, h) { return canvasTex(512, Math.round(512 * h / w), (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 ' + Math.round(H * 0.42) + 'px "Noto Sans KR",sans-serif'; c.fillText(t, W / 2, sub ? H * 0.4 : H / 2); if (sub) { c.font = '500 ' + Math.round(H * 0.2) + 'px "Noto Sans KR",sans-serif'; c.globalAlpha = 0.8; c.fillText(sub, W / 2, H * 0.78); } }); }
-function sbBoard(t, sub, x, y, z, ry, w, h, bg, fg) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: sbSign(t, sub, bg || '#1f3b73', fg || '#ffffff', w, h), toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry || 0; SW.g.add(m); return m; }
+function sbBoard0(t, sub, x, y, z, ry, w, h, bg, fg) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: sbSign(t, sub, bg || '#1f3b73', fg || '#ffffff', w, h), toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry || 0; SW.g.add(m); return m; }
 
 // 역 소품 3D 모델(models/sb_*.json) — 받아지면 상자 대신 보이게 하고, 충돌은 상자 자리 그대로
 const SBM = { p: {} };
@@ -15954,7 +15997,7 @@ function sbPut(k, x, z, ry, fit, hide, y) {
   const root = SW.g; for (const b of hide || []) if (b) b.userData.noMerge = 1; const rec = { k, x, z, hide: hide || [], o: null, y: y != null ? y : z < -10.05 ? -SBH.H : 0 }; if (SBH.props) SBH.props.push(rec); // 모델이 오면 숨길 자리표시 상자는 합치지 않는다
   sbModel(k).then((m) => { if (!m || SW.g !== root) return; const o = m.clone(), sz = m.userData.sz;
     if (fit.s) o.scale.set(fit.s[0] / sz.x, fit.s[1] / sz.y, fit.s[2] / sz.z); else o.scale.setScalar(fit.h ? fit.h / sz.y : fit.w / sz.x);
-    o.position.set(x, y != null ? y : z < -10.05 ? -SBH.H : 0, z); o.rotation.y = ry || 0; root.add(o); rec.o = o; if (rec.gone) o.visible = false; for (const b of hide || []) if (b) b.visible = false; });
+    o.position.set(x, y != null ? y : z < -10.05 ? -SBH.H : 0, z); o.rotation.y = ry || 0; root.add(o); rec.o = o; if (k === 'vend') o.traverse((q) => { if (q.isMesh && q.material && q.material.map) { q.material = q.material.clone(); q.material.emissive = new THREE.Color('#ffffff'); q.material.emissiveMap = q.material.map; q.material.emissiveIntensity = 0.7; } }); if (rec.gone) o.visible = false; for (const b of hide || []) if (b) b.visible = false; });
 }
 // 벽 광고 포스터(Higgsfield로 만든 그림) — 테두리 + 조명 받는 광고판
 function sbPoster(n, x, z, ry, y) {
@@ -15971,54 +16014,246 @@ function sbWUV(o, S) { const g = o.geometry, p = g.attributes.position, nn = g.a
     if (plane) { u = x + P.x; v = y - P.z; } else { const ax = Math.abs(nn.getX(i)), ay = Math.abs(nn.getY(i)), az = Math.abs(nn.getZ(i)); if (ax >= ay && ax >= az) { u = z + P.z; v = y + P.y; } else if (ay >= az) { u = x + P.x; v = z + P.z; } else { u = x + P.x; v = y + P.y; } }
     uv.setXY(i, u / S, v / S); } uv.needsUpdate = true; }
 function sbApplyWUV() { for (const o of SW.g.children) if (o.isMesh && !Array.isArray(o.material) && SBH.WUV.has(o.material.uuid)) sbWUV(o, SBH.WUV.get(o.material.uuid)); }
+/*DRESS-BEGIN*/
+// ── 시청역 새로 입히기 (threejs-aaa-graphics-builder 순서: 모양 → 재질 → 빛 → 효과, 민무늬 상자가 그대로 보이는 물체는 남기지 않는다)
+// 부딪힘 상자(SW.obst)는 그대로 두고 보이지 않게 한 뒤, 같은 자리에 제대로 된 모양을 얹는다 → 적 이동·엄폐·인질 길은 바뀌지 않는다
+const DG = {}, DR = { T: null, env: [], fp: null, roofs: [], fl: [], pt: [], pools: null };
+function dRnd(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// 모서리를 깎은 상자(빛이 모서리에 걸려 '진짜 물건'처럼 보인다). uv는 미터 단위
+function dBev(w, h, d, b) {
+  b = Math.min(b == null ? 0.02 : b, w * 0.45, h * 0.45, d * 0.45); const key = [w, h, d, b].map((x) => x.toFixed(3)).join(); if (DG[key]) return DG[key].clone();
+  const H = [w / 2, h / 2, d / 2], P = [], N = [], U = [], I = []; const pt = (s, ax) => [0, 1, 2].map((i) => s[i] * (i === ax ? H[i] : H[i] - b));
+  const poly = (ps) => { const a = new THREE.Vector3(...ps[0]), e1 = new THREE.Vector3(...ps[1]).sub(a), e2 = new THREE.Vector3(...ps[2]).sub(a), n = e1.cross(e2).normalize(); const c = ps.reduce((q, p) => q.add(new THREE.Vector3(...p)), new THREE.Vector3()); if (n.dot(c) < 0) { ps = ps.slice().reverse(); n.negate(); }
+    const o = P.length / 3, ax = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)], k = ax[0] >= ax[1] && ax[0] >= ax[2] ? 0 : ax[1] >= ax[2] ? 1 : 2; for (const p of ps) { P.push(...p); N.push(n.x, n.y, n.z); U.push(k === 0 ? p[2] : p[0], k === 1 ? p[2] : p[1]); } for (let i = 1; i < ps.length - 1; i++) I.push(o, o + i, o + i + 1); };
+  for (let ax = 0; ax < 3; ax++) for (const s of [-1, 1]) { const u = (ax + 1) % 3, v = (ax + 2) % 3, q = (a, c) => { const r = [0, 0, 0]; r[ax] = s; r[u] = a; r[v] = c; return pt(r, ax); }; poly([q(-1, -1), q(1, -1), q(1, 1), q(-1, 1)]); }
+  for (let c = 0; c < 3; c++) { const a = (c + 1) % 3, e = (c + 2) % 3; for (const sa of [-1, 1]) for (const se of [-1, 1]) { const q = (sc, ax) => { const r = [0, 0, 0]; r[a] = sa; r[e] = se; r[c] = sc; return pt(r, ax); }; poly([q(-1, a), q(1, a), q(1, e), q(-1, e)]); } }
+  for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) poly([pt([x, y, z], 0), pt([x, y, z], 1), pt([x, y, z], 2)]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); g.setIndex(I); return (DG[key] = g).clone();
+}
+function dAdd(g, m, x, y, z, ry, rx, rz, cs) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if (ry || rx || rz) o.rotation.set(rx || 0, ry || 0, rz || 0, 'YXZ'); o.castShadow = cs !== false && !(DR.ns && DR.ns.has(m)); o.receiveShadow = true; if (DR.T) DR.T.push(o); else SW.g.add(o); return o; }
+const dB = (w, h, d, m, x, y, z, ry, b) => dAdd(dBev(w, h, d, b), m, x, y, z, ry);
+const dC = (r, h, m, x, y, z, rx, rz, n) => dAdd(new THREE.CylinderGeometry(r, r, h, n || 10), m, x, y, z, 0, rx, rz);
+const dP = (w, h, m, x, y, z, ry, rx, rz) => { const o = dAdd(new THREE.PlaneGeometry(w, h), m, x, y, z, ry, rx, rz, false); return o; };
+// 여러 조각을 재질별 한 덩어리로 묶어 그룹 하나로 (지붕·천장처럼 통째로 켜고 끄는 것)
+function dPack(list) {
+  const by = new Map(), G0 = new THREE.Group(), v = new THREE.Vector3(), nm = new THREE.Matrix3(); for (const o of list) { if (SBH.WUV.has(o.material.uuid)) sbWUV(o, SBH.WUV.get(o.material.uuid)); o.updateMatrix(); const k = o.material.uuid + (o.castShadow ? 1 : 0); if (!by.has(k)) by.set(k, []); by.get(k).push(o); }
+  for (const L of by.values()) { const P = [], N = [], U = [], I = []; for (const o of L) { const g = o.geometry, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, off = P.length / 3; nm.getNormalMatrix(o.matrix); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrix); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); U.push(u.getX(i), u.getY(i)); } for (let i = 0; i < g.index.count; i++) I.push(g.index.getX(i) + off); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); g.setIndex(I); const m = new THREE.Mesh(g, L[0].material); m.castShadow = L[0].castShadow; m.receiveShadow = true; m.renderOrder = L[0].renderOrder; G0.add(m); }
+  SW.g.add(G0); return G0;
+}
+// ---- 재질
+const dM = (c, r, m, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: m || 0 }, o || {}));
+function dTexFloor() { const R = dRnd(7), rough = document.createElement('canvas'); rough.width = rough.height = 1024; const q = rough.getContext('2d');
+  const t = canvasTex(1024, 1024, (c, W) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const k = 146 + R() * 20 | 0, r = 80 + R() * 34 | 0; c.fillStyle = `rgb(${k + 2},${k},${k - 5})`; c.fillRect(x * 256, y * 256, 256, 256); q.fillStyle = `rgb(${r},${r},${r})`; q.fillRect(x * 256, y * 256, 256, 256);
+      const g = c.createLinearGradient(x * 256, y * 256, x * 256 + 256, y * 256 + 256); g.addColorStop(0, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(0,0,0,.06)'); c.fillStyle = g; c.fillRect(x * 256, y * 256, 256, 256); }
+    for (let i = 0; i < 26000; i++) { const a = R(); c.fillStyle = a < 0.5 ? `rgba(40,38,36,${0.1 + R() * 0.22})` : `rgba(255,252,245,${0.08 + R() * 0.2})`; const s = R() < 0.08 ? 3 : 1.6; c.fillRect(R() * W, R() * W, s, s); }
+    for (let i = 0; i < 60; i++) { const x = R() * W, y = R() * W, l = 20 + R() * 90, a = R() * 6.28; c.strokeStyle = `rgba(30,28,26,${0.05 + R() * 0.08})`; c.lineWidth = 0.8 + R(); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); q.strokeStyle = 'rgba(200,200,200,.35)'; q.lineWidth = 2; q.beginPath(); q.moveTo(x, y); q.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); q.stroke(); }
+    for (let i = 0; i < 16; i++) { const x = R() * W, y = R() * W, s = 30 + R() * 110, g = c.createRadialGradient(x, y, 0, x, y, s); g.addColorStop(0, `rgba(48,42,34,${0.06 + R() * 0.1})`); g.addColorStop(1, 'rgba(48,42,34,0)'); c.fillStyle = g; c.fillRect(x - s, y - s, s * 2, s * 2); const h = q.createRadialGradient(x, y, 0, x, y, s); h.addColorStop(0, 'rgba(210,210,210,.5)'); h.addColorStop(1, 'rgba(210,210,210,0)'); q.fillStyle = h; q.fillRect(x - s, y - s, s * 2, s * 2); }
+    for (let i = 0; i <= 4; i++) for (const v of [0, 1]) { c.fillStyle = 'rgba(38,36,34,.85)'; v ? c.fillRect(i * 256 - 2, 0, 4, W) : c.fillRect(0, i * 256 - 2, W, 4); c.fillStyle = 'rgba(255,255,255,.16)'; v ? c.fillRect(i * 256 + 2, 0, 1.5, W) : c.fillRect(0, i * 256 + 2, W, 1.5); q.fillStyle = '#ddd'; v ? q.fillRect(i * 256 - 2, 0, 4, W) : q.fillRect(0, i * 256 - 2, W, 4); } });
+  t.anisotropy = 8; const rt = new THREE.CanvasTexture(rough); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.anisotropy = 4; return [t, rt]; }
+function dTexPanel(base, cols, rows, seed, dirt) { const R = dRnd(seed); const t = canvasTex(1024, 1024, (c, W) => { const w = W / cols, h = W / rows; for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const k = (R() - 0.5) * 12; c.fillStyle = `rgb(${base[0] + k | 0},${base[1] + k | 0},${base[2] + k | 0})`; c.fillRect(x * w, y * h, w, h); const g = c.createLinearGradient(0, y * h, 0, y * h + h); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(0,0,0,.07)'); c.fillStyle = g; c.fillRect(x * w, y * h, w, h); }
+    for (let i = 0; i < 9000; i++) { c.fillStyle = R() < 0.5 ? `rgba(60,50,40,${R() * 0.09})` : `rgba(255,255,250,${R() * 0.1})`; c.fillRect(R() * W, R() * W, 1 + R() * 3, 1 + R() * 2); }
+    for (let i = 0; i < dirt; i++) { const x = R() * W, y = R() * W, l = 60 + R() * 260, g = c.createLinearGradient(0, y, 0, y + l); g.addColorStop(0, `rgba(70,58,42,${0.05 + R() * 0.1})`); g.addColorStop(1, 'rgba(70,58,42,0)'); c.fillStyle = g; c.fillRect(x, y, 2 + R() * 12, l); }
+    for (let y = 0; y <= rows; y++) { c.fillStyle = 'rgba(52,46,38,.8)'; c.fillRect(0, y * h - 2, W, 4); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(0, y * h + 2, W, 2); } for (let x = 0; x <= cols; x++) { c.fillStyle = 'rgba(52,46,38,.8)'; c.fillRect(x * w - 2, 0, 4, W); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x * w + 2, 0, 2, W); } }); t.anisotropy = 8; return t; }
+function dSign(w, h, bg, draw) { return new THREE.MeshBasicMaterial({ map: canvasTex(w, h, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; draw(c, W, H); }), toneMapped: false, color: '#d8d8d8' }); }
+const dF = (n, w) => (w || 700) + ' ' + Math.round(n) + 'px "Noto Sans KR",sans-serif';
+function dMats() {
+  const [ft, rt] = dTexFloor(), S = SBH.WUV; const w = (m, s) => { S.set(m.uuid, s); return m; }, env = (m, k) => { DR.env.push([m, k]); return m; };
+  const D = DR.m = {};
+  D.floor = env(w(dM('#bdb8b0', 1, 0, { map: ft, roughnessMap: rt }), 3.6), 0.55);
+  D.wall = w(dM('#ffffff', 0.42, 0, { map: dTexPanel([205, 197, 182], 2, 4, 11, 46) }), 2.4);
+  D.wall2 = w(dM('#ffffff', 0.55, 0, { map: dTexPanel([112, 116, 120], 2, 4, 23, 70) }), 2.4);
+  D.col = w(dM('#ffffff', 0.35, 0, { map: dTexPanel([168, 160, 146], 2, 2, 31, 26) }), 1.6);
+  D.gran = env(dM('#33363b', 0.38, 0.05), 0.5); D.stl = env(dM('#b9c1c8', 0.3, 0.85), 0.9); D.dk = dM('#22262b', 0.55, 0.4); D.blk = dM('#101215', 0.7, 0.1); D.cap = dM('#9aa2a8', 0.75, 0.05); D.wht = env(dM('#dfe3e6', 0.38, 0.1), 0.4); D.gry = dM('#7c858c', 0.5, 0.25);
+  D.l1 = dM('#0f5bb0', 0.45, 0.05, { emissive: '#0a3f86', emissiveIntensity: 0.35 }); D.l2 = dM('#0fa455', 0.45, 0.05, { emissive: '#06713a', emissiveIntensity: 0.35 }); D.yel = dM('#d3a119', 0.55, 0.05); D.org = dM('#c04d14', 0.6, 0.02); D.red = dM('#b3261e', 0.5, 0.1); D.wood = dM('#8a6242', 0.55, 0); D.conc = dM('#8b8c89', 0.92, 0); D.soil = dM('#2b231b', 1, 0); D.leaf = dM('#3f6b3a', 0.7, 0, { side: THREE.DoubleSide }); D.seat = dM('#2f4f9a', 0.85, 0); D.seat2 = dM('#d86a93', 0.85, 0);
+  D.card = dM('#ffffff', 0.9, 0, { map: canvasTex(256, 256, (c, W) => { c.fillStyle = '#b98d58'; c.fillRect(0, 0, W, W); const R = dRnd(5); for (let i = 0; i < 128; i++) { c.fillStyle = `rgba(80,52,24,${R() * 0.1})`; c.fillRect(0, i * 2, W, 1); } for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(60,40,18,${R() * 0.12})`; c.fillRect(R() * W, R() * W, R() * 40, R() * 14); } }) }); D.tape = dM('#d9c79b', 0.35, 0);
+  D.hz = dM('#c9c9c9', 0.6, 0, { map: canvasTex(128, 128, (c, W) => { c.fillStyle = '#f0b91c'; c.fillRect(0, 0, W, W); c.fillStyle = '#17181a'; c.lineWidth = 0; for (let i = -1; i < 3; i++) { c.beginPath(); c.moveTo(i * 64, W); c.lineTo(i * 64 + 32, W); c.lineTo(i * 64 + 32 + W, 0); c.lineTo(i * 64 + W, 0); c.fill(); } }, [3, 3]) });
+  D.body = env(dM('#c9ced2', 0.34, 0.6), 0.8); D.glass = env(new THREE.MeshStandardMaterial({ color: '#1a262e', roughness: 0.08, metalness: 0.5, transparent: true, opacity: 0.4 }), 1.1); D.roof = dM('#7f878d', 0.6, 0.35); D.grl = dM('#ffffff', 0.7, 0.3, { map: canvasTex(128, 128, (c, W) => { c.fillStyle = '#5d656b'; c.fillRect(0, 0, W, W); for (let i = 0; i < 16; i++) { c.fillStyle = '#23282c'; c.fillRect(4, i * 8 + 2, W - 8, 4); } }, [2, 2]) });
+  D.vin = env(w(dM('#ffffff', 0.45, 0, { map: canvasTex(256, 256, (c, W) => { c.fillStyle = '#868e95'; c.fillRect(0, 0, W, W); const R = dRnd(12); for (let i = 0; i < 2600; i++) { c.fillStyle = R() < 0.5 ? 'rgba(40,46,52,.5)' : 'rgba(215,222,228,.45)'; c.fillRect(R() * W, R() * W, 2, 2); } }) }), 1), 0.4);
+  D.lamp = new THREE.MeshBasicMaterial({ color: '#f1f6ff', toneMapped: false }); D.lampF = D.lamp.clone(); D.lampX = dM('#50565c', 0.6, 0.1); D.warm = new THREE.MeshBasicMaterial({ color: '#ffb561', toneMapped: false }); D.grn = new THREE.MeshBasicMaterial({ color: '#43e07b', toneMapped: false }); D.rd = new THREE.MeshBasicMaterial({ color: '#ff3b2a', toneMapped: false });
+  const glow = (r, g, b, k) => canvasTex(128, 128, (c, W) => { const q = c.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); q.addColorStop(0, `rgba(${r},${g},${b},${k})`); q.addColorStop(0.45, `rgba(${r},${g},${b},${k * 0.38})`); q.addColorStop(1, `rgba(${r},${g},${b},0)`); c.fillStyle = q; c.fillRect(0, 0, W, W); });
+  const ad = (t) => new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  D.pool = ad(glow(214, 228, 255, 0.3)); D.poolW = ad(glow(255, 150, 70, 0.42));
+  D.ao = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, map: canvasTex(16, 64, (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(8,7,6,0)'); g.addColorStop(1, 'rgba(8,7,6,.62)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }) });
+  D.blob = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, map: canvasTex(64, 64, (c, W) => { const g = c.createRadialGradient(W / 2, W / 2, W * 0.12, W / 2, W / 2, W / 2); g.addColorStop(0, 'rgba(6,5,4,.62)'); g.addColorStop(1, 'rgba(6,5,4,0)'); c.fillStyle = g; c.fillRect(0, 0, W, W); }) });
+  D.crack = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, map: canvasTex(512, 512, (c, W) => { const R = dRnd(77), g = c.createRadialGradient(W / 2, W / 2, 10, W / 2, W / 2, W / 2); g.addColorStop(0, 'rgba(14,11,9,.92)'); g.addColorStop(0.35, 'rgba(24,19,15,.6)'); g.addColorStop(1, 'rgba(24,19,15,0)'); c.fillStyle = g; c.fillRect(0, 0, W, W); for (let i = 0; i < 22; i++) { let x = W / 2, y = W / 2, a = R() * 6.28; c.strokeStyle = 'rgba(8,6,5,.85)'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 9; j++) { a += (R() - 0.5) * 0.9; x += Math.cos(a) * 26; y += Math.sin(a) * 26; c.lineTo(x, y); c.lineWidth *= 0.9; } c.stroke(); } }) });
+  DR.ns = new Set([D.lamp, D.lampF, D.lampX, D.warm, D.grn, D.rd, D.glass, D.stl, D.hz, D.l1, D.l2, D.tape, D.blk, D.yel, D.cap, D.grl, D.seat, D.seat2, D.wht, D.gran, D.wall2]); // 작은 장식은 그림자를 그리지 않는다(그림자 장이 가벼워진다)
+  return D;
+}
+// ---- 물건들
+function dShadow(x, z, y, w, d) { dP(w, d, DR.m.blob, x, y + 0.02, z, 0, -Math.PI / 2); }
+function dColumn(x, z, y0, h, line) { const D = DR.m, L = line === 1 ? D.l1 : line === 2 ? D.l2 : null, b = 0.78;
+  const hc = Math.min(h, 2.78); dB(b, hc, b, D.col, x, y0 + hc / 2, z, 0, 0.045); if (h > hc) dUp(() => dB(b - 0.004, h - hc, b - 0.004, D.col, x, y0 + (h + hc) / 2, z, 0, 0.045)); dB(b + 0.14, 0.34, b + 0.14, D.gran, x, y0 + 0.17, z, 0, 0.03); dB(b + 0.06, 0.05, b + 0.06, D.stl, x, y0 + 0.37, z, 0, 0.01);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) dB(0.075, 1.7, 0.075, D.stl, x + sx * (b / 2 - 0.02), y0 + 1.22, z + sz * (b / 2 - 0.02), 0, 0.02);
+  dB(b + 0.05, 0.4, b + 0.05, L || D.dk, x, y0 + 2.45, z, 0, 0.015); dB(b + 0.07, 0.03, b + 0.07, D.stl, x, y0 + 2.67, z, 0, 0.006); dB(b + 0.07, 0.03, b + 0.07, D.stl, x, y0 + 2.23, z, 0, 0.006);
+  const s = line === 2 ? DR.sg2 : line === 1 ? DR.sg1 : DR.sg0; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, o = b / 2 + 0.032; dP(b - 0.06, 0.32, s, x + Math.sin(a) * o, y0 + 2.45, z + Math.cos(a) * o, a); }
+  dB(b + 0.08, 0.05, b + 0.08, D.cap, x, y0 + hc - 0.01, z, 0, 0.012); dUp(() => dB(b + 0.1, 0.09, b + 0.1, D.dk, x, y0 + h - 0.02, z, 0, 0.02)); dShadow(x, z, y0, 2.1, 2.1); }
+function dAd(n, x, z, ry, y, w, h) { const D = DR.m, m = DR['ad' + n] || (DR['ad' + n] = new THREE.MeshBasicMaterial({ color: '#8b9096', toneMapped: false })); if (!m.map) loadTex('sb_ad' + n + '.jpg').then((t) => { m.map = t; m.color.set('#e4e4e4'); m.needsUpdate = true; }).catch(() => {});
+  dB(w + 0.1, h + 0.1, 0.05, D.dk, x, y, z, ry, 0.012); dP(w, h, m, x + Math.sin(ry) * 0.03, y, z + Math.cos(ry) * 0.03, ry); }
+function dCart(x, z, y, ry) { const D = DR.m, R = dRnd(x * 91 + z * 17 | 0), g0 = (lx, lz) => [x + Math.cos(ry) * lx + Math.sin(ry) * lz, z - Math.sin(ry) * lx + Math.cos(ry) * lz];
+  const at = (lx, ly, lz, f) => { const p = g0(lx, lz); return f(p[0], y + ly, p[1]); }; at(0, 0.2, 0, (a, b, c) => dB(1.25, 0.05, 0.68, D.stl, a, b, c, ry, 0.015)); for (const sx of [-0.5, 0.5]) for (const sz of [-0.25, 0.25]) at(sx, 0.08, sz, (a, b, c) => dC(0.08, 0.05, D.blk, a, b, c, Math.PI / 2, 0, 12)); for (const sz of [-0.28, 0.28]) at(-0.62, 0.62, sz, (a, b, c) => dC(0.018, 0.86, D.stl, a, b, c)); at(-0.62, 1.05, 0, (a, b, c) => dC(0.018, 0.58, D.stl, a, b, c, Math.PI / 2));
+  const bx = (w, h, d, lx, ly, lz, r) => at(lx, ly, lz, (a, b, c) => { dB(w, h, d, D.card, a, b, c, ry + r, 0.012); dB(w + 0.004, 0.004, 0.06, D.tape, a, b + h / 2 + 0.001, c, ry + r, 0.001); dB(0.06, h * 0.5, d + 0.004, D.tape, a, b + h * 0.25, c, ry + r, 0.001); });
+  bx(0.56, 0.36, 0.56, -0.28, 0.41, 0, 0.04); bx(0.5, 0.42, 0.6, 0.3, 0.44, 0, -0.05); bx(0.44, 0.3, 0.42, -0.24, 0.74, 0.03, 0.18); bx(0.38, 0.26, 0.5, 0.26, 0.78, -0.02, -0.12 + R() * 0.1); bx(0.3, 0.2, 0.3, 0.2, 1.01, 0.03, 0.4); dShadow(x, z, y, 2, 1.4); }
+function dPlanter(x, z, y) { const D = DR.m, R = dRnd(41); dB(1.4, 0.5, 0.7, D.conc, x, y + 0.25, z, 0, 0.04); dB(1.44, 0.06, 0.74, D.gran, x, y + 0.51, z, 0, 0.02); dB(1.24, 0.03, 0.54, D.soil, x, y + 0.535, z, 0, 0.005); for (let i = 0; i < 46; i++) { const h = 0.34 + R() * 0.42, a = R() * 6.28, t = 0.12 + R() * 0.5; const o = dP(0.05 + R() * 0.05, h, D.leaf, x + (R() - 0.5) * 1.05, y + 0.52 + h * 0.46, z + (R() - 0.5) * 0.38, a, -t); o.castShadow = true; } dShadow(x, z, y, 2.2, 1.5); }
+function dBins(x, z, y, ry) { const D = DR.m, c = Math.cos(ry), s = Math.sin(ry); [D.l1, D.yel, D.gry].forEach((m, i) => { const l = (i - 1) * 0.46, px = x + c * l, pz = z - s * l; dB(0.43, 0.94, 0.5, D.stl, px, y + 0.5, pz, ry, 0.03); dB(0.44, 0.13, 0.51, m, px, y + 0.88, pz, ry, 0.02); dC(0.1, 0.03, D.blk, px, y + 0.985, pz, 0, 0, 16); dB(0.2, 0.05, 0.01, D.blk, px + s * 0.255, y + 0.74, pz + c * 0.255, ry, 0.002); dB(0.44, 0.06, 0.51, D.blk, px, y + 0.03, pz, ry, 0.01); }); dShadow(x, z, y, 2.1, 1.2); }
+function dJersey(x, z, y, ry) { const D = DR.m; dB(1.2, 0.2, 0.68, D.org, x, y + 0.1, z, ry, 0.03); dB(1.16, 0.3, 0.46, D.org, x, y + 0.33, z, ry, 0.06); dB(1.12, 0.5, 0.26, D.org, x, y + 0.72, z, ry, 0.04); dB(1.13, 0.14, 0.275, D.hz, x, y + 0.78, z, ry, 0.005); dB(1.13, 0.07, 0.275, D.wht, x, y + 0.6, z, ry, 0.005); dC(0.05, 0.07, D.dk, x, y + 1.0, z); dC(0.07, 0.11, D.warm, x, y + 1.08, z, 0, 0, 12); for (const k of [-0.4, 0.4]) dB(0.2, 0.08, 0.7, D.blk, x + Math.cos(ry) * k, y + 0.04, z - Math.sin(ry) * k, ry, 0.01); dShadow(x, z, y, 1.9, 1.5); }
+function dCabinet(x, z, y, ry, n) { const D = DR.m, c = Math.cos(ry), s = Math.sin(ry), F = (lx, ly, off) => [x + c * lx + s * (0.7 + off), y + ly, z - s * lx + c * (0.7 + off)]; dB(1.6, 0.12, 1.4, D.blk, x, y + 0.06, z, ry, 0.01); dB(1.58, 1.5, 1.38, D.gry, x, y + 0.87, z, ry, 0.03); for (const lx of [-0.4, 0.4]) { let p = F(lx, 0.9, 0); dB(0.74, 1.36, 0.03, D.gry, ...p, ry, 0.012); for (let i = 0; i < 7; i++) { p = F(lx, 0.42 + i * 0.055, 0.02); dB(0.5, 0.022, 0.02, D.blk, ...p, ry, 0.003); } p = F(lx + (lx < 0 ? 0.28 : -0.28), 0.98, 0.03); dB(0.03, 0.2, 0.04, D.stl, ...p, ry, 0.008); } let p = F(-0.4, 1.36, 0.02); dP(0.3, 0.26, DR.warn, p[0] + s * 0.01, p[1], p[2] + c * 0.01, ry); for (let i = 0; i < 4; i++) { p = F(0.22 + i * 0.1, 1.42, 0.02); dC(0.018, 0.02, i === n % 4 ? D.rd : D.grn, ...p, Math.PI / 2, 0, 8); } dB(0.9, 0.12, 0.8, D.grl, x, y + 1.66, z, ry, 0.02); for (const lx of [-0.6, 0.6]) dC(0.05, 2.2, D.stl, x + c * lx, y + 2.6, z - s * lx - c * 0.45); dShadow(x, z, y, 2.4, 2.2); }
+function dKiosk(x, z, y, ry, scr, top) { const D = DR.m, c = Math.cos(ry), s = Math.sin(ry), F = (lx, ly, o) => [x + c * lx + s * o, y + ly, z - s * lx + c * o]; dB(0.92, 1.78, 0.52, D.dk, x, y + 0.91, z, ry, 0.03); dB(0.86, 0.9, 0.06, D.wht, ...F(0, 0.55, 0.26), ry, 0.015); dB(0.8, 0.62, 0.05, D.blk, ...F(0, 1.36, 0.26), ry, 0.012); dP(0.7, 0.52, scr, ...F(0, 1.36, 0.292), ry); dB(0.94, 0.2, 0.56, top, x, y + 1.9, z, ry, 0.02); dB(0.3, 0.05, 0.05, D.blk, ...F(-0.2, 0.82, 0.29), ry, 0.008); dB(0.18, 0.12, 0.05, D.stl, ...F(0.24, 0.82, 0.29), ry, 0.01); dB(0.34, 0.12, 0.05, D.blk, ...F(0, 0.4, 0.29), ry, 0.01); dShadow(x, z, y, 1.6, 1.3); }
+function dLuggage(x, z, y, ry, m, lie) { const D = DR.m; if (lie) { dB(0.62, 0.24, 0.42, m, x, y + 0.13, z, ry, 0.05); dB(0.5, 0.02, 0.3, D.blk, x, y + 0.255, z, ry, 0.005); } else { dB(0.42, 0.6, 0.25, m, x, y + 0.37, z, ry, 0.05); for (let i = -1; i <= 1; i++) dB(0.02, 0.5, 0.262, D.blk, x + Math.cos(ry) * i * 0.11, y + 0.37, z - Math.sin(ry) * i * 0.11, ry, 0.004); dC(0.01, 0.34, D.stl, x + 0.08, y + 0.84, z); dC(0.01, 0.34, D.stl, x - 0.08, y + 0.84, z); dB(0.2, 0.03, 0.03, D.blk, x, y + 1.0, z, 0, 0.008); } dShadow(x, z, y, 1, 0.8); }
+function dPapers(x, z, y, n, seed) { const R = dRnd(seed); for (let i = 0; i < n; i++) dP(0.21, 0.297, R() < 0.35 ? DR.pap2 : DR.pap, x + (R() - 0.5) * 2.6, y + 0.018 + i * 0.0006, z + (R() - 0.5) * 2.2, R() * 6.28, -Math.PI / 2 + (R() - 0.5) * 0.1); }
+function dRubble(x, z, y, r, n, seed) { const D = DR.m, R = dRnd(seed); dP(r * 2.6, r * 2.6, D.crack, x, y + 0.021, z, R() * 6.28, -Math.PI / 2); for (let i = 0; i < n; i++) { const a = R() * 6.28, q = Math.pow(R(), 0.7) * r, s = 0.05 + R() * R() * 0.3; dB(s * (0.8 + R()), s * (0.4 + R() * 0.5), s * (0.8 + R() * 0.7), R() < 0.55 ? D.conc : R() < 0.6 ? D.wall : D.gran, x + Math.cos(a) * q, y + s * 0.28, z + Math.sin(a) * q, R() * 3, s * 0.16).rotation.set(R() * 0.6 - 0.3, R() * 3, R() * 0.6 - 0.3); } }
+function sbBoard(t, sub, x, y, z, ry, w, h, bg, fg) {
+  if (!DR.m || z >= 27 || z <= -31) return sbBoard0(t, sub, x, y, z, ry, w, h, bg, fg); ry = ry || 0; if (Math.abs(Math.sin(ry)) < 0.5) ry += Math.PI;
+  const D = DR.m, g = new THREE.Group(), c = Math.abs(Math.cos(ry)) > 0.5, pl = (tx, zz, r2) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false, color: '#d6d6d6' })); m.position.z = zz; m.rotation.y = r2; g.add(m); };
+  g.position.set(x, y, z); g.rotation.y = ry; pl(sbSign(t, sub, bg || '#1f3b73', fg || '#ffffff', w, h), 0, 0); pl(c ? sbSign('나가는 곳  Exit  ↑', null, '#f0c419', '#1b1b1b', w, h) : sbSign(t, sub, bg || '#1f3b73', fg || '#ffffff', w, h), -0.1, Math.PI);
+  const b = new THREE.Mesh(dBev(w + 0.08, h + 0.08, 0.09, 0.015), D.dk); b.position.z = -0.05; g.add(b); const L = Math.max(0.05, 4.02 - y - h / 2); for (const k of [-0.36, 0.36]) { const o = new THREE.Mesh(dBev(0.03, L, 0.03, 0.005), D.stl); o.position.set(w * k, h / 2 + L / 2, -0.05); g.add(o); }
+  SW.g.add(g); DR.fpo.push(g); return g;
+}
+const dUp = (fn) => { const t = DR.T; DR.T = DR.up; const o = fn(); DR.T = t; return o; }; // 쿼터뷰에서 잘라 내는 윗부분(1인칭에서만 보임)
+// ---- 전동차 한 대: 차체·창·열린 문·좌석·손잡이·지붕 (문 자리와 부딪힘은 예전 그대로)
+function dTrain(cx, line, HB, doorsZ, label) {
+  const D = DR.m, L = line === 1 ? D.l1 : D.l2, Z0 = -10.1, Z1 = -31.8, Y = -HB, segs = []; let zc = Z0; for (const dz of doorsZ) { segs.push([zc, dz + 0.8]); zc = dz - 0.8; } segs.push([zc, Z1]);
+  for (const s of [-1, 1]) { const X = cx + s * 1.7;
+    for (const [a, b] of segs) { const len = a - b, zm = (a + b) / 2; dB(0.2, 0.98, len, D.body, X, Y + 0.52, zm, 0, 0.03); dB(0.215, 0.13, len, L, X, Y + 0.93, zm, 0, 0.01); dB(0.21, 0.05, len, D.dk, X, Y + 0.05, zm, 0, 0.01); dB(0.2, 0.86, len, D.body, X, Y + 2.62, zm, 0, 0.03); dB(0.212, 0.06, len, L, X, Y + 2.28, zm, 0, 0.01);
+      const n = len > 3 ? 2 : 1, pw = 0.2; for (let i = 0; i <= n; i++) dB(0.2, 1.2, pw, D.body, X, Y + 1.6, i === 0 ? a - pw / 2 : i === n ? b + pw / 2 : zm, 0, 0.02); const ww = (len - pw * (n + 1)) / n; for (let i = 0; i < n; i++) { const wz = a - pw - ww / 2 - i * (ww + pw); dB(0.06, 1.18, ww, D.glass, X, Y + 1.6, wz, 0, 0.005); for (const yy of [1.02, 2.18]) dB(0.22, 0.05, ww, D.dk, X, Y + yy, wz, 0, 0.01); } }
+    for (const dz of doorsZ) { dB(0.22, 0.88, 1.62, D.body, X, Y + 2.62, dz, 0, 0.03); dB(0.23, 0.1, 1.5, D.blk, X, Y + 2.3, dz, 0, 0.01); dB(0.235, 0.035, 0.9, line === 1 ? D.warm : D.grn, X, Y + 2.3, dz, 0, 0.004); for (const e of [-1, 1]) { dB(0.24, 2.24, 0.07, D.stl, X, Y + 1.14, dz + e * 0.79, 0, 0.01); dB(0.05, 2.1, 0.34, D.stl, X - s * 0.07, Y + 1.1, dz + e * 0.66, 0, 0.012); dB(0.056, 0.8, 0.2, D.glass, X - s * 0.07, Y + 1.55, dz + e * 0.64, 0, 0.004); } dB(0.3, 0.03, 1.5, D.yel, X, Y + 0.02, dz, 0, 0.006); }
+    // 객실 안쪽: 긴 의자(7자리), 칸막이, 기둥, 손잡이
+    for (const zz of [-11.6, -16.5, -21.5, -26.5, -31]) { const sl = zz === -11.6 || zz === -31 ? 1 : 2.6, sx = cx + s * 1.28, k = Math.max(2, Math.round(sl / 0.43)); dB(0.46, 0.3, sl, D.stl, sx + s * 0.02, Y + 0.24, zz, 0, 0.03); for (let i = 0; i < k; i++) { const pz = zz - sl / 2 + (i + 0.5) * sl / k, m = zz === -31 && i === 0 || zz === -11.6 && i === 0 ? D.seat2 : D.seat; dB(0.46, 0.1, sl / k - 0.02, m, sx, Y + 0.45, pz, 0, 0.035); dB(0.09, 0.42, sl / k - 0.02, m, cx + s * 1.5, Y + 0.76, pz, 0, 0.035).rotation.z = -s * 0.12; }
+      for (const e of [-1, 1]) { const pz = zz + e * (sl / 2 + 0.03); dB(0.5, 0.75, 0.03, D.glass, sx, Y + 0.85, pz, 0, 0.004); dC(0.018, 2.5, D.stl, cx + s * 1.03, Y + 1.27, pz); }
+      dC(0.016, sl + 0.4, D.stl, cx + s * 0.98, Y + 2.0, zz, Math.PI / 2); for (let i = 0; i < Math.round(sl / 0.4); i++) { const pz = zz - sl / 2 + 0.2 + i * 0.4; dB(0.02, 0.16, 0.025, D.wht, cx + s * 0.98, Y + 1.9, pz, 0, 0.004); dAdd(new THREE.TorusGeometry(0.052, 0.011, 4, 9), D.wht, cx + s * 0.98, Y + 1.77, pz, Math.PI / 2); } }
+    for (const [a, b] of segs) dP(a - b - 0.2, 0.3, DR.adstrip, cx + s * 1.585, Y + 2.52, (a + b) / 2, -s * Math.PI / 2);
+    dP(2.8, 0.42, label, cx + s * 1.812, Y + 2.72, -16.5, s * Math.PI / 2); dP(2.8, 0.42, label, cx + s * 1.812, Y + 2.72, -26.5, s * Math.PI / 2); }
+  for (const z of [Z0, Z1]) { dB(3.55, 3.05, 0.16, D.body, cx, Y + 1.55, z, 0, 0.05); dB(1.0, 2.0, 0.2, D.dk, cx, Y + 1.1, z, 0, 0.02); }
+  for (let z = -13; z > -31; z -= 4.5) dP(0.3, 1.7, D.lamp, cx, Y + 3.0, z, 0, Math.PI / 2); dP(3.2, 21.4, D.wht, cx, Y + 3.03, (Z0 + Z1) / 2, 0, Math.PI / 2);
+  // 지붕: 내가 객실 안에 들어가면 통째로 숨긴다
+  const T0 = DR.T, T = DR.T = []; const ZL = Z0 - Z1, ZC = (Z0 + Z1) / 2; dB(3.3, 0.14, ZL, D.roof, cx, Y + 3.15, ZC, 0, 0.05); for (const s of [-1, 1]) { const o = dB(0.42, 0.08, ZL, D.roof, cx + s * 1.68, Y + 3.07, ZC, 0, 0.02); o.rotation.z = -s * 0.6; dB(0.05, 0.05, ZL - 0.4, D.dk, cx + s * 1.42, Y + 3.225, ZC, 0, 0.008); }
+  for (let z = Z0 - 0.5; z > Z1; z -= 0.62) dB(2.7, 0.03, 0.07, D.gry, cx, Y + 3.228, z, 0, 0.008);
+  for (const z of [-14.6, -20.6, -26.4]) { dB(1.7, 0.13, 3.1, D.wht, cx, Y + 3.27, z, 0, 0.04); dB(1.5, 0.02, 1.1, D.grl, cx, Y + 3.342, z - 0.85, 0, 0.004); for (const e of [0.25, 1.05]) { dC(0.36, 0.02, D.blk, cx, Y + 3.342, z + e, 0, 0, 24); dC(0.1, 0.03, D.gry, cx, Y + 3.35, z + e, 0, 0, 12); for (let k = 0; k < 3; k++) dB(0.7, 0.012, 0.03, D.gry, cx, Y + 3.356, z + e, k * Math.PI / 3, 0.003); } }
+  DR.T = T0; const g = dPack(T); g.userData.cx = cx; DR.roofs.push(g);
+}
+// ---- 전체 배치
+function sbDress(R) {
+  const D = DR.m, HB = SBH.H, V = R, T0 = null; DR.T = T0; DR.fl = []; DR.pt = []; DR.up = [];
+  const num = (c, x, y, r, col, t) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = dF(r * 1.25, 800); c.fillText(t, x, y + r * 0.06); };
+  DR.sg0 = dSign(256, 112, '#1b2026', (c, W, H) => { num(c, 34, H / 2, 20, '#0f5bb0', '1'); num(c, 80, H / 2, 20, '#0fa455', '2'); c.fillStyle = '#fff'; c.font = dF(50, 800); c.fillText('시청', 176, H / 2 + 3); }); DR.sg1 = dSign(256, 112, '#0f5bb0', (c, W, H) => { num(c, 42, H / 2, 25, '#083a78', '1'); c.fillStyle = '#fff'; c.font = dF(56, 800); c.fillText('시청', 164, H / 2 + 3); }); DR.sg2 = dSign(256, 112, '#0fa455', (c, W, H) => { num(c, 42, H / 2, 25, '#06713a', '2'); c.fillStyle = '#fff'; c.font = dF(56, 800); c.fillText('시청', 164, H / 2 + 3); });
+  DR.warn = dSign(128, 112, '#f3c51f', (c, W, H) => { c.fillStyle = '#16181a'; c.beginPath(); c.moveTo(64, 10); c.lineTo(112, 78); c.lineTo(16, 78); c.fill(); c.fillStyle = '#f3c51f'; c.beginPath(); c.moveTo(68, 26); c.lineTo(54, 52); c.lineTo(63, 52); c.lineTo(58, 72); c.lineTo(76, 45); c.lineTo(66, 45); c.fill(); c.fillStyle = '#16181a'; c.font = dF(17, 800); c.fillText('고압 위험', 64, 97); });
+  const pap = (a) => new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide, map: canvasTex(96, 136, (c, W, H) => { c.fillStyle = a ? '#d9d4c4' : '#e9e8e4'; c.fillRect(0, 0, W, H); c.fillStyle = '#3a3a3a'; if (a) c.fillRect(8, 8, 60, 12); for (let i = 0; i < 12; i++) c.fillRect(8, 28 + i * 8, 40 + (i * 37 % 40), 2.4); }) }); DR.pap = pap(0); DR.pap2 = pap(1);
+  DR.adstrip = new THREE.MeshBasicMaterial({ toneMapped: false, color: '#b9bcc0', map: canvasTex(1024, 96, (c, W, H) => { const q = ['#c9443a', '#2f6fb5', '#e2a72e', '#3d8f63', '#7a55a8', '#d96f9a']; for (let i = 0; i < 6; i++) { c.fillStyle = q[i]; c.fillRect(i * W / 6 + 3, 4, W / 6 - 6, H - 8); c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(i * W / 6 + 14, 18, 70, 12); c.fillRect(i * W / 6 + 14, 38, 100, 7); c.fillRect(i * W / 6 + 14, 52, 84, 7); c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.arc(i * W / 6 + 135, 48, 30, 0, 7); c.fill(); } }) });
+  // 1) 벽: 걸레받이·머릿단·노선색 띠·끝 모서리 금속·벽기둥 + 바닥에 닿는 그늘
+  for (const w of V.walls) { const al = Math.abs(w.x1 - w.x0) > Math.abs(w.z1 - w.z0), len = al ? Math.abs(w.x1 - w.x0) : Math.abs(w.z1 - w.z0), cx = (w.x0 + w.x1) / 2, cz = (w.z0 + w.z1) / 2, y = w.y, b = (l, h, t, m, yy, off, bv) => dB(al ? l : t, h, al ? t : l, m, cx + (al ? off || 0 : 0), y + yy, cz + (al ? 0 : off || 0), 0, bv); if (len < 0.2) continue; const H = w.cut ? 3 : w.h, U = w.h - H; if (w.cut) { b(len, H, 0.3, w.m, H / 2, 0, 0.004); dUp(() => b(len, U, 0.3, w.m, H + U / 2, 0, 0.004)); }
+    b(len + 0.01, 0.24, 0.35, D.gran, 0.12, 0, 0.015); b(len + 0.05, 0.07, 0.37, D.cap, H + 0.01, 0, 0.012); const L = cx < -6.5 ? [D.l1] : cx > 6.5 ? [D.l2] : [D.l1, D.l2]; L.forEach((m, i) => b(len, L.length > 1 ? 0.075 : 0.15, 0.318, m, 1.28 + i * 0.1, 0, 0.004)); b(len, 0.02, 0.325, D.stl, 1.19, 0, 0.004); b(len, 0.02, 0.325, D.stl, 1.47, 0, 0.004);
+    for (const e of [-1, 1]) { const ex = cx + (al ? e * (len / 2) : 0), ez = cz + (al ? 0 : e * (len / 2)); dB(al ? 0.05 : 0.34, H, al ? 0.34 : 0.05, D.stl, ex, y + H / 2, ez, 0, 0.012); if (U > 0) dUp(() => dB(al ? 0.05 : 0.34, U, al ? 0.34 : 0.05, D.stl, ex, y + H + U / 2, ez, 0, 0.012)); }
+    if (len > 5) { const n = Math.floor(len / 3.9); for (let i = 1; i < n; i++) { b(0.42, H - 0.2, 0.36, D.wall2, (H - 0.2) / 2 + 0.2, -len / 2 + i * len / n, 0.02); if (U > 0) dUp(() => b(0.42, U, 0.36, D.wall2, H + U / 2, -len / 2 + i * len / n, 0.02)); } }
+    for (const e of [-1, 1]) { const o = dP(len, 0.75, D.ao, cx + (al ? 0 : e * 0.52), y + 0.017, cz + (al ? e * 0.52 : 0), al ? (e > 0 ? Math.PI : 0) : e > 0 ? -Math.PI / 2 : Math.PI / 2, -Math.PI / 2); o.receiveShadow = false; } }
+  // 2) 기둥
+  for (const [x, z, y, h, l] of V.cols) dColumn(x, z, y, h, l);
+  dAd(1, -3.6, 3 + 0.45, 0, 1.35, 0.5, 0.75); dAd(3, 3.6, 3 + 0.45, 0, 1.35, 0.5, 0.75); dAd(2, -3.6, 9 + 0.45, 0, 1.35, 0.5, 0.75); dAd(1, 3.6, 9 + 0.45, 0, 1.35, 0.5, 0.75); dAd(2, -8, -21 + 0.45, 0, 1.35 - HB, 0.5, 0.75); dAd(3, 8, -21 + 0.45, 0, 1.35 - HB, 0.5, 0.75);
+  // 3) 엄폐물 자리에 진짜 물건
+  dCart(-10.5, 10, 0, 0.0); dPlanter(-11.5, 1.2, 0); dBins(-12.4, -1.4, 0, 0); dJersey(9, 2, 0, 0); dJersey(11.6, -1.4, 0, 0);
+  [[16, -3], [17.5, -7.5], [15, -8]].forEach(([x, z], i) => dCabinet(x, z, 0, 0, i));
+  // 고객안내센터 창구
+  { const x = 16.5, z = 9.5; dB(3, 0.86, 1, D.wht, x, 0.43, z, 0, 0.04); dB(3.12, 0.06, 1.12, D.wood, x, 0.9, z, 0, 0.015); dB(2.9, 0.05, 1.02, D.l2, x, 0.62, z, 0, 0.006); dB(2.9, 0.05, 1.02, D.l1, x, 0.7, z, 0, 0.006); dB(2.96, 0.1, 1.02, D.blk, x, 0.05, z, 0, 0.01); const scr = dSign(128, 80, '#0d2b4a', (c, W, H) => { c.fillStyle = '#7fc4ff'; for (let i = 0; i < 6; i++) c.fillRect(10, 12 + i * 10, 40 + i * 23 % 60, 4); }); for (const k of [-0.8, 0.7]) { dB(0.56, 0.36, 0.03, D.blk, x + k, 1.24, z + 0.05, 0.12, 0.01); dP(0.52, 0.32, scr, x + k + 0.002, 1.24, z + 0.068, 0.12); dB(0.05, 0.16, 0.05, D.blk, x + k, 1.0, z + 0.04, 0, 0.008); dB(0.42, 0.02, 0.15, D.blk, x + k, 0.945, z + 0.32, 0.05, 0.006); } dB(2.9, 0.7, 0.02, D.glass, x, 1.42, z - 0.42, 0, 0.003); for (const k of [-1.45, 0, 1.45]) dB(0.04, 0.78, 0.04, D.stl, x + k, 1.38, z - 0.42, 0, 0.008); dPapers(x, z + 0.0, 0.92, 5, 9); dB(1.2, 1.9, 0.6, D.gry, 19.4, 0.95, 5, 0, 0.03); for (let i = 0; i < 4; i++) dB(1.1, 0.42, 0.03, D.wht, 19.4, 0.28 + i * 0.46, 5.31, 0, 0.012); for (let i = 0; i < 4; i++) dB(0.2, 0.03, 0.04, D.stl, 19.4, 0.4 + i * 0.46, 5.34, 0, 0.006); dShadow(x, z, 0, 4.4, 2.2); }
+  // 편의점 계산대·간판띠
+  { const x = -17, z = 5, Rn = dRnd(3), cs = [D.red, D.yel, D.l1, D.l2, D.org, D.seat2]; dB(2.6, 0.98, 0.8, D.wht, x, 0.5, z, 0, 0.03); dB(2.7, 0.06, 0.9, D.dk, x, 1.02, z, 0, 0.015); dB(2.62, 0.16, 0.82, D.org, x, 0.78, z, 0, 0.006); for (let i = 0; i < 26; i++) dB(0.08 + Rn() * 0.05, 0.1 + Rn() * 0.09, 0.06, cs[Rn() * 6 | 0], x - 1.1 + (i % 13) * 0.17, 1.12 + (i > 12 ? 0.02 : 0), z + (i > 12 ? 0.3 : 0.18), Rn() * 0.5, 0.01); dB(0.42, 0.3, 0.05, D.blk, x + 0.9, 1.3, z - 0.1, 0.4, 0.01); dB(0.3, 0.14, 0.3, D.blk, x + 0.9, 1.12, z - 0.15, 0.4, 0.02); dShadow(x, z, 0, 3.8, 1.9);
+    dUp(() => dB(0.16, 0.6, 2.7, D.l1, -13.9, 2.95, 8, 0, 0.03)); const sg = dSign(512, 112, '#1c6fd0', (c, W, H) => { c.fillStyle = '#fff'; c.font = dF(62, 800); c.fillText('24시 편의점', W / 2, H / 2 + 4); }); dUp(() => dP(2.6, 0.54, sg, -13.812, 2.95, 8, Math.PI / 2)); }
+  // 남쪽 홀: 발매기·현금인출기·물품보관함·안내판 (벽에 붙여 세움)
+  const s1 = dSign(256, 192, '#0b2f57', (c, W, H) => { c.fillStyle = '#fff'; c.font = dF(26, 800); c.fillText('1회용 교통카드', W / 2, 30); ['#2f7fd6', '#38a866', '#e09a2a', '#c4473c'].forEach((q, i) => { c.fillStyle = q; c.fillRect(16 + (i % 2) * 116, 54 + (i >> 1) * 64, 108, 56); c.fillStyle = '#fff'; c.font = dF(18, 700); c.fillText(['1호선', '2호선', '충전', 'English'][i], 70 + (i % 2) * 116, 83 + (i >> 1) * 64); }); }), s2 = dSign(256, 192, '#12363a', (c, W, H) => { c.fillStyle = '#9be8d2'; c.font = dF(30, 800); c.fillText('현금 인출', W / 2, 40); c.fillStyle = '#d6f5ec'; c.font = dF(20, 600); c.fillText('카드를 넣어 주세요', W / 2, 100); c.fillText('일시 중지 · 통신 장애', W / 2, 142); });
+  for (const z of [17.4, 18.5, 19.6]) { dKiosk(-11.52, z, 0, Math.PI / 2, s1, D.yel); V.block(-11.52, z, 0.6, 0.95, 1.9); } for (const z of [17.6, 18.8]) { dKiosk(11.52, z, 0, -Math.PI / 2, s2, D.l2); V.block(11.52, z, 0.6, 0.95, 1.9); }
+  { const lk = new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.3, map: canvasTex(1024, 512, (c, W, H) => { c.fillStyle = '#c4ccd2'; c.fillRect(0, 0, W, H); const Rn = dRnd(8); for (let x = 0; x < 8; x++) for (let y = 0; y < 4; y++) { const w = W / 8, h = H / 4; c.fillStyle = y === 1 && x === 4 ? '#22303c' : Rn() < 0.3 ? '#aeb8bf' : '#d3dade'; c.fillRect(x * w + 4, y * h + 4, w - 8, h - 8); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x * w + 4, y * h + h - 8, w - 8, 4); c.fillStyle = '#3a434a'; c.fillRect(x * w + w - 26, y * h + h / 2 - 10, 10, 20); c.fillStyle = Rn() < 0.6 ? '#e05038' : '#46c46c'; c.fillRect(x * w + w - 24, y * h + h / 2 - 22, 6, 6); c.fillStyle = '#2f3a42'; c.font = dF(18, 700); c.fillText(String(x * 4 + y + 1), x * w + 26, y * h + 26); } }) }); dB(0.55, 1.95, 3.7, D.dk, 11.55, 0.98, 23.6, 0, 0.02); dP(3.6, 1.8, lk, 11.268, 1.0, 23.6, -Math.PI / 2); V.block(11.55, 23.6, 0.6, 3.8, 1.95); const sg = dSign(512, 64, '#f0b91c', (c, W, H) => { c.fillStyle = '#1b1b1b'; c.font = dF(38, 800); c.fillText('물품보관함 Lockers', W / 2, H / 2 + 2); }); dP(3.6, 0.4, sg, 11.27, 2.2, 23.6, -Math.PI / 2); dB(0.4, 0.46, 3.7, D.dk, 11.6, 2.2, 23.6, 0, 0.02);
+    const mp = dSign(1024, 640, '#f2f3f1', (c, W, H) => { c.lineCap = 'round'; c.lineJoin = 'round'; const ln = (q, w, p) => { c.strokeStyle = q; c.lineWidth = w; c.beginPath(); p.forEach((a, i) => i ? c.lineTo(a[0], a[1]) : c.moveTo(a[0], a[1])); c.stroke(); }; ln('#9ec9e8', 60, [[0, 470], [300, 420], [560, 480], [820, 400], [1024, 440]]); ln('#0f5bb0', 11, [[480, 0], [500, 180], [512, 300], [440, 420], [380, 640]]); ln('#0fa455', 11, [[200, 300], [512, 300], [820, 260], [860, 480], [560, 560], [240, 520], [200, 300]]); ln('#ee7a1b', 9, [[120, 60], [420, 200], [700, 330], [900, 600]]); ln('#2f8fd0', 9, [[620, 0], [600, 220], [560, 420], [600, 640]]); ln('#7a3f9d', 9, [[60, 340], [360, 250], [700, 200], [980, 180]]); const Rn = dRnd(2); for (let i = 0; i < 60; i++) { c.fillStyle = '#fff'; c.strokeStyle = '#333'; c.lineWidth = 2; c.beginPath(); c.arc(60 + Rn() * 900, 40 + Rn() * 560, 6, 0, 7); c.fill(); c.stroke(); } c.fillStyle = '#d6291f'; c.beginPath(); c.arc(512, 300, 17, 0, 7); c.fill(); c.fillStyle = '#111'; c.font = dF(36, 800); c.fillText('시청', 512, 252); c.fillStyle = '#1b2026'; c.fillRect(0, 0, W, 54); c.fillStyle = '#fff'; c.font = dF(30, 700); c.fillText('수도권 전철 노선도', W / 2, 28); }); dB(0.08, 1.66, 2.6, D.stl, -11.82, 1.75, 23.4, 0, 0.02); dP(2.48, 1.55, mp, -11.775, 1.75, 23.4, Math.PI / 2); }
+  // 4) 바닥 안내: 노선 화살표 큰 글씨 + 점자 유도블록 길
+  const fl = (t, sub, col, arrow) => { const m = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.6, map: canvasTex(512, 256, (c, W, H) => { c.clearRect(0, 0, W, H); c.fillStyle = col; c.globalAlpha = 0.9; c.beginPath(); if (arrow < 0) { c.moveTo(4, H / 2); c.lineTo(110, 14); c.lineTo(W - 6, 14); c.lineTo(W - 6, H - 14); c.lineTo(110, H - 14); } else { c.moveTo(W - 4, H / 2); c.lineTo(W - 110, 14); c.lineTo(6, 14); c.lineTo(6, H - 14); c.lineTo(W - 110, H - 14); } c.fill(); c.globalAlpha = 1; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = dF(84, 800); c.fillText(t, W / 2 + (arrow < 0 ? 34 : -34), H / 2 - 22); c.font = dF(34, 600); c.fillText(sub, W / 2 + (arrow < 0 ? 34 : -34), H / 2 + 56); const Rn = dRnd(t.length * 7); c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(0,0,0,${Rn() * 0.5})`; c.fillRect(Rn() * W, Rn() * H, Rn() * 9, Rn() * 3); } }) }); return m; };
+  const f1 = fl('1호선', '종각 · 서울역 방면', '#0f5bb0', -1), f2 = fl('2호선', '을지로입구 · 충정로 방면', '#0fa455', 1); dP(3, 1.5, f1, -2.2, 0.022, 6.1, 0, -Math.PI / 2); dP(3, 1.5, f2, 2.2, 0.022, 6.1, 0, -Math.PI / 2); dP(2.6, 1.3, f1, -10.5, 0.022, 4.2, -Math.PI / 2, -Math.PI / 2); dP(2.6, 1.3, f2, 10, 0.022, 5.2, Math.PI / 2, -Math.PI / 2);
+  const tac = V.tacM, tl = (x0, z0, x1, z1) => { const w = Math.max(0.32, Math.abs(x1 - x0)), d = Math.max(0.32, Math.abs(z1 - z0)); dAdd(new THREE.BoxGeometry(w, 0.016, d), tac, (x0 + x1) / 2, 0.012, (z0 + z1) / 2, 0, 0, 0, false); }; tl(0, 25, 0, 5); tl(0, 5, -10.5, 5); tl(0, 7, 10, 7); tl(-9.2, 5, -9.2, -3.6); tl(8.7, 7, 8.7, -3.6);
+  // 5) 천장등: 아래에서만 보이는 면이라 쿼터뷰에서 시야를 가리지 않는다. 습격으로 3분의 1은 꺼지고 몇 개는 깜빡인다
+  const Rt = dRnd(19), pools = []; for (let z = 24; z > -32; z -= 4.5) for (const x of [-16.5, -10.5, -3.5, 3.5, 10.5, 16.5]) { const q = Rt(), y0 = z < -10 ? -HB : 0, in1 = Math.abs(x) < 4 && z < -10; if (in1) continue; const m = q < 0.3 ? D.lampX : q < 0.4 ? D.lampF : D.lamp; dP(0.42, 2.62, D.dk, x, 4.035, z, 0, Math.PI / 2); dP(0.22, 2.4, m, x, 4.02, z, 0, Math.PI / 2); if (m === D.lamp) { pools.push([x, y0, z]); } }
+  { const T = DR.T = []; for (const [x, y, z] of pools) { const o = dP(5.2, 6.4, D.pool, x, y + 0.024, z, 0, -Math.PI / 2); o.renderOrder = 2; const s = dP(0.9, 3.6, D.pool, x, y + 0.026, z, 0, -Math.PI / 2); s.renderOrder = 2; } DR.T = null; DR.pools = dPack(T); }
+  for (const [x, z] of [[0, 19], [0, 7], [-10.5, 9], [-10.5, -1], [10, 9], [10, -1], [16.5, 8], [-17, 8], [16.5, -6], [-8, -14], [-8, -22], [-8, -29], [8, -14], [8, -22], [8, -29], [-2.1, -14], [-2.1, -21], [-2.1, -28], [2.1, -14], [2.1, -21], [2.1, -28]]) { const tr = Math.abs(x) < 3, l = new THREE.PointLight(tr ? '#eef4ff' : '#dbe7ff', 0, tr ? 8 : 11, 1.5); l.position.set(x, (z < -10 ? -HB : 0) + (tr ? 2.3 : 3.1), z); l.userData.k = tr ? 3.2 : 9.5; SW.g.add(l); DR.pt.push(l); }
+  // 불타는 자리(습격 흔적): 주황 불빛
+  for (const [x, z] of [[-4.9, -8.4], [2.6, 12.2], [-10.6, -20.5], [10.8, -11.6]]) { const y = z < -10 ? -HB : 0; dRubble(x, z, y, 0.95, 26, x * 31 + 90 | 0); const o = dP(3.8, 3.8, D.poolW, x, y + 0.03, z, 0, -Math.PI / 2); o.userData.noMerge = 1; o.renderOrder = 2; DR.fl.push(o); const l = new THREE.PointLight('#ff8a3c', 0, 7.5, 1.6); l.position.set(x, y + 0.7, z); l.userData.k = 7; l.userData.fire = 1; SW.g.add(l); DR.pt.push(l); }
+  DR.air = null; DR.fire = []; DR.wire = [[-4.9, -8.4], [2.6, 12.2], [1.5, 2.4], [-10.6, 6], [10.4, 3.4], [-8.6, -20], [8.4, -13]].map(([x, z], i) => ({ x, y: (z < -10 ? -HB : 0) + 3.1, z, t: 1.2 + i * 0.7 }));
+  { const n = 240, p = new Float32Array(n * 3), Ra = dRnd(66); for (let i = 0; i < n; i++) { p[i * 3] = Ra() * 16; p[i * 3 + 1] = Ra() * 4; p[i * 3 + 2] = Ra() * 16; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); DR.air = new THREE.Points(g, new THREE.PointsMaterial({ map: pfTex(), color: '#cfd9ea', size: 0.035, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); DR.air.frustumCulled = false; DR.air.renderOrder = 7; SW.g.add(DR.air); DR.airP = p.slice(); }
+  { const ft = canvasTex(64, 128, (c, W, H) => { for (let i = 0; i < 26; i++) { const k = i / 26, r = W * 0.4 * (1 - k) * (0.7 + 0.3 * Math.sin(k * 9)), g = c.createRadialGradient(W / 2 + Math.sin(k * 7) * 5, H * (0.8 - k * 0.7), 0, W / 2, H * (0.8 - k * 0.7), r + 2); g.addColorStop(0, k < 0.35 ? 'rgba(255,240,190,.32)' : 'rgba(255,160,60,.26)'); g.addColorStop(1, 'rgba(255,70,10,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); } });
+    for (const [x, z] of [[-4.9, -8.4], [2.6, 12.2], [-10.6, -20.5], [10.8, -11.6]]) { const y = z < -10 ? -HB : 0, f = { x, y, z, fl: [], sm: [] }; for (let i = 0; i < 3; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.center.set(0.5, 0.12); s.renderOrder = 5; SW.g.add(s); f.fl.push(s); } for (let i = 0; i < 4; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pfTex(), color: '#2c2a29', transparent: true, depthWrite: false })); s.renderOrder = 6; SW.g.add(s); f.sm.push(s); } DR.fire.push(f); } }
+  dRubble(-1.6, 1.2, 0, 0.6, 12, 5); dRubble(6, -14.5, -HB, 0.7, 14, 8); dRubble(-6.3, -27, -HB, 0.6, 12, 12);
+  // 6) 놀라 달아난 승객들이 흘린 짐
+  dLuggage(-2.4, 10.8, 0, 0.6, D.red); dLuggage(4.9, 4.2, 0, 1.9, D.l1, 1); dLuggage(-9, -7.6, 0, 0.3, D.gry, 1); dLuggage(-6.2, -13.4, -HB, 1.2, D.seat2); dLuggage(9.9, -20.2, -HB, 2.4, D.dk, 1); dLuggage(6.1, -28.2, -HB, 0.5, D.yel, 1); dLuggage(1.6, 21.2, 0, 2.2, D.dk, 1);
+  dPapers(-1.2, 9.4, 0, 14, 21); dPapers(3.6, 0.4, 0, 12, 22); dPapers(-10.4, -4, 0, 9, 23); dPapers(10.2, 10.6, 0, 11, 24); dPapers(-8.4, -17, -HB, 13, 25); dPapers(7.6, -12.6, -HB, 12, 26); dPapers(0.8, 17.4, 0, 12, 27); dPapers(16.6, -5.4, 0, 9, 28);
+  // 7) 승강장: 스크린도어 머리보·문설주, 침목, 역명판, 쓰레기통
+  for (const ex of [-12, 12]) { dB(0.24, 0.4, 21, D.body, ex, 2.82 - HB, -21.3, 0, 0.03); dB(0.25, 0.07, 21, ex < 0 ? D.l1 : D.l2, ex, 2.7 - HB, -21.3, 0, 0.01); for (let z = -12; z > -31; z -= 3.2) dB(0.13, 0.16, 1.6, D.stl, ex, 0.08 - HB, z - 0.8, 0, 0.01); }
+  for (const ex of [-4, 4]) { dB(0.24, 0.42, 21.6, D.body, ex, 2.84 - HB, -21, 0, 0.03); dB(0.25, 0.07, 21.6, ex < 0 ? D.l1 : D.l2, ex, 2.7 - HB, -21, 0, 0.01); for (const dz of V.doorsZ) for (const e of [-1, 1]) dB(0.16, 2.62, 0.12, D.stl, ex, 1.31 - HB, dz + e * 0.86, 0, 0.015); for (const dz of V.doorsZ) { dB(0.26, 0.16, 0.7, D.blk, ex, 2.88 - HB, dz, 0, 0.01); dB(0.265, 0.06, 0.5, D.rd, ex, 2.88 - HB, dz, 0, 0.005); } }
+  for (const cx of [-15, 15]) for (let z = -10.8; z > -31.8; z -= 0.72) dB(2.5, 0.1, 0.24, D.conc, cx, 0.03 - HB, z, 0, 0.02);
+  const nm = (l, r, col, n) => dSign(1024, 256, '#f4f5f3', (c, W, H) => { c.fillStyle = col; c.fillRect(0, 150, W, 64); num(c, 402, 78, 34, col, n); c.fillStyle = '#15181b'; c.font = dF(86, 800); c.fillText('시청', 560, 82); c.fillStyle = '#fff'; c.font = dF(38, 700); c.textAlign = 'left'; c.fillText('◀ ' + l, 36, 184); c.textAlign = 'right'; c.fillText(r + ' ▶', W - 36, 184); c.textAlign = 'center'; c.fillStyle = '#666'; c.font = dF(20, 600); c.fillText('City Hall', 560, 134); }); const n1 = nm('서울역', '종각', '#0f5bb0', '1'), n2 = nm('충정로', '을지로입구', '#0fa455', '2');
+  for (const [z, k] of [[-15.2, 1], [-24.8, 1]]) { dB(0.08, 1.0, 3.9, D.stl, -17.82, 1.9 - HB, z, 0, 0.02); dP(3.8, 0.95, n1, -17.775, 1.9 - HB, z, Math.PI / 2); dB(0.08, 1.0, 3.9, D.stl, 17.82, 1.9 - HB, z, 0, 0.02); dP(3.8, 0.95, n2, 17.775, 1.9 - HB, z, -Math.PI / 2); }
+  dBins(-8, -18, -HB, 0); dBins(8, -24.2, -HB, 0); V.block(-8, -18, 1.4, 0.5, 1); V.block(8, -24.2, 1.4, 0.5, 1);
+  dTrain(-2.1, 1, HB, V.doorsZ, dSign(512, 76, '#0c0f12', (c, W, H) => { c.fillStyle = '#ffb03a'; c.font = dF(44, 700); c.fillText('1호선 · 서울역 방면', W / 2, H / 2 + 2); })); dTrain(2.1, 2, HB, V.doorsZ, dSign(512, 76, '#0c0f12', (c, W, H) => { c.fillStyle = '#5dff9a'; c.font = dF(44, 700); c.fillText('2호선 · 을지로입구 방면', W / 2, H / 2 + 2); }));
+  // 8) 1인칭에서만 보이는 천장: 들보·환기관·전선·떨어진 천장판·스피커·CCTV
+  { const T = DR.T = DR.up; for (let z = 26; z > -31; z -= 6) dB(39.6, 0.26, 0.4, D.wall2, 0, 3.94, z, 0, 0.03); for (const x of [-6, 6]) { dB(0.62, 0.34, 36, D.gry, x, 3.78, 9.5, 0, 0.03); for (let z = 26; z > -8; z -= 2.4) { dB(0.68, 0.38, 0.08, D.stl, x, 3.78, z, 0, 0.01); dB(0.36, 0.02, 0.5, D.grl, x, 3.6, z - 1.2, 0, 0.004); } } for (const [x, m] of [[-7.4, D.red], [7.4, D.stl], [-7.15, D.stl]]) dC(0.055, 36, m, x, 3.72, 9.5, Math.PI / 2); for (let z = 22; z > -30; z -= 9) for (const x of [-8.4, 0.4, 9]) { dC(0.13, 0.05, D.wht, x, 4.0, z, 0, 0, 20); dAdd(new THREE.SphereGeometry(0.085, 14, 8, 0, 6.3, 1.57, 1.57), D.blk, x + 1.2, 4.0, z - 2); }
+    const Rc = dRnd(55); for (const [x, z] of [[-4.9, -8.4], [2.6, 12.2], [1.5, 2.4], [-10.6, 6], [10.4, 3.4], [-8.6, -20], [8.4, -13]]) { dP(1.7, 1.5, D.blk, x, 4.03, z, 0, Math.PI / 2); for (let k = 0; k < 4; k++) { const L = 0.6 + Rc() * 1.1, sx = x + (Rc() - 0.5) * 1.2, sz = z + (Rc() - 0.5) * 1.1, c = new THREE.CatmullRomCurve3([new THREE.Vector3(sx, 4.05, sz), new THREE.Vector3(sx + 0.12, 4.05 - L * 0.5, sz + 0.05), new THREE.Vector3(sx + (Rc() - 0.5) * 0.5, 4.05 - L, sz + (Rc() - 0.5) * 0.4)]); dAdd(new THREE.TubeGeometry(c, 8, 0.012, 5), k % 2 ? D.blk : D.red, 0, 0, 0); } const p = dB(0.62, 0.03, 1.2, D.wht, x + 0.5, 3.55, z + 0.2, 0.3, 0.006); p.rotation.set(0.7, 0.3, 0.35); }
+    // 불 켜진 등 아래로 퍼지는 빛기둥(먼지 낀 공기)
+    const sh = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false, map: canvasTex(64, 128, (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(190,212,255,.1)'); g.addColorStop(1, 'rgba(190,212,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(W * 0.4, 0); c.lineTo(W * 0.6, 0); c.lineTo(W, H); c.lineTo(0, H); c.fill(); }) }); DR.shaft = sh; pools.forEach(([x, y, z], i) => { if (i % 2) return; for (const a of [0, Math.PI / 2]) { const o = dP(a ? 3.6 : 2.4, 3.2, sh, x, 2.42 + (y < 0 ? 0 : 0), z, a); o.renderOrder = 6; } });
+    DR.T = null; DR.fp = dPack(T); }
+}
+function dEnvApply() { if (DR.envOn || !DR.env.length || !envMapGet()) return; DR.envOn = true; for (const [m, k] of DR.env) { m.envMap = ENVM.t; m.envMapIntensity = k; m.needsUpdate = true; } }
+// 매 장: 천장은 1인칭에서만, 객실 지붕은 안에 들어가면 숨김, 등 깜빡임·불빛 일렁임, 정전이면 끈다
+function sbDressTick(dt) {
+  if (!DR.fp) return; dEnvApply(); const q = VW.m === 3, a = P.a, t = G.t || 0; DR.fp.visible = !q; for (const o of DR.fpo) o.visible = !q; const bo = BO.on; DR.pools.visible = !bo; DR.shaft.opacity = bo ? 0 : 1;
+  for (const g of DR.roofs) { const cx = g.userData.cx; g.visible = !(q && a && Math.abs(a.x) < 3.9 && a.z < -10 && !(a.dk || a.fy > 0.2)); void cx; }
+  const f = Math.sin(t * 31) * Math.sin(t * 7.3 + 1) > 0.25 ? 1 : 0.14; DR.m.lampF.color.setScalar(bo ? 0.08 : f); DR.m.lamp.color.set(bo ? '#14161a' : '#f1f6ff'); if (bo !== DR.bo) { DR.bo = bo; for (const [m, k] of DR.env) m.envMapIntensity = bo ? k * 0.12 : k; for (const p of SBH.props) if (p.k === 'vend' && p.o) p.o.traverse((m) => { if (m.isMesh) m.material.emissiveIntensity = bo ? 0 : 0.7; }); }
+  { const A = DR.air, c = camera.position, p = A.geometry.attributes.position, s = DR.airP; A.visible = !q; if (!q) { for (let i = 0; i < s.length; i += 3) { const w = (v, m) => ((v % m) + m) % m; p.array[i] = c.x - 8 + w(s[i] + t * 0.11 + Math.sin(t * 0.3 + i) * 0.2 - c.x, 16); p.array[i + 1] = c.y - 2 + w(s[i + 1] + t * 0.05 - c.y, 4); p.array[i + 2] = c.z - 8 + w(s[i + 2] + Math.cos(t * 0.23 + i) * 0.25 - c.z, 16); } p.needsUpdate = true; } }
+  for (const f of DR.fire) { const n = Math.hypot(f.x - (a ? a.x : 0), f.z - (a ? a.z : 0)) < 24; f.fl.forEach((o, i) => { o.visible = n; if (!n) return; const k = 0.75 + 0.25 * Math.sin(t * (9 + i * 3.1) + i * 2 + f.x); o.position.set(f.x + (i - 1) * 0.24, f.y + 0.04, f.z + (i === 1 ? 0.16 : -0.08)); o.scale.set(0.5 * (1.1 - k * 0.25), (0.85 - Math.abs(i - 1) * 0.22) * k, 1); o.material.rotation = Math.sin(t * 5 + i * 2) * 0.09; }); f.sm.forEach((o, i) => { o.visible = n; if (!n) return; const k = (t * 0.16 + i / 4) % 1; o.position.set(f.x + Math.sin(t * 0.5 + i * 2) * 0.2 + k * 0.5, f.y + 0.6 + k * 3.1, f.z + Math.cos(t * 0.4 + i) * 0.15); o.scale.setScalar(0.6 + k * 2.3); o.material.opacity = (q ? 0.3 : 0.42) * Math.sin(Math.min(1, k * 1.05) * Math.PI); }); }
+  for (const w of DR.wire) { w.t -= dt; if (w.t > 0) continue; w.t = 2.2 + Math.random() * 5; if (a && Math.hypot(w.x - a.x, w.z - a.z) < 20) for (let i = 0; i < 11; i++) { spark(w.x + (Math.random() - 0.5) * 0.2, w.y, w.z, i % 3 ? '#ffc56a' : '#e8f2ff', 3.2); const f = G.fx[G.fx.length - 1]; f.m.scale.setScalar(0.32); f.dur = 0.5 + Math.random() * 0.5; f.v.y *= 0.4; } }
+  DR.ct = (DR.ct || 0) - dt; if (DR.ct <= 0) { DR.ct = 1; const S = DR.cs || (DR.cs = new Set()); for (const o of G.actors) if (o.ch && o.ch.model && !o.ch._dl) { o.ch._dl = 1; o.ch.root.traverse((m) => { if (m.isSkinnedMesh && m.material && m.material.isMeshStandardMaterial && !S.has(m.material.uuid)) { S.add(m.material.uuid); m.material.color.multiplyScalar(o.team === FOE ? 1.5 : /^(swat|cop|alpha)/.test(o.ch.key) ? 2.6 : 0.82); if (o.team !== 'civ' && !m.material.envMap && envMapGet()) { m.material.envMap = ENVM.t; m.material.envMapIntensity = 0.45; m.material.needsUpdate = true; } } }); } }
+  DR.pt.forEach((l, i) => { if (l.userData.fire) { const k = 0.72 + 0.28 * Math.sin(t * 11 + i * 2) * Math.sin(t * 17.3 + i); l.intensity = l.userData.k * k * (bo ? 1.25 : 1); } else l.intensity = bo ? 0 : l.userData.k; }); DR.fl.forEach((o, i) => { o.material.opacity = 0.75 + 0.25 * Math.sin(t * 9 + i); });
+}
+/*DRESS-END*/
 function sbBuild() {
-  SBH.WUV = new Map(); SBH.props = []; SBH.glass = [];
+  SBH.WUV = new Map(); SBH.props = []; SBH.glass = []; DR.env = []; DR.roofs = []; DR.envOn = false; DR.fp = null; DR.bo = null; DR.fpo = []; dMats();
+  const REC = { walls: [], cols: [], plat: 0, block: (x, z, w, d2, h) => { const b = swBox(w, h, d2, DR.m.dk, x, h / 2 + (z < -10 ? -SBH.H : 0), z, h < 1.3 ? 'crate' : 'wall'); b.visible = false; return b; } }, hid = (o) => { o.visible = false; return o; };
   SW.bounds = { x0: -20, x1: 20, z0: -32, z1: 28 };
-  const floorM = g27M('granite', 1.5, { roughness: 0.5 });
-  const wallM = g27M('wall', 1.3, { roughness: 0.35 });
+  const floorM = DR.m.floor;
+  const wallM = DR.m.wall;
   const greenM = mat('#2f9e57', { roughness: 0.5 }), darkM = g27M('dark', 2.4, { color: '#b8bcc2', roughness: 0.75 }), steelM = g27M('steel', 1.6, { color: '#d5dbe0', roughness: 0.35, metalness: 0.45 }), glassM = new THREE.MeshStandardMaterial({ color: '#a9d4e6', transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.2, depthWrite: false });
   const HB = SBH.H; SBH.R = [{ x0: -14, x1: -7, z0: -10.02, z1: -4, zt: -4, zb: -10 }, { x0: 7, x1: 13, z0: -10.02, z1: -4, zt: -4, zb: -10 }];
   // 대합실 바닥(지하 2층). 양쪽 통로의 z -10~-4는 승강장(지하 3층)으로 내려가는 계단·에스컬레이터
   swPlane(44, 32, floorM, 0, 12, 0.005); for (const [x0, x1] of [[-22, -14], [-7, 7], [13, 22]]) swPlane(x1 - x0, 6, floorM, (x0 + x1) / 2, -7, 0.005);
   // 천장(그림자 안 만듦) · 형광등 줄
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(44, 64), g27M('ceil', 1.2, { roughness: 0.9 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 4.05, -2); ceil.castShadow = false; SW.g.add(ceil);
-  const tubeM = SBH.tubeM = new THREE.MeshBasicMaterial({ color: '#f4f8ff', toneMapped: false });
-  for (let z = 24; z > -32; z -= 4.5) for (const x of [-16.5, -10.5, -3.5, 3.5, 10.5, 16.5]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 2.4), tubeM); t.position.set(x, 4.0, z); SW.g.add(t); }
-  const W = (x0, z0, x1, z1, h, m) => { const w = Math.abs(x1 - x0) || 0.3, d = Math.abs(z1 - z0) || 0.3; return swBox(w, h || 4.05, d, m || wallM, (x0 + x1) / 2, (h || 4.05) / 2, (z0 + z1) / 2, 'wall'); };
+  SBH.tubeM = DR.m.lamp;
+  const W = (x0, z0, x1, z1, h, m) => { const w = Math.abs(x1 - x0) || 0.3, d = Math.abs(z1 - z0) || 0.3; const ct = (h || 4.05) >= 3.5; REC.walls.push({ x0, z0, x1, z1, h: h || 4.05, y: REC.plat ? -SBH.H : 0, cut: ct, m: m || wallM }); return (ct ? hid : (o) => o)(swBox(w, h || 4.05, d, m || wallM, (x0 + x1) / 2, (h || 4.05) / 2, (z0 + z1) / 2, 'wall')); };
   const C = (w, h, d, x, z, m, ry) => swBox(w, h, d, m || steelM, x, h / 2, z, h < 1.3 ? 'crate' : 'wall', ry);
   // 바깥 벽
   W(-20, 28, 20, 28); W(-20, -32, 20, -32); W(-20, -32, -20, 28); W(20, -32, 20, 28);
   // 남쪽 출입 홀(x -12~12) · 계단 입구 표시
   W(-20, 14, -14, 14); W(12, 14, 20, 14); W(-12, 14, -12, 27.9); W(12, 14, 12, 27.9); W(-14, 14, -14, 14.2);
-  swBox(8, 0.3, 2.4, darkM, 0, 0.15, 26.6); for (let i = 0; i < 6; i++) swBox(8, 0.12, 0.08, mat('#f0c419'), 0, 0.31, 25.6 + i * 0.4);
+  swBox(8, 0.3, 2.4, darkM, 0, 0.15, 26.6); for (let i = 0; i < 6; i++) { dB(8, 0.05, 0.36, DR.m.gran, 0, 0.32, 25.62 + i * 0.4, 0, 0.01); dB(8, 0.012, 0.035, DR.m.stl, 0, 0.35, 25.47 + i * 0.4, 0, 0.003); dB(8, 0.012, 0.03, DR.m.yel, 0, 0.35, 25.51 + i * 0.4, 0, 0.003); }
   sbBoard('시청 (서울시청)', 'City Hall · 1호선 132 · 2호선 201', 0, 3.2, 27.8, Math.PI, 7, 1.1, '#00a84d');
   sbBoard('④ 서울시청 · 서울광장', null, -8, 3.2, 27.8, Math.PI, 4.8, 0.7, '#f0c419', '#1b1b1b'); sbBoard('① 정동 · 정동극장', null, 8, 3.2, 27.8, Math.PI, 4.8, 0.7, '#f0c419', '#1b1b1b');
   // 개찰구 줄(가운데 길 입구) — 틈 세 곳
   for (const [a, b] of [[-7, -4.6], [-3.4, -0.6], [0.6, 3.4], [4.6, 7]]) { const hd = [C(b - a, 1.05, 0.7, (a + b) / 2, 14, steelM)]; for (let x = a + 0.6; x < b; x += 1.2) hd.push(swBox(0.06, 0.25, 0.5, mat('#3fd16a', { emissive: '#1b8f3d' }), x, 1.15, 14)); const n = Math.max(2, Math.round((b - a) / 1.0)); for (let i = 0; i < n; i++) sbPut('gate', a + (b - a) * (i + 0.5) / n, 14, 0, { s: [(b - a) / n * 1.02, 1.1, 1.25] }, hd); }
   sbBoard('승차장 Platform ↓', null, 0, 3.3, 14.2, Math.PI, 5.6, 0.8, '#203a6e');
   // 가운데 대합실: 기둥 · 매표기 · 에스컬레이터
-  for (const z of [9, 3, -3]) for (const x of [-3.6, 3.6]) { swBox(0.9, 4.05, 0.9, mat('#cfd5da', { roughness: 0.4 }), x, 2.02, z, 'wall'); }
+  for (const z of [9, 3, -3]) for (const x of [-3.6, 3.6]) { hid(swBox(0.9, 4.05, 0.9, DR.m.dk, x, 2.02, z, 'wall')); REC.cols.push([x, z, 0, 4.05, 0]); }
   for (const x of [-5.6, 5.6]) { const b = C(1.6, 1.9, 0.7, x, 11.4, mat('#2d6cc0')); sbPut('vend', x - 0.42, 11.4, 0, { h: 1.9 }, [b]); sbPut('vend', x + 0.42, 11.4, 0, { h: 1.9 }); }
   // (대합실에서 승강장으로는 양쪽 통로의 계단·에스컬레이터로만 내려간다)
-  sbBoard('◀ 1호선 타는 곳 (왼쪽 통로)  |  2호선 타는 곳 (오른쪽 통로) ▶', null, 0, 3.4, -2.6, Math.PI, 7.2, 0.7, '#1d3b5c');
+  sbBoard('◀ 1호선 타는 곳   |   2호선 타는 곳 ▶', null, 0, 3.4, -2.6, Math.PI, 7.2, 0.7, '#1d3b5c');
   // 왼쪽 길: 환승통로(x -14~-7) · 옆 편의점
   W(-7, 14, -7, 6); W(-7, 4, -7, -2); W(-7, -4, -7, -10); // 대합실과 통하는 틈 두 곳(z 4~6, -2~-4)
   W(-14, 14, -14, 9.2); W(-14, 6.8, -14, -10); W(-20, 2, -14, 2); W(-20, -10, -14, -10);
-  C(2.6, 1.1, 0.8, -17, 5, mat('#e85b2b')); { const a = C(0.8, 1.9, 3.4, -19.4, 9, mat('#3a8ed6')), b = C(0.8, 1.9, 2.6, -15.6, 12.4, mat('#f2f2f2')); sbPut('shelf', -19.5, 9.85, Math.PI / 2, { w: 1.7 }, [a]); sbPut('shelf', -19.5, 8.15, Math.PI / 2, { w: 1.7 }); sbPut('shelf', -15.5, 12.4, -Math.PI / 2, { w: 2.5 }, [b]); }
-  sbBoard('편의점', null, -14.1, 3.0, 8, -Math.PI / 2, 2.8, 0.6, '#1e88e5');
-  for (const [x, z] of [[-10.5, 10], [-11.5, 1.2], [-12.4, -1.4]]) C(1.4, 1.1, 0.7, x, z, mat('#c8b48a')); // 광고판 받침·짐수레 엄폐물
-  sbBoard('버스환승센터 (지하 1층) ↑', null, -10.5, 3.3, 13.9, Math.PI, 4.4, 0.6, '#1f7a4d');
+  hid(C(2.6, 1.1, 0.8, -17, 5, DR.m.dk)); { const a = C(0.8, 1.9, 3.4, -19.4, 9, mat('#3a8ed6')), b = C(0.8, 1.9, 2.6, -15.6, 12.4, mat('#f2f2f2')); sbPut('shelf', -19.5, 9.85, Math.PI / 2, { w: 1.7 }, [a]); sbPut('shelf', -19.5, 8.15, Math.PI / 2, { w: 1.7 }); sbPut('shelf', -15.5, 12.4, -Math.PI / 2, { w: 2.5 }, [b]); }
+  for (const [x, z] of [[-10.5, 10], [-11.5, 1.2], [-12.4, -1.4]]) hid(C(1.4, 1.1, 0.7, x, z, DR.m.dk)); // 광고판 받침·짐수레 엄폐물
+  sbBoard('◀ 24시 편의점  ·  1호선 ↑', null, -10.5, 3.3, 13.9, Math.PI, 4.4, 0.6, '#1d3b5c');
   { let n = 0; for (let z = 12; z > -9; z -= 4) sbPoster(1 + (n++ % 3), -13.93, z, Math.PI / 2); }
   // 오른쪽 길: 역무실 통로(x 7~13) · 역무실 · 기계실
   W(7, 14, 7, 8); W(7, 6, 7, -2); W(7, -4, 7, -10); // 대합실과 통하는 틈(z 6~8, -2~-4)
   W(13, 14, 13, 9.2); W(13, 6.8, 13, -2.2); W(13, -4.6, 13, -10); W(13, 2, 20, 2); W(13, -10, 20, -10);
-  C(3, 0.95, 1, 16.5, 9.5, mat('#8a96a3')); C(1.2, 1.9, 0.6, 19.4, 5, mat('#55606b')); sbBoard('고객안내센터', 'Customer Service', 13.1, 3.0, 8, Math.PI / 2, 2.4, 0.7, '#203a6e');
-  for (const [x, z] of [[16, -3], [17.5, -7.5], [15, -8]]) C(1.6, 1.6, 1.4, x, z, mat('#6d747c')); sbBoard('기계실 · 관계자 외 출입금지', null, 13.1, 3.0, -3.4, Math.PI / 2, 3.4, 0.5, '#b71c1c');
-  for (const [x, z] of [[9, 2], [11.6, -1.4]]) C(1.2, 1.1, 0.8, x, z, mat('#ffb300'));
+  hid(C(3, 0.95, 1, 16.5, 9.5, DR.m.dk)); hid(C(1.2, 1.9, 0.6, 19.4, 5, DR.m.dk)); sbBoard('고객안내센터', 'Customer Service', 13.1, 3.0, 8, Math.PI / 2, 2.4, 0.7, '#203a6e');
+  for (const [x, z] of [[16, -3], [17.5, -7.5], [15, -8]]) hid(C(1.6, 1.6, 1.4, x, z, DR.m.dk)); sbBoard('기계실 · 관계자 외 출입금지', null, 13.1, 3.0, -3.4, Math.PI / 2, 3.4, 0.5, '#b71c1c');
+  for (const [x, z] of [[9, 2], [11.6, -1.4]]) hid(C(1.2, 1.1, 0.8, x, z, DR.m.dk));
   // 승강장으로 내려가는 경계(z -10): 왼쪽(1·2 타는 곳)·오른쪽(3·4 타는 곳)만 열림 — 가운데는 막힌 벽
   W(-7, -10, 7, -10, 4.05, wallM); W(-20, -10, -18, -10);
   // 승강장 쪽에서 보이는 지하 2층 바닥 단면(낭떠러지 면) · 계단 옆 벽을 아래층까지
-  const dropM = mat('#b9bec4', { roughness: 0.6 });
+  const dropM = DR.m.wall;
   for (const [x0, x1] of [[-20, -14], [-7, 7], [13, 20]]) swBox(x1 - x0, HB, 0.3, dropM, (x0 + x1) / 2, -HB / 2, -10);
   swBox(40, HB, 0.3, dropM, 0, -HB / 2, -32);
   for (const x of [-14, -7, 7, 13]) swBox(0.3, HB, 6, dropM, x, -HB / 2, -7);
@@ -16034,7 +16269,7 @@ function sbBuild() {
   }
   sbBoard('▼ 1호선 타는 곳 · 종각 · 서울역 방면', null, -10.5, 3.4, -3.8, Math.PI, 5.6, 0.6, '#0052a4'); sbBoard('▼ 2호선 타는 곳 · 을지로입구 · 충정로 방면', null, 10, 3.4, -3.8, Math.PI, 5.6, 0.6, '#00a84d');
   sbPoster(1, 0, -9.82, 0, 1.75); sbPoster(2, -3, -9.82, 0, 1.75); sbPoster(3, 3, -9.82, 0, 1.75);
-  const sec0 = SW.g.children.length;
+  const sec0 = SW.g.children.length; REC.plat = 1;
   // 광교중앙역 실제 구조: 섬식 승강장 두 개(쌍섬식, 2면 4선)
   // 바깥 선로 1(x -18~-12) · 1·2 타는 곳(섬 A, x -12~-4) · 가운데 선로 2·3(x -4~4, 멈춘 전동차 두 대) · 3·4 타는 곳(섬 B, x 4~12) · 바깥 선로 4(x 12~18)
   const bedM = g27M('gravel', 1.6, { color: '#a8a39c', roughness: 1 });
@@ -16047,7 +16282,7 @@ function sbBuild() {
   // 가운데 전동차 쪽 스크린도어: 열차 문(z -14 · -19 · -24 · -29) 자리만 열림
   const doorsZ = [-14, -19, -24, -29];
   for (const ex of [-4, 4]) { let zc = -10; for (const dz of doorsZ) { const z1 = dz + 0.8; swBox(0.08, 2.6, zc - z1, glassM, ex, 1.3, (zc + z1) / 2, 'wall'); zc = dz - 0.8; } swBox(0.08, 2.6, zc + 32, glassM, ex, 1.3, (zc - 32) / 2, 'wall'); }
-  for (const z of [-15, -21, -27]) for (const x of [-8, 8]) swBox(0.8, 4.05 + HB, 0.8, mat('#cfd5da', { roughness: 0.4 }), x, (4.05 + HB) / 2, z, 'wall');
+  for (const z of [-15, -21, -27]) for (const x of [-8, 8]) { hid(swBox(0.8, 4.05 + HB, 0.8, DR.m.dk, x, (4.05 + HB) / 2, z, 'wall')); REC.cols.push([x, z, -HB, 4.05 + HB, x < 0 ? 1 : 2]); }
   for (const [x, z] of [[-8, -24.2], [8, -17.8]]) { const b = C(2.2, 0.5, 0.6, x, z, mat('#8d6e63')); sbPut('bench', x, z, 0, { w: 2.1 }, [b]); }
   { const b = C(0.8, 1.9, 1, -11.3, -18, mat('#d32f2f')); sbPut('vend', -11.3, -18, Math.PI / 2, { h: 1.9 }, [b]); }
   { const b = C(0.8, 1.9, 1, 11.3, -25.5, mat('#d32f2f')); sbPut('vend', 11.3, -25.5, -Math.PI / 2, { h: 1.9 }, [b]); }
@@ -16059,21 +16294,21 @@ function sbBuild() {
   for (let z = -11; z > -32; z -= 4) for (const x of [-11.4, -4.6, 4.6, 11.4]) swBox(0.3, 0.02, 3.5, tacM, x, 0.02, z - 1.5);
   sbBoard('1호선  종각 · 청량리 / 서울역 · 인천', null, -8, 3.2, -31.81, 0, 7.2, 0.8, '#0052a4'); sbBoard('2호선  을지로입구 (내선) / 충정로 (외선)', null, 8, 3.2, -31.81, 0, 7.2, 0.8, '#00a84d');
   // 가운데 선로 2·3의 전동차 두 대: 양쪽 문이 모두 열려 있어 섬 A ↔ 섬 B를 열차 안으로 건너갈 수 있다
-  const carM = new THREE.MeshStandardMaterial({ map: canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#d9dde2'; c.fillRect(0, 0, w, h); c.fillStyle = '#00a84d'; c.fillRect(0, h * 0.72, w, h * 0.1); c.fillStyle = '#1b2733'; for (let i = 0; i < 8; i++) c.fillRect(20 + i * 62, h * 0.2, 44, h * 0.38); }, [3, 1]), roughness: 0.35, metalness: 0.4 });
+  const carM = DR.m.dk;
   const Z0 = -10.1, Z1 = -31.8, ZL = Z0 - Z1, ZC = (Z0 + Z1) / 2;
   const car = (cx, label) => {
-    for (const sx of [cx - 1.7, cx + 1.7]) { let zc = Z0; for (const dz of doorsZ) { const z1 = dz + 0.8; if (zc > z1) swBox(0.2, 3.1, zc - z1, carM, sx, 1.55, (zc + z1) / 2, 'wall'); zc = dz - 0.8; } swBox(0.2, 3.1, zc - Z1, carM, sx, 1.55, (zc + Z1) / 2, 'wall'); }
-    swBox(3.6, 0.2, ZL, carM, cx, 3.15, ZC); swBox(3.6, 3.1, 0.2, carM, cx, 1.55, Z0, 'wall'); swBox(3.6, 3.1, 0.2, carM, cx, 1.55, Z1, 'wall');
-    swPlane(3.3, ZL - 0.2, g27M('granite', 1.5, { color: '#9aa3ab', roughness: 0.45 }), cx, ZC, 0.03); // 객실 바닥
-    for (const zz of [-11.6, -16.5, -21.5, -26.5, -31]) for (const sx of [cx - 1.25, cx + 1.25]) C(0.5, 0.5, zz === -11.6 || zz === -31 ? 1 : 2.6, sx, zz, mat('#3f51b5')); // 객차 좌석(문 사이)
-    for (let z = -12; z > -31; z -= 1.4) swBox(0.04, 0.04, 1.2, steelM, cx, 2.4, z); // 손잡이 봉
-    for (const [sx, ry] of [[cx - 1.82, -Math.PI / 2], [cx + 1.82, Math.PI / 2]]) sbBoard(label, null, sx, 2.7, -16.5, ry, 2.6, 0.4, '#111', '#55ff88');
+    for (const sx of [cx - 1.7, cx + 1.7]) { let zc = Z0; for (const dz of doorsZ) { const z1 = dz + 0.8; if (zc > z1) hid(swBox(0.2, 3.1, zc - z1, carM, sx, 1.55, (zc + z1) / 2, 'wall')); zc = dz - 0.8; } hid(swBox(0.2, 3.1, zc - Z1, carM, sx, 1.55, (zc + Z1) / 2, 'wall')); }
+    hid(swBox(3.6, 3.1, 0.2, carM, cx, 1.55, Z0, 'wall')); hid(swBox(3.6, 3.1, 0.2, carM, cx, 1.55, Z1, 'wall'));
+    swPlane(3.3, ZL - 0.2, DR.m.vin, cx, ZC, 0.03); // 객실 바닥
+    for (const zz of [-11.6, -16.5, -21.5, -26.5, -31]) for (const sx of [cx - 1.25, cx + 1.25]) hid(C(0.5, 0.5, zz === -11.6 || zz === -31 ? 1 : 2.6, sx, zz, DR.m.dk)); // 객차 좌석(문 사이)
+    void label;
   };
   car(-2.1, '1호선 · 서울역 방면'); car(2.1, '2호선 · 을지로입구 방면');
   swBox(0.6, 3.1, ZL, darkM, 0, 1.55, ZC, 'wall'); // 두 열차 사이
   for (let i = sec0; i < SW.g.children.length; i++) SW.g.children[i].position.y -= HB; const sec1 = SW.g.children.length;
   for (let i = 0; i < 10; i++) decal(pick([0, 1, 3]), rand(-18, 18), rand(-30, 22), rand(0.8, 1.6), null, 0.18, SW.g);
   for (let i = sec1; i < SW.g.children.length; i++) { const o = SW.g.children[i]; o.position.y += sbH(o.position.x, o.position.z) || (o.position.z < -10 ? -HB : 0); }
+  REC.tacM = tacM; REC.doorsZ = doorsZ; sbDress(REC);
   sbDecks(); // 사다리·지붕(제자리 높이로 따로 놓음)
   for (const o of SW.obst) if (o.m && o.m.material === glassM) { o.m.userData.noMerge = 1; SBH.glass.push(o); }
   sbApplyWUV();
@@ -16559,7 +16794,7 @@ try { const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postM
 // ================= 정전 작전(밤 분위기): 인질범이 역 전원을 내렸다 — 비상등만 남고, 내 총 손전등(진짜 그림자)이 시야의 전부
 // 레퍼런스: 탑다운 야간 슈터(quiteboringgames) — 어둠 + 손전등 원뿔 + 최소 HUD(라운드·처치 / 심박) + 처치 해골 표시 + 피 자국
 const BO = window.__BO = { on: false, skl: [], bpmT: 0, ecg: [], hit: 0 };
-const SKY_BO = { bg: '#040508', fn: 14, hs: '#2c3240', hg: '#120c0e', hi: 0.2, sc: '#7f8fb0', si: 0.035, ex: 1.18, day: false };
+const SKY_BO = { bg: '#05070b', fn: 18, hs: '#3d4a63', hg: '#1c1416', hi: 0.5, sc: '#7f8fb0', si: 0.06, ex: 1.22, day: false };
 function sbBlackout(on) {
   BO.on = on; applySky(on ? SKY_BO : SW_DEF[2027].sky); if (SBH.tubeM) SBH.tubeM.color.set(on ? '#14161a' : '#f4f8ff'); if (SBH.exitM) SBH.exitM.color.set(on ? '#ff2a1c' : '#3fd16a');
   if (SBH.emg) for (const m of SBH.emg) m.visible = on;
@@ -16704,7 +16939,7 @@ function sbDustCloud(x, z, r, y0) {
     xSprite({ x: x + Math.cos(a) * 0.8, y: y0 + 0.4, z: z + Math.sin(a) * 0.8, s0: r * 0.35, s1: r * rand(1.0, 1.5), life: rand(4, 7), op: 0.6, col: dark ? '#46423d' : '#b0a796', vx: Math.cos(a) * sp, vy: rand(0.05, 0.25), vz: Math.sin(a) * sp, drag: 2.2, smoke: true, map }); }
 }
 function tiltShift() {
-  if ($('tsT')) return; for (const id of ['tsT', 'tsB']) { const d = document.createElement('div'); d.id = id; d.className = 'tshift'; document.body.appendChild(d); }
+  if ($('rpgTag')) return; for (const id of []) { const d = document.createElement('div'); d.id = id; d.className = 'tshift'; document.body.appendChild(d); }
   const t = document.createElement('div'); t.id = 'rpgTag'; document.body.appendChild(t); rpgHud();
 }
 
@@ -16780,7 +17015,7 @@ SW_DEF[2027] = {
   story: '2027년 6월 24일 밤 9시 14분, 전국이 정전된 순간 무장한 침투조가 서울 시청역을 점거했습니다. 멈춘 열차와 승강장, 편의점과 고객안내센터에 승객들이 붙잡혀 있습니다. 경찰특공대 알파1, 세 갈래 길 중 하나를 골라 내려가세요.',
   brief: '<div class="box"><h3>진행 방식</h3><ol><li>남쪽 출입구에서 <b>특공대원 3명</b>(소총 2 · 저격 1)과 함께 시작합니다. B 따라와 · H 사수 · N 저기로 · Y 측면 · X 저격수로 지휘하세요.</li><li><b>왼쪽 통로</b> · <b>가운데 개찰구·에스컬레이터</b> · <b>오른쪽 고객안내센터 통로</b>로 내려가면 두 섬 승강장(1호선 / 2호선 타는 곳)이 나옵니다. 가운데 두 열차는 양쪽 문이 열려 있어 열차 안으로 건너갈 수 있습니다.</li><li><b>주동자 협박</b>: 2분 30초 안에 주동자(섬 B 끝)를 못 잡으면 숨은 인질이 한 명씩 희생됩니다. 인질을 찾을 때마다 +20초.</li><li>숨은 인질을 찾으면 스스로 출구로 뛰어갑니다. 인질 쪽으로는 쏘지 마세요.</li><li>인질범을 모두 제압하면 4번 출구(서울시청)로 나옵니다.</li><li><b>T 열화상</b>(약 25초, 끄면 충전): 사람 체온만 하얗게 보여 연막 속 적도 찾습니다. 인질도 똑같이 하얗게 보이니 확인하고 쏘세요.</li><li><b>E 사다리</b>: 전동차 끝 칸 비상 해치나 바깥 선로 열차 앞 사다리로 지붕에 올라 승강장을 내려다보며 쏠 수 있습니다.</li><li><b>거점 A~D</b>(대합실 · 계단 · 승강장 · 열차 안): 적이 없을 때 안에 머물면 확보되고, 확보할 때마다 탄약 · 체력 · 연막탄을 보급받습니다.</li></ol></div>',
   clock0: 21 * 60 + 13, extract: SB_EXIT, start: [0, 23.4], jeep: null, dog: false, fl: false, snow: 0,
-  sky: { bg: '#15181c', fn: 34, hs: '#eef3f8', hg: '#5a5650', hi: 1.15, sc: '#fff6e8', si: 0.42, ex: 1.12, day: true },
+  sky: { bg: '#0b0e13', fn: 30, hs: '#b9cbe4', hg: '#3b3026', hi: 0.78, sc: '#ffe3c0', si: 0.6, ex: 1.2, day: true },
   build: sbBuild, setup: sbSetup, tick: sbTick,
   vis: (e) => { const p = P.a; return !!p && Math.hypot(p.x - e.x, p.z - e.z) < 26 && !blocked(p.x, p.z, e.x, e.z); },
   objs: () => { if (SW.gf) return gfObjs(); const r = []; if (SW.ph === 'extract') r.push(['4번 출구로 나가기', Math.round(Math.hypot(P.a.x - SB_EXIT[0], P.a.z - SB_EXIT[1])) + 'm', '']); r.push(['인질범 제압', SW.resolved + ' / ' + SW.total, SW.resolved >= SW.total ? 'done' : '']); r.push(['인질 구출', SW.saved + ' / ' + (SW.sbN || 6), SW.saved >= (SW.sbN || 6) ? 'done' : '']); r.push(['거점 확보', (SW.sbPn || 0) + ' / 4', SW.sbPn >= 4 ? 'done' : '']); const X = SW.sbEx; if (X && !X.off) r.unshift(['주동자 협박 · 인질 위험', Math.floor(Math.max(0, X.t) / 60) + ':' + String(Math.floor(Math.max(0, X.t) % 60)).padStart(2, '0'), '']); else if (X && X.off && SW.sbBoss && !SW.sbBoss.alive) r.push(['주동자 제압', '완료', 'done']); return r; },
