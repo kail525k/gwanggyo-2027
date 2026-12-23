@@ -1198,7 +1198,7 @@ function updateFlare(dt) {
 // ================= characters (the game's own Meshy models)
 const CHR = { src: {}, clips: {}, hips0: 0.92, guns: {}, ok: false, loaded: false };
 const FILES = { swat: 'models/swat.json', robA: 'models/robber_hoodie.json', robC: 'models/robber_jacket.json', robB: 'models/robber_boss.json', office: 'models/civ_office.json', woman: 'models/civ_woman.json', student: 'models/civ_student.json', jpp: 'models/jpp.json', kim: 'models/kim.json', alpha: 'models/alpha.json', spL: 'models/sp_lead.json', spA: 'models/sp_assault.json', spS: 'models/sp_sniper.json', nkA: 'models/nk_rifle.json', nkR: 'models/nk_rpg.json', nkL: 'models/nk_boss.json' };
-const HEIGHT = { swat: 1.8, robA: 1.79, robB: 1.86, robC: 1.8, office: 1.76, woman: 1.64, student: 1.77, jpp: 1.76, kim: 1.74, alpha: 1.8, terrA: 1.79, terrB: 1.77, terrL: 1.82, cop: 1.8, spL: 1.81, spA: 1.83, spS: 1.79, nkA: 1.79, nkR: 1.8, nkL: 1.84 };
+const HEIGHT = { swat: 1.8, robA: 1.79, robB: 1.86, robC: 1.8, office: 1.76, woman: 1.64, student: 1.77, jpp: 1.76, kim: 1.74, alpha: 1.8, terrA: 1.79, terrB: 1.77, terrL: 1.82, cop: 1.8, spL: 1.81, spA: 1.885, spS: 1.79, nkA: 1.79, nkR: 1.8, nkL: 1.84 };
 const GUNS = { k1a: { len: 0.86, fwd: 0.2 }, hk416: { len: 0.9, fwd: 0.2 }, sniper: { len: 1.18, fwd: 0.3 }, mp5: { len: 0.62, fwd: 0.14 }, ak: { len: 0.92, fwd: 0.2 } };
 function b64buf(str) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(str).buffer;
