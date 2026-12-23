@@ -19099,7 +19099,7 @@ function face27(on) { if (on && !FACEU.b) { blobUrl('img_squad27.jpg').then((u) 
 tcBuild();
 { const n0 = scene.children.length; buildMap(); CAMP.objs = scene.children.slice(n0); CAMP.obst = OBST.slice(); CAMP.trees = TREES.slice(); CAMP.mgs = MGS.slice(); }
 showTitle(); ctyLoad().catch(() => {});
-requestAnimationFrame(frame); setTimeout(() => { if (!window.__CAP) warmLoad(); }, 2500);
+requestAnimationFrame(frame); setTimeout(async () => { if (window.__CAP) return; for (const f of ['fps_ak', 'fpw_rifle', 'fpw_scope', 'fpw_silpistol', 'fpw_knife']) { try { await (await fetch('models/' + f + '.json')).blob(); } catch (e) { /* 못 받으면 작전 시작 때 다시 받는다 */ } } }, 1500);
 { const q = new URLSearchParams(location.search); if (q.has('map')) m3Open(q.get('map')); } // ?map 이면 3D 지도부터 연다
 for (const k in VMOD.files) vmodLoad(k); dogLoad();
 loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델 ' + d + ' / ' + n; }).then((ok) => {
