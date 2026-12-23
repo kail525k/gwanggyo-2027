@@ -4646,7 +4646,7 @@ function xfxTick(dt) {
     f.vx *= e; f.vz *= e; f.vy *= f.hot ? e : Math.exp(-0.35 * dt);
     s.position.x += f.vx * dt; s.position.y += f.vy * dt; s.position.z += f.vz * dt;
     s.scale.setScalar(f.s0 + (f.s1 - f.s0) * (1 - (1 - Math.min(1, k)) ** 2)); m.rotation += f.rot * dt;
-    m.opacity = f.op * (k < 0.08 ? k / 0.08 : (1 - k) ** (f.hot ? 1.2 : 1.6)); if (VW.m === 1 && SW.act === 2027 && !f.hot) m.opacity *= clamp((s.position.distanceTo(camera.position) - s.scale.x * 0.4) / 4.5, 0.06, 1);
+    m.opacity = f.op * (k < 0.08 ? k / 0.08 : (1 - k) ** (f.hot ? 1.2 : 1.6)); if (SW.act === 2027 && VW.m === 3 && !f.hot) m.opacity *= 0.62; if (VW.m === 1 && SW.act === 2027 && !f.hot) m.opacity *= clamp((s.position.distanceTo(camera.position) - s.scale.x * 0.4) / 4.5, 0.06, 1);
     if (f.hot && k > 0.5) m.color.lerp(new THREE.Color('#5a2a10'), dt * 4);
     if (k >= 1) { s.visible = false; scene.remove(s); XFX.pool.push(s); f.dead = true; }
   }
@@ -14607,7 +14607,7 @@ const ART_SHADER = {
   void main(){
     // 1923 기록 필름(1인칭 바디캠 느낌): 화면 가장자리를 볼록렌즈처럼 휘게 샘플링 — 모서리는 검게 빠진다
     vec2 uv = vUv; float oob = 0.0;
-    if (uFilm > 0.001) { vec2 q = (vUv - 0.5) * vec2(uAsp, 1.0); float k = 0.16 * uFilm; vec2 w = q * (1.0 + k * dot(q, q)) / (1.0 + k * 0.42); uv = w / vec2(uAsp, 1.0) + 0.5; oob = step(0.0, -uv.x) + step(0.0, uv.x - 1.0) + step(0.0, -uv.y) + step(0.0, uv.y - 1.0); uv = clamp(uv, 0.001, 0.999); }
+    if (uFilm > 0.001) { vec2 q = (vUv - 0.5) * vec2(uAsp, 1.0); float k = 0.16 * uFilm; vec2 w = q * (1.0 + k * dot(q, q)) / (1.0 + k * max(0.42, uAsp * uAsp * 0.25 + 0.2)); uv = w / vec2(uAsp, 1.0) + 0.5; oob = step(0.0, -uv.x) + step(0.0, uv.x - 1.0) + step(0.0, -uv.y) + step(0.0, uv.y - 1.0); uv = clamp(uv, 0.001, 0.999); }
     vec4 src = texture2D(tDiffuse, uv); vec3 c = src.rgb;
     if (uFilm > 0.001) { vec2 cd = (uv - 0.5) * 0.006 * uFilm * (0.3 + length((uv - 0.5) * 2.0)); c.r = texture2D(tDiffuse, uv + cd).r; c.b = texture2D(tDiffuse, uv - cd).b; }
     // 틸트 시프트: 화면 위·아래를 부드럽게 흐려 디오라마(미니어처)처럼 보이게 한다 — 가운데 띠는 선명하게
@@ -16630,7 +16630,11 @@ function ctyNext() {
   d.innerHTML = '<small>2027년 6월 24일 밤 9시 13분</small><b>시청역 지하 2층 대합실</b><p>5번 출구 계단을 내려간다. 승강장 쪽에서 비명이 들린다.</p><i>클릭하면 바로 이어져요</i>'; d.className = 'on';
   let gone = false; const go = () => { if (gone) return; gone = true; CTY.going = 0; const ns = NET.started; swExit(); CTY.came = 1; SBMD.md = 'story'; NET.started = ns; if (NET.on) { NET.emap.clear(); NET.last = null; } swStart(2027); setTimeout(() => { d.className = 'off'; }, 350); }; d.onclick = go; setTimeout(go, 2600);
 }
+function warmUp() { // 1인칭 총·연기 등 아직 안 보인 재질까지 미리 준비해서 전투 중 멈칫하지 않게
+  if (!renderer.compileAsync || window.__CAP) return; setTimeout(() => { if (!SW.on) return; const t = renderer.getRenderTarget(); try { if (BLOOM.c) renderer.setRenderTarget(BLOOM.c.renderTarget1); renderer.compileAsync(scene, camera).catch(() => {}); } catch (e) { /* 준비 실패는 무시: 처음 볼 때 준비된다 */ } renderer.setRenderTarget(t); }, 350);
+}
 function ctyIntro() {
+  warmUp();
   vwSet(view1() ? 1 : 3); const go = () => { banner('서울광장', '2027.6.24 21:02 · 세종대로에서 시청역 5번 출구까지 140m'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 시청 앞을 막고 있다. 5번 출구로 역에 들어가야 한다. 시민이 아직 남아 있으니 확인하고 쏴라.'); radio('알파 2', '앞에 버려진 차가 많습니다. 차 뒤로 붙어서 올라가시죠.', true); };
   if (PRO.skipAll || NET.on) { go(); return; } const fl = () => ctyFly(go); if (CTY.saw) fl(); else { CTY.saw = 1; sbPrologue(fl); }
 }
