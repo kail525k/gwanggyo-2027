@@ -14410,7 +14410,7 @@ function hfxStick(f, mat, sz, y, list, cap) {
 // 적이 총에 맞은 순간: 피 안개 + 날아가는 피 방울 + 뒤쪽 벽 피자국
 function hfxBlood(a, px, pz, vx, vz, kill, big) {
   if (!gxOn()) return; const g = gore(); xfxTex(); hfxInit();
-  const l = Math.hypot(vx, vz) || 1, dx = vx / l, dz = vz / l, y = 1.12 + (a.fy || 0) + Math.random() * 0.3, k = g === 2 ? 1.5 : 1;
+  const l = Math.hypot(vx, vz) || 1, dx = vx / l, dz = vz / l, y = 1.12 + (a.fy || 0) + Math.random() * 0.3, nr = VW.m === 1 && vwOn() ? Math.hypot(px - camera.position.x, pz - camera.position.z) : 9, k = (g === 2 ? 1.5 : 1) * (nr < 1.8 ? 0.3 + 0.25 * nr / 1.8 : nr < 3 ? 0.75 : 1);
   if (!g) { xSprite({ x: px, y, z: pz, s0: 0.1, s1: 0.45, life: 0.3, op: 0.5, col: '#9a948a', vx: dx * 1.4, vy: 0.3, vz: dz * 1.4, drag: 5, smoke: true }); return; }
   if (HFX.mistT) { const f = xSprite({ x: px + dx * 0.25, y, z: pz + dz * 0.25, s0: 0.35 * k, s1: (kill ? 1.6 : 1.0) * k, life: kill ? 0.42 : 0.3, op: 1, col: '#ffffff', vx: dx * 1.8, vy: 0.15, vz: dz * 1.8, drag: 5, smoke: true }); if (f) { f.s.material.map = HFX.mistT; f.rot = 0; _hfxV.set(px, y, pz).project(camera); const sx0 = _hfxV.x, sy0 = _hfxV.y; _hfxV.set(px + dx, y, pz + dz).project(camera); f.s.material.rotation = Math.atan2(_hfxV.y - sy0, (_hfxV.x - sx0) * camera.aspect); } }
   else xSprite({ x: px + dx * 0.12, y, z: pz + dz * 0.12, s0: 0.1, s1: (kill ? 1.25 : 0.75) * k, life: kill ? 0.5 : 0.34, op: 1, col: '#640810', vx: dx * 2.6, vy: 0.25, vz: dz * 2.6, drag: 6, smoke: true });
@@ -16691,6 +16691,7 @@ function warmView() { // 1인칭 화면을 가려진 채로 한 장 그려 본�
 }
 function warmTex() { // 장면에 있는 모든 그림(가까운 차의 자세한 그림 포함)을 조금씩 나눠 그래픽카드에 올린다
   const S = new Set(); scene.traverse((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const mt of ms) for (const k in mt) { const t = mt[k]; if (t && t.isTexture && t.image && !t.isRenderTargetTexture) S.add(t); } });
+  for (const o of [HFX, XFX]) for (const k in o) if (o[k] && o[k].isTexture && o[k].image) S.add(o[k]);
   const L = [...S]; const step = () => { const t0 = performance.now(); while (L.length && performance.now() - t0 < 6) { try { renderer.initTexture(L.pop()); } catch (e) { /* 준비 실패는 무시: 처음 볼 때 올라간다 */ } } if (L.length && SW.on) setTimeout(step, 16); }; step();
 }
 function ctyIntro() {
