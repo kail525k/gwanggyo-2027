@@ -2038,9 +2038,10 @@ function boom(x, z, r, col) {
   G.shake = Math.max(G.shake, (0.3 + r * 0.04) * clamp(1.4 - pd / 30, 0.2, 1)); SFX.boom(0.22 + r * 0.02);
 }
 const sparkGeo = new THREE.BoxGeometry(0.08, 0.08, 0.08);
+const SPK = [];
 function spark(x, y, z, col, sp) {
-  const m = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  m.position.set(x, y, z); scene.add(m);
+  const m = SPK.pop() || new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.material.color.set(col); m.material.opacity = 1;
+  m.scale.setScalar(VW.m === 1 && vwOn() ? 0.22 : 1); m.position.set(x, y, z); scene.add(m);
   G.fx.push({ m, t: 0, dur: rand(0.2, 0.45), v: new THREE.Vector3(rand(-1, 1), rand(0.2, 1.4), rand(-1, 1)).multiplyScalar(sp || 6), spark: true });
 }
 function scorch(x, z, r) { const m = new THREE.Mesh(decGeo, decalMats()[2].clone()); m.material.opacity = m.material.map ? 0.85 : 0; m.rotation.set(-Math.PI / 2, 0, rand(0, TAU)); m.scale.set(r * 2.3, r * 2.3, 1); m.position.set(x, 0.03, z); m.renderOrder = 1; m.userData.t = 0; scene.add(m); G.decals.push(m); if (G.decals.length > 60) scene.remove(G.decals.shift()); }
@@ -2052,7 +2053,7 @@ function updateFx(dt) {
     else if (f.puff) { f.m.scale.setScalar(f.s0 + (f.s1 - f.s0) * Math.sqrt(Math.min(1, k))); f.m.position.y += f.vy * dt; f.m.material.opacity = f.a0 * (1 - k); }
     else if (f.wave) { f.m.scale.setScalar(0.3 + f.r * k); f.m.material.opacity = 0.8 * (1 - k); }
     else { f.m.scale.setScalar(0.3 + f.r * Math.min(1, k * 1.6)); f.m.material.opacity = 0.9 * (1 - k); if (f.L) f.L.intensity = 80 * (1 - k); }
-    if (k >= 1) { scene.remove(f.m); f.m.material.dispose(); if (f.L) f.L.intensity = 0; f.dead = true; }
+    if (k >= 1) { scene.remove(f.m); if (f.spark) { if (SPK.length < 160) SPK.push(f.m); } else f.m.material.dispose(); if (f.L) f.L.intensity = 0; f.dead = true; }
   }
   G.fx = G.fx.filter((f) => !f.dead);
 }
@@ -14722,6 +14723,7 @@ function dqApply() {
   DQ.shEvery = lv >= 3 ? 3 : 1; if (SW.on && SW.act === 2027) DQ.shEvery = Math.max(4, lv >= 3 ? 6 : 4); renderer.shadowMap.autoUpdate = DQ.shEvery === 1;
   try { localStorage.setItem('uw_dq3', String(lv)); localStorage.removeItem('uw_dq2'); } catch (e) {}
 }
+function progKeep() { const L = renderer.info.programs; if (!L || L.length === progKeep.n && L[L.length - 1] === progKeep.p) return; for (const p of L) if (!p.a1k) { p.a1k = 1; p.usedTimes++; } progKeep.n = L.length; progKeep.p = L[L.length - 1]; }
 const GQ = { ext: null, q: null, on: false, n: 0 };
 function gqBegin() { if (GQ.ext === null) { const gl = renderer.getContext(); GQ.gl = gl; GQ.ext = (gl.getExtension && gl.getExtension('EXT_disjoint_timer_query_webgl2')) || false; } if (!GQ.ext) return; const gl = GQ.gl; if (GQ.q) { if (gl.getQueryParameter(GQ.q, gl.QUERY_RESULT_AVAILABLE)) { const ms = gl.getQueryParameter(GQ.q, gl.QUERY_RESULT) / 1e6; if (!gl.getParameter(GQ.ext.GPU_DISJOINT_EXT) && ms > 0.2 && ms < 200) { DQ.gpu = DQ.gn ? DQ.gpu + (ms - DQ.gpu) * 0.2 : ms; DQ.gn++; } gl.deleteQuery(GQ.q); GQ.q = null; } return; } if (++GQ.n % 10) return; GQ.q = gl.createQuery(); gl.beginQuery(GQ.ext.TIME_ELAPSED_EXT, GQ.q); GQ.on = true; }
 function gqEnd() { if (GQ.on) { GQ.gl.endQuery(GQ.ext.TIME_ELAPSED_EXT); GQ.on = false; } }
@@ -15754,7 +15756,7 @@ function frame(man) {
   updateGhost(); updateAimFx();
   if (G.state === 'play' || G.state === 'pause' || G.state === 'menu' || G.state === 'story') { updateLabels(); placeLootLabels(); drawRadar(); drawEdge(); } else ex.clearRect(0, 0, edge.width, edge.height);
   if (MAP3.on) { m3Frame(raw); return; }
-  if (window.__noRender) return; dqTick(); lbTick(1 / 60); if (DQ.shEvery > 1 && G.frame % DQ.shEvery === 0) renderer.shadowMap.needsUpdate = true; artTick(1 / 60); lensRender(); gqBegin(); try { if (THM.on && SW.on) thmRender(); else if (BLOOM.c) BLOOM.c.render(); else renderer.render(scene, camera); } finally { gqEnd(); }
+  if (window.__noRender) return; dqTick(); lbTick(1 / 60); if (DQ.shEvery > 1 && G.frame % DQ.shEvery === 0) renderer.shadowMap.needsUpdate = true; artTick(1 / 60); lensRender(); gqBegin(); try { if (THM.on && SW.on) thmRender(); else if (BLOOM.c) BLOOM.c.render(); else renderer.render(scene, camera); } finally { gqEnd(); progKeep(); }
   if (SC.on) scRender();
 }
 
