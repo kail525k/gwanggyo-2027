@@ -16824,7 +16824,7 @@ function cvhMat(k, src) {
  float n2 = nz * 0.6 + vn(vLp * 19.0) * 0.4; diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.022, 0.019, 0.018), mix(vec3(0.075, 0.07, 0.066), vec3(0.13, 0.062, 0.03), smoothstep(0.4, 0.62, vn(vLp * 1.3 + 4.0))), smoothstep(0.42, 0.66, n2)) * (0.25 + dot(baseT, vec3(0.55))) * mix(0.18, 1.0, smoothstep(0.12, 0.24, mrx.g)), vV.x);`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n roughnessFactor = mix(clamp(roughnessFactor + (nz - 0.45) * 0.22, 0.05, 1.0), 0.96, vV.x); metalnessFactor *= 1.0 - vV.x;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float gl = (1.0 - smoothstep(0.15, 0.2, mrx.g)) * vV.y * (1.0 - vV.x); ' + (k === 'police' ? 'if (vLp.y > 1.5) { float b = step(0.0, sin(uT * 21.0 + (vLp.z > 0.0 ? 0.0 : 3.14159))) * step(-0.2, sin(uT * 5.0)); totalEmissiveRadiance += baseT * gl * (0.35 + 5.0 * b); } else ' : '') + (car ? 'gl *= step(1.55, abs(vLp.x)) * step(0.35, vLp.y) * step(vLp.y, ' + (k === 'van' ? '1.34' : '1.12') + '); ' : '') + 'totalEmissiveRadiance += pow(baseT, vec3(1.35)) * gl * ' + (car ? '2.6' : '1.5') + '; }'); };
-  m.customProgramCacheKey = () => 'cvh' + (k === 'police' ? 2 : car ? 1 : 0); return m;
+  m.customProgramCacheKey = () => 'cvh' + (k === 'police' ? 2 : k === 'van' ? 4 : car ? 1 : 0); return m;
 }
 const CVH_D = { bagw: 13, tower: 15, van: 17, cart: 15, barr: 14, bench: 14 }; // 자세한 모델을 쓰는 거리(m), 없으면 26
 const _vm = new THREE.Matrix4(), _vfr = new THREE.Frustum(), _vs = new THREE.Sphere(), _vcp = new THREE.Vector3();
@@ -16840,7 +16840,7 @@ function cvhTick(all) {
     s.o.forEach((o, j) => { o.count = n[j]; o.visible = n[j] > 0; if (n[j]) { o.instanceMatrix.needsUpdate = o.instanceColor.needsUpdate = o.geometry.attributes.aV.needsUpdate = true; } }); }
 }
 // 차에 붙는 글씨 판 · 불빛 점 · 빛줄기
-function cvhT(A, M0, k, w, h, px, py, pz, r, rx) { const [tx, ty, tw, th] = CT[k], g = new THREE.PlaneGeometry(w, h), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, (tx + u.getX(i) * tw) / 2048, 1 - (ty + (1 - u.getY(i)) * th) / 1024); cyG(A, g, new THREE.Matrix4().multiplyMatrices(M0, new THREE.Matrix4().compose(new THREE.Vector3(px, py, pz), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, r || 0, 0, 'YXZ')), new THREE.Vector3(1, 1, 1)))); }
+function cvhT(A, M0, k, w, h, px, py, pz, r, rx) { const [tx, ty, tw, th] = CT[k], g = new THREE.PlaneGeometry(w, h), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, (tx + 2.5 + u.getX(i) * (tw - 5)) / 2048, 1 - (ty + 2.5 + (1 - u.getY(i)) * (th - 5)) / 1024); cyG(A, g, new THREE.Matrix4().multiplyMatrices(M0, new THREE.Matrix4().compose(new THREE.Vector3(px, py, pz), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, r || 0, 0, 'YXZ')), new THREE.Vector3(1, 1, 1)))); }
 function cvhB(A, M0, w, h, d, px, py, pz, col, b) { cyG(A, dBev(w, h, d, b == null ? 0.03 : b), new THREE.Matrix4().multiplyMatrices(M0, new THREE.Matrix4().makeTranslation(px, py, pz)), typeof col === 'string' ? cyRGB(col) : col); }
 function cvhGlow(M0, x, y, z, c) { _vcp.set(x, y, z).applyMatrix4(M0); CTY.vg.push([_vcp.x, _vcp.y, _vcp.z, c]); }
 function cvhBeam(M0, x, z, w, len) { const g = new THREE.PlaneGeometry(len, w); g.rotateX(-Math.PI / 2); g.translate(x + len / 2, 0.02, z); cyG(CTY.vb, g, M0); } // 전조등이 길바닥을 비춘 자리
@@ -16855,9 +16855,9 @@ function cyCar(kind, x, z, ry, col, o) { // 앞은 +x
 }
 function cyBus(kind, x, z, ry, o) { // 길이 10.8
   if (!CVH.M.bus) return cyBusBox(kind, x, z, ry, o); o = o || {}; const M0 = new THREE.Matrix4().copy(cyM(x, 0, z, ry)), pl = kind === 'police', L = 10.8; cvhAdd('bus', M0, pl ? '#f3f5f7' : kind === 'green' ? '#2f9a42' : '#1c5fc0', o.burnt ? 1 : 0, o.burnt ? 0 : o.on ? 1 : pl ? 0.3 : 0.12, 6.4);
-  if (!o.burnt) { if (pl) { for (const s of [-1, 1]) { cvhT(CV.t, M0, 'pol', 4.0, 0.74, 0.32, 0.95, s * 1.262, s > 0 ? 0 : Math.PI); cvhT(CV.t, M0, 'plb', 1.7, 0.2, -4.1, 0.95, s * 1.262, s > 0 ? 0 : Math.PI); } cvhT(CV.t, M0, 'pol', 1.5, 0.3, -5.462, 1.3, 0, -Math.PI / 2); cvhT(CV.e, M0, 'plf', 1.55, 0.27, 5.47, 2.57, 0, Math.PI / 2, -0.085); cvhB(CV.m, M0, 0.34, 0.06, 1.9, 4.45, 3.06, 0, '#1b1e22', 0.02); cvhB(CV.l, M0, 0.28, 0.16, 0.8, 4.45, 3.17, 0.5, [1.5, 0.08, 0.05], 0.05); cvhB(CV.l, M0, 0.28, 0.16, 0.8, 4.45, 3.17, -0.5, [0.08, 0.3, 1.6], 0.05); cvhGlow(M0, 4.45, 3.2, 0.5, [1.1, 0.07, 0.05]); cvhGlow(M0, 4.45, 3.2, -0.5, [0.07, 0.28, 1.2]); }
-    else { const k = kind === 'green' ? 'b702' : 'b472'; cvhT(CV.e, M0, k, 1.55, 0.27, 5.47, 2.57, 0, Math.PI / 2, -0.085); for (const s of [-1, 1]) cvhT(CV.e, M0, k, 1.25, 0.24, 2.0, 2.62, s * 1.222, s > 0 ? 0 : Math.PI); }
-    if (o.on) for (const s of [-1, 1]) { cvhGlow(M0, 5.45, 0.92, s * 0.95, [1.6, 1.5, 1.2]); cvhGlow(M0, -5.45, 1.2, s * 1.1, [0.8, 0.05, 0.03]); cvhBeam(M0, 5.0, s * 1.0, 3.6, 11); } }
+  if (!o.burnt) { if (pl) { cvhT(CV.t, M0, 'pol', 3.9, 0.72, 0.1, 0.93, -1.192, Math.PI); for (const x of [1.6, -1.45]) cvhT(CV.t, M0, 'pol', 1.42, 0.36, x, 0.95, 1.192, 0); /* 오른쪽은 가운데가 문이라 앞뒤로 나눠 붙인다 */ for (const s of [-1, 1]) cvhT(CV.t, M0, 'plb', 1.5, 0.18, -4.25, 1.02, s * 1.196, s > 0 ? 0 : Math.PI); cvhT(CV.t, M0, 'pol', 1.3, 0.3, -5.396, 1.08, 0, -Math.PI / 2); cvhT(CV.e, M0, 'plf', 1.5, 0.25, 5.226, 2.685, 0, Math.PI / 2, -0.078); cvhB(CV.m, M0, 0.34, 0.06, 1.9, 4.9, 3.02, 0, '#1b1e22', 0.02); cvhB(CV.l, M0, 0.28, 0.16, 0.8, 4.9, 3.13, 0.5, [1.5, 0.08, 0.05], 0.05); cvhB(CV.l, M0, 0.28, 0.16, 0.8, 4.9, 3.13, -0.5, [0.08, 0.3, 1.6], 0.05); cvhGlow(M0, 4.9, 3.16, 0.5, [1.1, 0.07, 0.05]); cvhGlow(M0, 4.9, 3.16, -0.5, [0.07, 0.28, 1.2]); }
+    else { const k = kind === 'green' ? 'b702' : 'b472'; cvhT(CV.e, M0, k, 1.5, 0.25, 5.226, 2.685, 0, Math.PI / 2, -0.078); for (const s of [-1, 1]) cvhT(CV.e, M0, k, 1.25, 0.24, s > 0 ? 2.9 : 1.5, 2.74, s * 1.186, s > 0 ? 0 : Math.PI); }
+    if (o.on) for (const s of [-1, 1]) { cvhGlow(M0, 5.36, 0.72, s * 0.92, [1.6, 1.5, 1.2]); cvhGlow(M0, -5.42, 0.76, s * 1.08, [0.8, 0.05, 0.03]); cvhBeam(M0, 5.0, s * 0.95, 3.6, 11); } }
   cyO(x, z, L, 2.5, 3.2, 'bus', ry);
 }
 // 헬기: 하늘을 도는 두 대와 잔디에 떨어진 한 대
