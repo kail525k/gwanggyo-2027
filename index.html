@@ -16907,7 +16907,7 @@ function warmTex() { // 장면에 있는 모든 그림(가까운 차의 자세�
 }
 function ctyIntro() {
   wrWarm();
-  vwSet(view1() ? 1 : 3); const go = () => { banner('서울광장', '2027.6.24 21:02 · 세종대로에서 시청역 5번 출구까지 140m'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 시청 앞을 막고 있다. 5번 출구로 역에 들어가야 한다. 시민이 아직 남아 있으니 확인하고 쏴라.'); radio('알파 2', '앞에 버려진 차가 많습니다. 차 뒤로 붙어서 올라가시죠.', true); };
+  vwSet(r27V()); const go = () => { banner('서울광장', '2027.6.24 21:02 · 세종대로에서 시청역 5번 출구까지 140m'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 시청 앞을 막고 있다. 5번 출구로 역에 들어가야 한다. 시민이 아직 남아 있으니 확인하고 쏴라.'); radio('알파 2', '앞에 버려진 차가 많습니다. 차 뒤로 붙어서 올라가시죠.', true); };
   if (PRO.skipAll || NET.on || R27.re) { R27.re = 0; wrThen(go); return; } const fl = () => wrThen(() => ctyFly(go)); if (CTY.saw) fl(); else { CTY.saw = 1; sbPrologue(fl); }
 }
 // ---- 하늘에서 내려오는 첫 장면: 남대문로 위 → 세종대로를 따라 → 분대 바로 뒤
@@ -17197,7 +17197,7 @@ function alyNext() {
   d.innerHTML = r27Card('city', '2027년 6월 24일 밤 9시 2분', '서울광장', '골목을 빠져나오자 불타는 광장이 펼쳐진다.'); d.className = 'on'; let gone = false; const go = () => { if (gone) return; gone = true; ALY.going = 0; const ns = NET.started; swExit(); SBMD.md = 'city'; CTY.saw = 1; R27.re = 0; NET.started = ns; if (NET.on) { NET.emap.clear(); NET.last = null; } swStart(2027); setTimeout(() => { d.className = 'off'; }, 900); }; d.onclick = go; setTimeout(go, 2600);
 }
 function alyIntro() {
-  alyWarm(); vwSet(1); const go = () => { banner('북창동 골목', '2027.6.24 20:20 · 네거리를 뚫고 서울광장으로'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 북창동 네거리를 막고 있다. 골목을 뚫고 서울광장으로 나가라. 가게 안에 시민이 숨어 있으니 확인하고 쏴라.'); radio('알파 2', '큰길은 저격수가 봅니다. 오른쪽 뒷골목으로 돌아갈 수도 있습니다.', true); }, on = () => wrThen(go, '북창동 골목 준비 중'); if (PRO.skipAll || NET.on || R27.re || CTY.saw) { R27.re = 0; on(); } else { CTY.saw = 1; sbPrologue(on); }
+  alyWarm(); vwSet(R27.vm || 1); const go = () => { banner('북창동 골목', '2027.6.24 20:20 · 네거리를 뚫고 서울광장으로'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 북창동 네거리를 막고 있다. 골목을 뚫고 서울광장으로 나가라. 가게 안에 시민이 숨어 있으니 확인하고 쏴라.'); radio('알파 2', '큰길은 저격수가 봅니다. 오른쪽 뒷골목으로 돌아갈 수도 있습니다.', true); }, on = () => wrThen(go, '북창동 골목 준비 중'); if (PRO.skipAll || NET.on || R27.re || CTY.saw) { R27.re = 0; on(); } else { CTY.saw = 1; sbPrologue(on); }
 }
 function alyWarm() {
   if (window.__CAP || window.__noRender || ALY.warmed || !renderer.compileAsync) { alyEnv(); warmUp(); return; } ALY.warmed = 1; WR.hold = 1; WR.t0 = performance.now(); warmLoad(); try { DR.ct = 0; dChars(0); } catch (e) { softErr(e, 'dChars'); } const P2 = [], UP = Object.values(ALY.T), up = (f) => { const t = UP.pop(); if (!t || !SW.on) { f(); return; } try { renderer.initTexture(t); } catch (e) { /* 처음 볼 때 올라간다 */ } setTimeout(() => up(f), 8); }, env = () => { const t = envMapGet(); if (!t) return; for (const [m, k] of CTY.envM) if (!m.envMap) { m.envMap = t; m.envMapIntensity = k; m.needsUpdate = true; } };
@@ -17209,12 +17209,13 @@ function alyRadar(X, Y, k) { const p = P.a, r = 100 / k + 4; rx.fillStyle = 'rgb
 /*ALLEY-END*/
 /*RUN27-BEGIN*/
 // ================= 한 판으로 잇기 (2026.12.24): 1막 북창동 골목 → 2막 서울광장 → 3막 시청역. 구간 기록을 모아 두고, 쓰러지면 그 구간부터 다시
-const R27 = window.__R27 = { leg: {}, re: 0, die: 0 };
+const R27 = window.__R27 = { leg: {}, re: 0, die: 0, vm: 0 };
 const R27_ST = [['alley', '북창동 골목'], ['city', '서울광장'], ['story', '시청역']];
 const r27T = (t) => Math.floor(t / 60) + '분 ' + String(Math.floor(t % 60)).padStart(2, '0') + '초';
-function r27New() { R27.leg = {}; R27.die = 0; R27.re = 0; }
-function r27Save(md) { R27.leg[md] = { t: SW.t, k: SW.resolved, n: SW.total, s: SW.saved, m: SW.sbN || 0 }; const nx = md === 'alley' ? 'city' : 'story'; if (!NET.on && R.ck27 !== nx) { R.ck27 = nx; try { saveGame(); } catch (e) { /* 저장 막힘 */ } } }
-function r27Go(md, re) { swExit(); SBMD.md = md; R27.re = re ? 1 : 0; if (md === 'story' && re) CTY.came = 1; swStart(2027); }
+function r27New() { R27.leg = {}; R27.die = 0; R27.re = 0; R27.vm = 0; }
+function r27V() { return R27.vm || (view1() ? 1 : 3); } // 앞 구간에서 쓰던 시점
+function r27Save(md) { R27.vm = VW.m; R27.leg[md] = { t: SW.t, k: SW.resolved, n: SW.total, s: SW.saved, m: SW.sbN || 0 }; const nx = md === 'alley' ? 'city' : 'story'; if (!NET.on && R.ck27 !== nx) { R.ck27 = nx; try { saveGame(); } catch (e) { /* 저장 막힘 */ } } }
+function r27Go(md, re) { const v = VW.m; swExit(); if (re) R27.vm = v; SBMD.md = md; R27.re = re ? 1 : 0; if (md === 'story' && re) CTY.came = 1; swStart(2027); }
 function r27Rows() { return R27_ST.slice(0, 2).map(([k, n], i) => { const l = R27.leg[k]; return l ? [(i + 1) + '막 ' + n, '제압 ' + l.k + ' / ' + l.n + ' · 시민 ' + l.s + ' / ' + l.m + ' · ' + r27T(l.t)] : null; }).filter(Boolean); }
 function r27Sum() { const L = Object.values(R27.leg); if (!L.length) return []; const a = L.reduce((o, l) => { o.t += l.t; o.k += l.k; o.s += l.s; return o; }, { t: SW.t, k: SW.resolved, s: SW.saved }); return [['전체', r27T(a.t) + ' · 제압 ' + a.k + '명 · 구출 ' + a.s + '명' + (R27.die ? ' · 다시 도전 ' + R27.die + '회' : '')]]; }
 function r27Card(md, small, title, line) { // 구간 사이 화면: 지금까지 지나온 길 + 다음 장소
@@ -18510,7 +18511,7 @@ SW_DEF[2027] = {
   kia: '제압 <b id="swK">0</b> / <b id="swT">13</b> · 인질 <b id="swC">0</b> / 6<b id="kiaN" hidden></b><b id="killN" hidden></b>',
   ctrl: 'Z RPG · L 손전등 · T 열화상 · E 사다리 · F4 전체 화면 정보 · B/H/N/Y/X 분대 지휘 · WASD 이동 · Shift 달리기 · Space 점프 · C 숙이기(달리며 C 슬라이딩) · 좌클릭 사격 · 우클릭 조준경 · V 개머리판 · R 재장전 · U 총 살펴보기(칼은 돌리기) · 1~4 무기 · Q 수류탄 · F 연막탄 · F1 1인칭 · F3 쿼터뷰',
   result: (win) => { if (SW.gf) return gfResult(win); const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60), sv = SW.saved, pts = (win ? 2 : 0) + sv * 0.5 - SW.civHit * 0.7 - (SW.sbLost || 0) * 1.2 + (SW.t < 300 ? 1 : 0) + (SW.sbPn || 0) * 0.2; return { rank: !win ? '-' : pts >= 5 ? 'S' : pts >= 4 ? 'A' : pts >= 3 ? 'B' : 'C', h1: win ? '시청역 <span>인질 구출</span>' : '작전 <span>실패</span>', rows: [...r27Rows(), ['인질범 제압', SW.resolved + ' / ' + SW.total], ['인질 구출', sv + ' / ' + (SW.sbN || 6)], ['인질 오인 사격', SW.civHit + '회'], ['희생된 인질', (SW.sbLost || 0) + '명'], ['거점 확보', (SW.sbPn || 0) + ' / 4'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초'], ...r27Sum()], histHead: '', hist: [], note: '가상의 사건입니다. 역 안은 실제 시청역 구조와 다릅니다. 지도 데이터 © OpenStreetMap contributors (ODbL) · 서울특별시 건축물대장·가로수 위치정보' }; },
-  intro() { vwSet(view1() ? 1 : 3); if (SW.gf) { const g = SW.gf.md === 'tdm'; if (g) banner('팀 데스매치', '알파팀 4명 대 인질범 · 먼저 30킬 · 6분'); radio('상황실', g ? '알파팀, 훈련 시작. 역 안 인질범 봇은 쓰러져도 다시 나온다. 먼저 30명.' : '알파1, 알파2와 둘이서 2대2. 라운드 40초, 먼저 4승.'); SFX.horn(); return; } const go = () => { banner('시청역 인질극', '2027.6.24 21:13 · 1·2호선 시청 · 세 갈래 길 중 하나로 승강장까지'); SFX.horn(); radio('상황실', '알파1, 시청역에 무장 괴한 십여 명이 들어갔다는 신고다. 승강장 열차 안에도 인질이 있다. 확인하고 쏴라.'); }; const cm = CTY.came; CTY.came = 0; if (NET.on || PRO.skipAll || cm) go(); else sbPrologue(go); }
+  intro() { vwSet(SW.gf ? (view1() ? 1 : 3) : r27V()); if (SW.gf) { const g = SW.gf.md === 'tdm'; if (g) banner('팀 데스매치', '알파팀 4명 대 인질범 · 먼저 30킬 · 6분'); radio('상황실', g ? '알파팀, 훈련 시작. 역 안 인질범 봇은 쓰러져도 다시 나온다. 먼저 30명.' : '알파1, 알파2와 둘이서 2대2. 라운드 40초, 먼저 4승.'); SFX.horn(); return; } const go = () => { banner('시청역 인질극', '2027.6.24 21:13 · 1·2호선 시청 · 세 갈래 길 중 하나로 승강장까지'); SFX.horn(); radio('상황실', '알파1, 시청역에 무장 괴한 십여 명이 들어갔다는 신고다. 승강장 열차 안에도 인질이 있다. 확인하고 쏴라.'); }; const cm = CTY.came; CTY.came = 0; if (NET.on || PRO.skipAll || cm) go(); else sbPrologue(go); }
 };
 
 const CH_ORDER = [2027];
