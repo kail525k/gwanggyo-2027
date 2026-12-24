@@ -685,7 +685,7 @@ body.gx23 #hpWrap{zoom:.9}
 .gxres .btn.pri{background:#8e1f14;border-color:#8e1f14;color:#fff}
 .gxres .rk{display:none}
 #hmk{position:fixed;z-index:40;width:0;height:0;pointer-events:none;opacity:0}#hmk b{position:absolute;left:-1px;top:-11px;width:2px;height:7px;background:#fff;box-shadow:0 0 2px #000}#hmk b:nth-child(1){transform:rotate(45deg) translateY(-6px)}#hmk b:nth-child(2){transform:rotate(135deg) translateY(-6px)}#hmk b:nth-child(3){transform:rotate(225deg) translateY(-6px)}#hmk b:nth-child(4){transform:rotate(315deg) translateY(-6px)}#hmk.on{animation:hmk .22s ease-out forwards}#hmk.k b{background:#ff3b30;width:3px;height:10px}#hmk.k{animation:hmkK .42s ease-out forwards}@keyframes hmk{0%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1)}}@keyframes hmkK{0%{opacity:1;transform:scale(1.7)}25%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.15)}}#dmgd{position:fixed;left:50%;top:50%;width:0;height:0;z-index:39;pointer-events:none}#dmgd i{position:absolute;left:-130px;top:-230px;width:260px;height:70px;transform-origin:130px 230px;background:radial-gradient(ellipse 50% 100% at 50% 0%,rgba(210,24,24,.75),rgba(160,10,10,0) 70%);animation:dmgd 1.1s ease-out forwards}@keyframes dmgd{0%{opacity:1}100%{opacity:0}}
-#chBr{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#07090d;color:#e9e2cf;font-family:inherit;opacity:0;pointer-events:none;transition:opacity .45s}#chBr.on{opacity:1;pointer-events:auto;cursor:pointer}#chBr small{letter-spacing:.3em;color:#b9a77a;font-size:14px}#chBr b{font-size:clamp(30px,4.4vw,54px);font-weight:800}#chBr p{margin:4px 0 0;font-size:17px;color:#cfc8b6}#chBr i{margin-top:26px;font-style:normal;font-size:12px;color:#6d6a62}
+#chBr{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#07090d;color:#e9e2cf;font-family:inherit;opacity:0;pointer-events:none;transition:opacity .45s}#chBr.on{opacity:1;pointer-events:auto;cursor:pointer}#chBr small{letter-spacing:.3em;color:#b9a77a;font-size:14px}#chBr b{font-size:clamp(30px,4.4vw,54px);font-weight:800}#chBr p{margin:4px 0 0;font-size:17px;color:#cfc8b6}#chBr .stp{display:flex;gap:0;margin-bottom:34px}#chBr .stp span{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:170px;font-size:15px;font-weight:700;color:#6d6a62}#chBr .stp span::before{content:'';width:10px;height:10px;border-radius:50%;background:#2c2f36;margin-bottom:8px;z-index:1}#chBr .stp span+span::after{content:'';position:absolute;top:4px;right:50%;width:100%;height:2px;background:#2c2f36}#chBr .stp em{font-style:normal;font-size:12px;color:inherit;opacity:.8}#chBr .stp small{letter-spacing:0;font-size:12px;font-weight:500;min-height:16px;color:#8f8a7c}#chBr .stp .r27p{color:#cfc8b6}#chBr .stp .r27p::before{background:#cfc8b6}#chBr .stp .r27c{color:#ff7a62}#chBr .stp .r27c::before{background:#f0482f;box-shadow:0 0 0 4px rgba(240,72,47,.25)}#chBr .stp span.r27c::after{background:#cfc8b6!important}#chBr .stp .r27p+.r27p::after{background:#cfc8b6!important}@media(max-width:640px){#chBr .stp span{width:31vw;font-size:13px}}#chBr i{margin-top:26px;font-style:normal;font-size:12px;color:#6d6a62}
 
 /* 광교 2027: 나침반·점수·거점 · 사다리 안내 · 열화상 */
 #sbTop{position:absolute;left:50%;top:60px;transform:translateX(-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:'Pretendard Variable','Noto Sans KR',sans-serif;z-index:6}
@@ -5392,7 +5392,7 @@ function swEnemy(e, dt) {
   if (s.patrol) { const wp = s.patrol[s.pi || 0], wx = wp[0] - e.x, wz = wp[1] - e.z, wd = Math.hypot(wx, wz); if (s.waitT > 0) { s.waitT -= dt; s.face += Math.sin(G.t * 1.7) * dt * 0.9; } else if (wd < 0.35) { s.pi = ((s.pi || 0) + 1) % s.patrol.length; s.waitT = s.wait || 1.2; } else { steer(e, wx / wd, wz / wd, 1.3, dt); s.face = angTo(wx, wz); walking = true; } }
   collide(e); e.yaw = angLerp(e.yaw, s.face, 1 - Math.exp(-4 * dt)); play(e.ch, walking ? 'walk' : s.pose || 'kneelAim', walking ? 1.3 / NAT.walk : undefined);
   if (s.surrT) return true;
-  const p = P.a; if (!p || !p.alive) return true;
+  const p = netTgt(e); if (!p || !p.alive) return true;
   const d = Math.hypot(p.x - e.x, p.z - e.z);
   const ctR = CTY.on || ALY.on ? ctySeeR(e) : 0; if (d > (ctR || 27)) { s.sus = Math.max(0, s.sus - dt); return true; }
   let see = 0;
@@ -5872,8 +5872,8 @@ function swTcAct(a) { if (a === 'g') swUse(); else if (a === 'f') skillSmoke(); 
 
 function swStart(act) { VW.autoV = false; if (act === CH_ORDER[0]) CHRUN.legs = [];
   act = act || 1; if (act === 2027 && SBMD.md === 'city' && !CTY.d) { const l = $('load'); if (l) l.textContent = '서울 지도 불러오는 중…'; ctyLoad().catch(() => { SBMD.md = 'story'; }).then(() => swStart(2027)); return; }
-  if (act === 2027 && SBMD.md === 'alley' && !ALY.ok) { const l = $('load'); if (l) l.textContent = '북창동 골목 불러오는 중…'; alyLoad().catch((e) => { console.warn(e); SBMD.md = 'story'; }).then(() => swStart(2027)); return; }
-  ALY.on = false; ctyMode(act === 2027 && SBMD.md === 'city'); if (act === 2027 && SBMD.md === 'alley') alyMode(true); if (CTY.on && CTY.cache && CTY.cache.cvS) CVH.S = CTY.cache.cvS; if (act === 2027 && (SBMD.md !== 'story' || !CTY.came)) CTY.res = null; const Dd = SW_DEF[act];
+  if (act === 2027 && SBMD.md === 'alley' && !ALY.ok) { const l = $('load'); if (l) l.textContent = '북창동 골목 불러오는 중…'; alyLoad().catch((e) => { console.warn(e); SBMD.md = 'city'; }).then(() => swStart(2027)); return; }
+  ALY.on = false; ctyMode(act === 2027 && SBMD.md === 'city'); if (act === 2027 && SBMD.md === 'alley') alyMode(true); if (CTY.on && CTY.cache && CTY.cache.cvS) CVH.S = CTY.cache.cvS; const Dd = SW_DEF[act];
   scExit(); WS_DEF[2] = GXA[act] ? WS_GXSNIPE : WS_SNIPE; WS_DEF[0] = GXA[act] ? WS_SHOT : WS_KNIFE; // 광복전선: 대검 칸을 산탄총으로
   setAct(act); D.on = false; SW.act = act; SBH.on = act === 2027; face27(SBH.on);
   clearWorld(); smokeClear(); xfxClear(); enxClear();
@@ -6034,18 +6034,19 @@ function swEnd(win, why) {
     rows = CHRUN.legs.filter((l) => l.id !== 1923).map((l) => [STAGE_N[l.id], (l.rank ? '평가 ' + l.rank : '완수') + ' · ' + fmt(l.t)]).concat(rows);
   }
   win ? SFX.clear() : SFX.fail();
-  const other = Dd.other || (SW.act === 2027 ? (CTY.on ? ['시청역부터', () => { swExit(); SBMD.md = 'story'; CTY.came = 1; swStart(2027); }] : ['서울광장부터', () => { swExit(); SBMD.md = 'city'; swStart(2027); }]) : GXA[SW.act] ? ['처음 화면으로', () => { swExit(); showTitle(); }] : ['챕터 1 방어전', () => { swExit(); startDefense(); }]);
+  const r27 = SW.act === 2027 && !SW.gf && !NET.on; if (r27 && win && R.ck27) { R.ck27 = null; try { saveGame(); } catch (e) { /* 저장 막힘 */ } }
+  const other = Dd.other || (r27 ? (win ? ['시청역만 다시', () => { r27New(); r27Go('story', 1); }] : ALY.on ? ['서울광장부터', () => { r27New(); r27Go('city', 1); }] : ['골목부터 다시', () => { r27New(); r27Go('alley', 1); }]) : SW.act === 2027 ? ['작전 개시', () => { r27New(); r27Go('alley'); }] : GXA[SW.act] ? ['처음 화면으로', () => { swExit(); showTitle(); }] : ['챕터 1 방어전', () => { swExit(); startDefense(); }]);
   setTimeout(() => {
-    $('ov').hidden = false; $('ov').classList.remove('art'); const gxr = !!GXA[SW.act];
+    r27Free(); $('ov').hidden = false; $('ov').classList.remove('art'); const gxr = !!GXA[SW.act];
     const mast = gxr ? '<div class="mast"><b>京城 號外</b><small>' + (Dd.sub || '').split('·')[0].trim() + '<br>' + (win ? '號外 · 第' + (STAGE_N[SW.act] ? Object.keys(STAGE_N).indexOf(String(SW.act)) + 1 : 1) + '報' : '號外') + '</small></div>' : '';
     const seal = gxr && win ? '<div class="seal">' + rank + '<small>評價</small></div>' : '';
     const fin = gxr && win && SW.act === 1923 ? '<div class="fin"><span>챕터 1 · 경성의 열흘 <em>완결</em></span><span>광복까지 <em>22년</em></span></div>' : '';
     $('ov').innerHTML = '<div class="panel swres' + (gxr ? ' gxres' : '') + '">' + mast + seal + fin + '<div class="kick">' + Dd.kick + '</div><h1>' + h1 + '</h1><h2>' + (win ? (gxr ? '평가 ' + rank + ' · ' + ({ S: '완벽한 작전', A: '훌륭한 작전', B: '무사히 마친 작전', C: '아슬아슬한 작전' }[rank] || '') : '평가 <b class="rk rk' + rank + '">' + rank + '</b>') : (why || '')) + '</h2>' +
       '<div class="box"><ul class="swrows">' + rows.map(([a, b]) => '<li><span>' + a + '</span><b>' + b + '</b></li>').join('') + '</ul></div>' +
       '<div class="box hist"><h3>' + histHead + '</h3><ul>' + hist.map((t) => '<li>' + t + '</li>').join('') + '</ul><p class="note">' + note + '</p></div>' +
-      '<div class="btns"><button class="btn pri" id="swAgain">다시 하기</button><button class="btn" id="swDef">' + other[0] + '</button><button class="btn" id="toTitle">타이틀로</button></div></div>';
+      '<div class="btns"><button class="btn pri" id="swAgain">' + (r27 ? (win ? '골목부터 다시' : '이 구간 다시') : '다시 하기') + '</button><button class="btn" id="swDef">' + other[0] + '</button><button class="btn" id="toTitle">타이틀로</button></div></div>';
     const nx = win && nextCh(SW.act); if (nx) { $('swAgain').insertAdjacentHTML('beforebegin', '<button class="btn pri" id="chNext">다음 · ' + (STAGE_N[nx] || ACTS[nx].kick) + '</button>'); $('swAgain').classList.remove('pri'); $('chNext').onclick = () => { if (GXA[nx]) { swExit(); swStart(nx); } else goChapter(nx); }; }
-    $('swAgain').onclick = () => swStart(SW.act); $('swDef').onclick = other[1]; $('toTitle').onclick = () => { swExit(); showTitle(); };
+    $('swAgain').onclick = () => { if (!r27) { swStart(SW.act); return; } if (win) { r27New(); r27Go('alley', 1); } else { R27.die++; r27Go(SBMD.md, 1); } }; $('swDef').onclick = other[1]; $('toTitle').onclick = () => { swExit(); showTitle(); };
   }, win ? 900 : 1600);
 }
 function chBridge(nx, dl) {
@@ -16246,7 +16247,7 @@ ACTS[12] = Object.assign({}, ACTS[1], { id: 12, nw: 3, vmap: [0, 2, 7, 10], reli
   waves: WAVES_A12, hist: HIST_A12, counters: {}, fronts: WAVE_FRONTS_A12, objs: () => m12Objs() });
 ACTS[684] = Object.assign({}, ACTS[1], { id: 684, snow: false, swOnly: true, kick: '특수작전 · 작전명 684', sub: '1971 · 북한 침투', h1: '작전명 <span>684</span>', hud: '특수작전 · 684 북한 침투', go: '출동 · 684 북한 침투', story: '' });
 const TXT0 = { ev: EVENTS.map((e) => ({ t: e.t, d: e.d, a: e.a.map((o) => o.slice()) })), so: Object.fromEntries(Object.entries(SORTIES).map(([k, v]) => [k, { n: v.n, d: v.d, reward: v.reward }])), cd: Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [k, { n: v.n, d: v.d }])) };
-ACTS[2027] = Object.assign({}, ACTS[1], { id: 2027, snow: false, swOnly: true, kick: '1화', sub: '2027.6.24 밤 9시 2분 · 서울광장 → 1·2호선 시청역', h1: '시청역 <span>인질극</span>', hud: '2027 · 시청역', go: '진입 · 시청역', story: '' });
+ACTS[2027] = Object.assign({}, ACTS[1], { id: 2027, snow: false, swOnly: true, kick: '1화', sub: '2027.6.24 저녁 8시 20분 · 북창동 골목 → 서울광장 → 시청역', h1: '시청역 <span>인질극</span>', hud: '2027 · 시청역', go: '진입 · 시청역', story: '' });
 ACTS[1923] = Object.assign({}, ACTS[1], { id: 1923, snow: true, swOnly: true, kick: '챕터 1 · 경성의 열흘', sub: '1923.1.22 · 효제동 포위망', h1: '효제동 <span>포위망</span>', hud: '1945 · 효제동', go: '출동 · 효제동', story: '' });
 const GS_FOE0 = Object.assign({}, SKIN.foe);
 ACTS[112] = Object.assign({}, ACTS[1], { id: 112, snow: true, swOnly: true, kick: '챕터 1 · 경성의 열흘', sub: '1923.1.12 · 종로경찰서 투탄', h1: '종로경찰서 <span>투탄</span>', hud: '1945 · 종로', go: '출동 · 종로경찰서', story: '' });
@@ -16840,7 +16841,7 @@ const CTY_SKY = { bg: '#1c1d22', fn: 60, hs: '#b4c2dc', hg: '#6b5a50', hi: 4.1, 
 const ctySeeR = (e) => (VW.m === 3 ? 25 : 42) * (e.type === 'sniper' ? 1.35 : 1); // 위에서 볼 땐 화면 밖에서 맞지 않게 짧게
 const ctyD = () => (P.a ? Math.hypot(P.a.x - CTY.X[0], P.a.z - CTY.X[1]) : 0);
 const CTY_DEF = {
-  name: '서울광장', kick: '2027 · 1막', sub: '2027.6.24 밤 9시 2분 · 서울 시청 앞', h1: '서울광장 <span>돌파</span>', clock0: 21 * 60 + 2, clockM: () => Math.min(21 * 60 + 12.9, 21 * 60 + 2 + SW.t / 24), start: [-21, 94], extract: [-21, 95.4], sky: CTY_SKY,
+  name: '서울광장', kick: '2027 · 2막', sub: '2027.6.24 밤 9시 2분 · 서울 시청 앞', h1: '서울광장 <span>돌파</span>', clock0: 21 * 60 + 2, clockM: () => Math.min(21 * 60 + 12.9, 21 * 60 + 2 + SW.t / 24), start: [-21, 94], extract: [-21, 95.4], sky: CTY_SKY,
   kia: '제압 <b id="swK">0</b> / <b id="swT">14</b> · 시민 <b id="swC">0</b> / 3<b id="kiaN" hidden></b><b id="killN" hidden></b>', pauseH2: () => '제압 ' + SW.resolved + ' / ' + SW.total + ' · 시민 대피 ' + SW.saved + ' / 3 · 5번 출구까지 ' + Math.round(ctyD()) + 'm',
   vis: (e) => { const p = P.a; return !!p && Math.hypot(p.x - e.x, p.z - e.z) < (VW.m === 3 ? 34 : 95) && !blocked(p.x, p.z, e.x, e.z); },
   see: (e, s, d, los) => { let v = G.t - (P.noiseT == null ? -9 : P.noiseT) < 0.3 && d < 26 ? 1.8 : 0; if (los) v = Math.max(v, d < 7 ? 2 : d < 14 ? 1.1 : d < 24 ? 0.7 : 0.4); return v; },
@@ -16879,8 +16880,8 @@ function ctyTickG(dt) {
 }
 // 출구로 내려가면 바로 2막 시청역으로 이어진다
 function ctyNext() {
-  if (CTY.going) return; CTY.going = 1; CTY.res = { t: SW.t, k: SW.resolved, n: SW.total, s: SW.saved }; const inv = P.a; if (inv) P.invT = 9; SFX.clear(); let d = $('chBr'); if (!d) { d = document.createElement('div'); d.id = 'chBr'; document.body.appendChild(d); }
-  d.innerHTML = '<small>2027년 6월 24일 밤 9시 13분</small><b>시청역 지하 2층 대합실</b><p>5번 출구 계단을 내려간다. 승강장 쪽에서 비명이 들린다.</p><i>클릭하면 바로 이어져요</i>'; d.className = 'on';
+  if (CTY.going) return; CTY.going = 1; r27Save('city'); const inv = P.a; if (inv) P.invT = 9; SFX.clear(); let d = $('chBr'); if (!d) { d = document.createElement('div'); d.id = 'chBr'; document.body.appendChild(d); }
+  d.innerHTML = r27Card('story', '2027년 6월 24일 밤 9시 13분', '시청역 지하 2층 대합실', '5번 출구 계단을 내려간다. 승강장 쪽에서 비명이 들린다.'); d.className = 'on';
   let gone = false; const go = () => { if (gone) return; gone = true; CTY.going = 0; const ns = NET.started; swExit(); CTY.came = 1; SBMD.md = 'story'; NET.started = ns; if (NET.on) { NET.emap.clear(); NET.last = null; } swStart(2027); setTimeout(() => { d.className = 'off'; }, 350); }; d.onclick = go; setTimeout(go, 2600);
 }
 function warmUp() { // 전투 중 처음 보는 것이 나올 때마다 멈칫하지 않게, 시작할 때 한꺼번에 준비한다
@@ -16907,7 +16908,7 @@ function warmTex() { // 장면에 있는 모든 그림(가까운 차의 자세�
 function ctyIntro() {
   wrWarm();
   vwSet(view1() ? 1 : 3); const go = () => { banner('서울광장', '2027.6.24 21:02 · 세종대로에서 시청역 5번 출구까지 140m'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 시청 앞을 막고 있다. 5번 출구로 역에 들어가야 한다. 시민이 아직 남아 있으니 확인하고 쏴라.'); radio('알파 2', '앞에 버려진 차가 많습니다. 차 뒤로 붙어서 올라가시죠.', true); };
-  if (PRO.skipAll || NET.on) { wrThen(go); return; } const fl = () => wrThen(() => ctyFly(go)); if (CTY.saw) fl(); else { CTY.saw = 1; sbPrologue(fl); }
+  if (PRO.skipAll || NET.on || R27.re) { R27.re = 0; wrThen(go); return; } const fl = () => wrThen(() => ctyFly(go)); if (CTY.saw) fl(); else { CTY.saw = 1; sbPrologue(fl); }
 }
 // ---- 하늘에서 내려오는 첫 장면: 남대문로 위 → 세종대로를 따라 → 분대 바로 뒤
 const CTY_K = [[[-168, 178, 452], [26, 6, -70]], [[-96, 118, 318], [26, 8, -70]], [[-44, 70, 212], [22, 10, -64]], [[-25, 34, 142], [6, 4, -10]]];
@@ -17130,11 +17131,11 @@ function alyRubble(G0) {
 }
 // ---- 튀어나오는 적: 계단 입구·부서진 가게 안에 있다가 가까이 오면 뛰쳐나온다. 소리와 동료의 외침이 먼저다
 function alyPop(e) {
-  const a = e.sw.amb, p = P.a; if (!a || a.on || !p) return; a.on = 1; e.alB = { t: 0, d: a.d == null ? 0.22 : a.d, to: a.to }; e.anchor = null; e.sw.holdT = 0; const v = clamp(1.25 - Math.hypot(p.x - e.x, p.z - e.z) / 16, 0.2, 1); noise(0.10, 0.20 * v, 900, 'lowpass'); noise(0.34, 0.12 * v, 5200, 'highpass'); tone(130, 0.12, 'square', 0.05 * v, 50); for (let i = 0; i < 3; i++) puff(e.x + rand(-0.4, 0.4), 0.4 + i * 0.5, e.z + rand(-0.4, 0.4), 0.7, 0.9, rand(-0.3, 0.3), 0.25, rand(-0.3, 0.3), 0.16);
+  const a = e.sw.amb, p = netTgt(e); if (!a || a.on || !p) return; a.on = 1; e.alB = { t: 0, d: a.d == null ? 0.22 : a.d, to: a.to }; e.anchor = null; e.sw.holdT = 0; const v = clamp(1.25 - Math.hypot(p.x - e.x, p.z - e.z) / 16, 0.2, 1); noise(0.10, 0.20 * v, 900, 'lowpass'); noise(0.34, 0.12 * v, 5200, 'highpass'); tone(130, 0.12, 'square', 0.05 * v, 50); for (let i = 0; i < 3; i++) puff(e.x + rand(-0.4, 0.4), 0.4 + i * 0.5, e.z + rand(-0.4, 0.4), 0.7, 0.9, rand(-0.3, 0.3), 0.25, rand(-0.3, 0.3), 0.16);
   const al = G.actors.find((o) => o.alive && o !== p && !o.player && o.team === p.team && Math.hypot(o.x - p.x, o.z - p.z) < 26); if (a.say) { if (al) callout(al, a.say, 3); else radio('알파 2', a.say, true); }
 }
 function alyBurst(e, dt) {
-  const b = e.alB, p = P.a; b.t += dt; if (!p || !p.alive) { e.alB = null; return false; } const py = angTo(p.x - e.x, p.z - e.z); if (b.t < b.d) { e.cd = Math.max(e.cd, 0.35); e.yaw = angLerp(e.yaw, py, 1 - Math.exp(-12 * dt)); collide(e); play(e.ch, 'aim'); return true; }
+  const b = e.alB, p = netTgt(e); b.t += dt; if (!p || !p.alive) { e.alB = null; return false; } const py = angTo(p.x - e.x, p.z - e.z); if (b.t < b.d) { e.cd = Math.max(e.cd, 0.35); e.yaw = angLerp(e.yaw, py, 1 - Math.exp(-12 * dt)); collide(e); play(e.ch, 'aim'); return true; }
   const dx = b.to[0] - e.x, dz = b.to[1] - e.z, l = Math.hypot(dx, dz), sp = (e.run || e.spd * 1.6) * 1.12; if (l < 0.35 || b.t > b.d + 1.7) { e.alB = null; e.cd = rand(0.28, 0.5); return false; } steer(e, dx / l, dz / l, sp, dt); e.cd = Math.max(e.cd, 0.28); e.yaw = angLerp(e.yaw, l < 1.1 ? py : angTo(dx, dz), 1 - Math.exp(-13 * dt)); if (e.ch.lockT <= 0) play(e.ch, 'run', sp / NAT.run); return true;
 }
 // ---- 작전 정의
@@ -17147,10 +17148,10 @@ const ALY_SBP = [
 ];
 const alyD = () => (P.a ? Math.hypot(P.a.x - ALY.X[0], P.a.z - ALY.X[1]) : 0);
 const ALY_DEF = {
-  name: '북창동 골목', kick: '2027 · 1막 앞', sub: '2027.6.24 오후 8시 20분 · 비 갠 북창동', h1: '북창동 <span>돌파</span>', clock0: 20 * 60 + 20, clockM: () => Math.min(20 * 60 + 50, 20 * 60 + 20 + SW.t / 24), start: ALY.S.slice(), extract: [-42, 0.9], sky: ALY_SKY,
+  name: '북창동 골목', kick: '2027 · 1막', sub: '2027.6.24 오후 8시 20분 · 비 갠 북창동', h1: '북창동 <span>돌파</span>', clock0: 20 * 60 + 20, clockM: () => Math.min(20 * 60 + 50, 20 * 60 + 20 + SW.t / 24), start: ALY.S.slice(), extract: [-42, 0.9], sky: ALY_SKY,
   kia: '제압 <b id="swK">0</b> / <b id="swT">16</b> · 시민 <b id="swC">0</b> / 2<b id="kiaN" hidden></b><b id="killN" hidden></b>', pauseH2: () => '제압 ' + SW.resolved + ' / ' + SW.total + ' · 북쪽 출구까지 ' + Math.round(alyD()) + 'm',
   vis: (e) => { const p = P.a; return !!p && Math.hypot(p.x - e.x, p.z - e.z) < (VW.m === 3 ? 30 : 80) && !blocked(p.x, p.z, e.x, e.z); },
-  see: (e, s, d, los) => { if (s.amb) { const p = P.a, a = s.amb; if (d < a.r && (!a.ok || a.ok(p))) return 99; return los && d < 11 ? 1.0 : 0; } let v = G.t - (P.noiseT == null ? -9 : P.noiseT) < 0.3 && d < 22 ? 1.8 : 0; if (los) v = Math.max(v, d < 7 ? 2 : d < 14 ? 1.1 : d < 24 ? 0.7 : 0.4); return v; },
+  see: (e, s, d, los) => { if (s.amb) { const p = netTgt(e), a = s.amb; if (d < a.r && (!a.ok || a.ok(p))) return 99; return los && d < 11 ? 1.0 : 0; } let v = G.t - (P.noiseT == null ? -9 : P.noiseT) < 0.3 && d < 22 ? 1.8 : 0; if (los) v = Math.max(v, d < 7 ? 2 : d < 14 ? 1.1 : d < 24 ? 0.7 : 0.4); return v; },
   objs: () => [[SW.ph === 'extract' ? '북쪽 출구로 나가기' : '북쪽 출구 확보', Math.round(alyD()) + 'm', SW.ph === 'done' ? 'done' : ''], ['침투조 제압', SW.resolved + ' / ' + SW.total, SW.resolved >= SW.total ? 'done' : ''], ['시민 대피', SW.saved + ' / 2', SW.saved >= 2 ? 'done' : ''], ['거점 확보', (SW.sbPn || 0) + ' / 4', SW.sbPn >= 4 ? 'done' : '']],
   nav: alyNav, radar: alyRadar, build: alyBuild, setup: alySetup, tick: alyTickG, intro: alyIntro,
   result: (win) => { const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60); return { rank: win ? 'A' : '-', h1: '북창동 <span>' + (win ? '돌파' : '작전 실패') + '</span>', rows: [['침투조 제압', SW.resolved + ' / ' + SW.total], ['시민 대피', SW.saved + ' / 2'], ['거점 확보', (SW.sbPn || 0) + ' / 4'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']], histHead: '', hist: [], note: '건물 자리는 OpenStreetMap의 실제 북창동 네거리를 바탕으로 했고, 상호와 사건은 모두 가상입니다. © OpenStreetMap contributors (ODbL)' }; }
@@ -17176,7 +17177,7 @@ function alyNav(a, gx, gz) {
   let b = -1, bc = 1e9; for (const m of [0.34, 0.05]) { for (let i = 0; i < n; i++) { const d = Math.hypot(N[i][0] - a.x, N[i][1] - a.z); if (D[i] < 1e9 && d < 20 && d + D[i] < bc && alyClear(a.x, a.z, N[i][0], N[i][1], m)) { bc = d + D[i]; b = i; } } if (b >= 0) break; } if (b < 0) return [gx, gz]; if (Math.hypot(N[b][0] - a.x, N[b][1] - a.z) < 0.7 && F[b] >= 0) b = F[b]; a.alP = N[b]; a.alG = [gx, gz]; a.alT = G.t + 0.5; return a.alP;
 }
 function alySetup() {
-  SW.gf = null; xpReset(); P.out = false; sbPerf(); RPG.n = 2; RPG.cd = 0; RPG.list.length = 0; rpgHud(); sbBlackout(false); BO.at = 0; FL.on = false; flHud(); scene.fog.color.set('#4a4149'); scene.fog.far = 700; SBH.on = true; ALY.rf = {}; ALN.e = null;
+  SW.gf = null; xpReset(); P.out = false; sbPerf(); RPG.n = 2; RPG.cd = 0; RPG.foeT = 35; RPG.list.length = 0; rpgHud(); sbBlackout(false); BO.at = 0; FL.on = false; flHud(); scene.fog.color.set('#4a4149'); scene.fog.far = 700; SBH.on = true; ALY.rf = {}; ALN.e = null;
   const H = (t, x, z, f, o) => swHide(t, x, z, f, Object.assign({ react: rand(0.7, 1.2) }, o || {})), W = -Math.PI / 2;
   const A = (t, x, z, f, r, to, say, ok) => H(t, x, z, f, { free: true, react: 0.6, amb: { r, to, say, ok } });
   H('rifle', -19.6, -1.6, W); H('grunt', -12.0, -0.6, W); A('rusher', -7.45, 6.05, Math.PI, 6.6, [-7.8, 2.6], '오른쪽 계단! 튀어나온다!', (p) => p.z < 4.4);
@@ -17189,14 +17190,14 @@ function alyTickG(dt) {
   if (NET.guest && NET.started) return; void dt; const p = P.a, F = ALY.rf, go = (k, pts, a, b, l) => { if (F[k]) return; F[k] = 1; SW.total += pts.length; for (const [x, z] of pts) { const e = gfSpawnFoe(x, z); e.gfE = false; e.reinf = true; } banner(a, b); radio('상황실', l); SFX.horn && SFX.horn(); };
   if (SW.sbP && SW.sbP[2].own) go('e', [[38, 1], [40, -1]], '동쪽에서 증원', '큰길 동쪽에서 2명이 네거리로 달려옵니다', '알파1, 동쪽 큰길에서 두 명 더 접근한다. 오른쪽 조심해라!');
   if (SW.ph === 'search' && ((SW.sbP && SW.sbP[3].own) || SW.resolved >= SW.total)) { SW.ph = 'extract'; setMarker(ALY.X[0], ALY.X[1], '북쪽 출구 · 나가기'); banner('북쪽 출구 확보', '골목을 빠져나가면 서울광장입니다'); SFX.clear(); radio('상황실', '알파1, 출구 확보 확인. 서울광장 쪽 총성이 심하다. 바로 이동해라!'); }
-  if (SW.ph === 'extract' && p && p.alive && !P.out && alyD() < 2.4) { SW.ph = 'done'; alyNext(); }
+  if (SW.ph === 'extract' && p && p.alive && !P.out && alyD() < 2.4) { SW.ph = 'done'; if (NET.host && NET.started) netSend('next', {}); alyNext(); }
 }
 function alyNext() {
-  if (ALY.going) return; ALY.going = 1; if (P.a) P.invT = 9; SFX.clear(); let d = $('chBr'); if (!d) { d = document.createElement('div'); d.id = 'chBr'; document.body.appendChild(d); }
-  d.innerHTML = '<small>2027년 6월 24일 밤 9시 2분</small><b>서울광장</b><p>골목을 빠져나오자 불타는 광장이 펼쳐진다.</p><i>클릭하면 바로 이어져요</i>'; d.className = 'on'; let gone = false; const go = () => { if (gone) return; gone = true; ALY.going = 0; swExit(); SBMD.md = 'city'; CTY.saw = 1; swStart(2027); setTimeout(() => { d.className = 'off'; }, 900); }; d.onclick = go; setTimeout(go, 2600);
+  if (ALY.going) return; ALY.going = 1; r27Save('alley'); if (P.a) P.invT = 9; SFX.clear(); let d = $('chBr'); if (!d) { d = document.createElement('div'); d.id = 'chBr'; document.body.appendChild(d); }
+  d.innerHTML = r27Card('city', '2027년 6월 24일 밤 9시 2분', '서울광장', '골목을 빠져나오자 불타는 광장이 펼쳐진다.'); d.className = 'on'; let gone = false; const go = () => { if (gone) return; gone = true; ALY.going = 0; const ns = NET.started; swExit(); SBMD.md = 'city'; CTY.saw = 1; R27.re = 0; NET.started = ns; if (NET.on) { NET.emap.clear(); NET.last = null; } swStart(2027); setTimeout(() => { d.className = 'off'; }, 900); }; d.onclick = go; setTimeout(go, 2600);
 }
 function alyIntro() {
-  alyWarm(); vwSet(1); wrThen(() => { banner('북창동 골목', '2027.6.24 20:20 · 네거리를 뚫고 서울광장으로'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 북창동 네거리를 막고 있다. 골목을 뚫고 서울광장으로 나가라. 가게 안에 시민이 숨어 있으니 확인하고 쏴라.'); radio('알파 2', '큰길은 저격수가 봅니다. 오른쪽 뒷골목으로 돌아갈 수도 있습니다.', true); }, '북창동 골목 준비 중');
+  alyWarm(); vwSet(1); const go = () => { banner('북창동 골목', '2027.6.24 20:20 · 네거리를 뚫고 서울광장으로'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 북창동 네거리를 막고 있다. 골목을 뚫고 서울광장으로 나가라. 가게 안에 시민이 숨어 있으니 확인하고 쏴라.'); radio('알파 2', '큰길은 저격수가 봅니다. 오른쪽 뒷골목으로 돌아갈 수도 있습니다.', true); }, on = () => wrThen(go, '북창동 골목 준비 중'); if (PRO.skipAll || NET.on || R27.re || CTY.saw) { R27.re = 0; on(); } else { CTY.saw = 1; sbPrologue(on); }
 }
 function alyWarm() {
   if (window.__CAP || window.__noRender || ALY.warmed || !renderer.compileAsync) { alyEnv(); warmUp(); return; } ALY.warmed = 1; WR.hold = 1; WR.t0 = performance.now(); warmLoad(); try { DR.ct = 0; dChars(0); } catch (e) { softErr(e, 'dChars'); } const P2 = [], UP = Object.values(ALY.T), up = (f) => { const t = UP.pop(); if (!t || !SW.on) { f(); return; } try { renderer.initTexture(t); } catch (e) { /* 처음 볼 때 올라간다 */ } setTimeout(() => up(f), 8); }, env = () => { const t = envMapGet(); if (!t) return; for (const [m, k] of CTY.envM) if (!m.envMap) { m.envMap = t; m.envMapIntensity = k; m.needsUpdate = true; } };
@@ -17206,6 +17207,25 @@ function alyWarm() {
 function alyFrame(raw) { if (!ALY.on || !SW.on || !ALY.cache) return; CTY.t.value += raw; { const q = VW.m === 3; WR.u.q.value = q ? 0.4 : 1; if (q && !ALY.cut) { ALY.cut = 1; for (const m of ALY.m) m.needsUpdate = true; } ALY.u.cut.value.set(q ? 1 : 0, P.a ? P.a.z + 1.4 : 0); if (ALY.wr) ALY.wr.visible = !q; } hemi.intensity = ALY_SKY.hi; cvhTick(); }
 function alyRadar(X, Y, k) { const p = P.a, r = 100 / k + 4; rx.fillStyle = 'rgba(120,132,152,.34)'; for (const [a, b, c, d] of [[-46, 44, -4.6, 4.6], [-3.6, 4, -44, -4.6], [-19.5, -16, 4.6, 32], [1.5, 5, 4.6, 32], [-19.5, 5, 28.5, 32]]) rx.fillRect(X(a), Y(c), (b - a) * k, (d - c) * k); for (const o of OBST) { if (o.kind === 'post' || o.x1 < p.x - r || o.x0 > p.x + r || o.z1 < p.z - r || o.z0 > p.z + r) continue; rx.fillStyle = o.kind === 'wall' ? 'rgba(208,186,140,.6)' : 'rgba(190,170,130,.75)'; rx.fillRect(X(o.x0), Y(o.z0), Math.max(1.2, (o.x1 - o.x0) * k), Math.max(1.2, (o.z1 - o.z0) * k)); } rx.strokeStyle = '#ffd24a'; rx.lineWidth = 2; rx.beginPath(); rx.arc(X(ALY.X[0]), Y(ALY.X[1]), 5, 0, TAU); rx.stroke(); }
 /*ALLEY-END*/
+/*RUN27-BEGIN*/
+// ================= 한 판으로 잇기 (2026.12.24): 1막 북창동 골목 → 2막 서울광장 → 3막 시청역. 구간 기록을 모아 두고, 쓰러지면 그 구간부터 다시
+const R27 = window.__R27 = { leg: {}, re: 0, die: 0 };
+const R27_ST = [['alley', '북창동 골목'], ['city', '서울광장'], ['story', '시청역']];
+const r27T = (t) => Math.floor(t / 60) + '분 ' + String(Math.floor(t % 60)).padStart(2, '0') + '초';
+function r27New() { R27.leg = {}; R27.die = 0; R27.re = 0; }
+function r27Save(md) { R27.leg[md] = { t: SW.t, k: SW.resolved, n: SW.total, s: SW.saved, m: SW.sbN || 0 }; const nx = md === 'alley' ? 'city' : 'story'; if (!NET.on && R.ck27 !== nx) { R.ck27 = nx; try { saveGame(); } catch (e) { /* 저장 막힘 */ } } }
+function r27Go(md, re) { swExit(); SBMD.md = md; R27.re = re ? 1 : 0; if (md === 'story' && re) CTY.came = 1; swStart(2027); }
+function r27Rows() { return R27_ST.slice(0, 2).map(([k, n], i) => { const l = R27.leg[k]; return l ? [(i + 1) + '막 ' + n, '제압 ' + l.k + ' / ' + l.n + ' · 시민 ' + l.s + ' / ' + l.m + ' · ' + r27T(l.t)] : null; }).filter(Boolean); }
+function r27Sum() { const L = Object.values(R27.leg); if (!L.length) return []; const a = L.reduce((o, l) => { o.t += l.t; o.k += l.k; o.s += l.s; return o; }, { t: SW.t, k: SW.resolved, s: SW.saved }); return [['전체', r27T(a.t) + ' · 제압 ' + a.k + '명 · 구출 ' + a.s + '명' + (R27.die ? ' · 다시 도전 ' + R27.die + '회' : '')]]; }
+function r27Card(md, small, title, line) { // 구간 사이 화면: 지금까지 지나온 길 + 다음 장소
+  const at = R27_ST.findIndex((q) => q[0] === md); return '<div class="stp">' + R27_ST.map(([k, n], i) => { const l = R27.leg[k]; return '<span class="' + (i < at ? 'r27p' : i === at ? 'r27c' : '') + '"><em>' + (i + 1) + '막</em>' + n + '<small>' + (i < at && l ? r27T(l.t) + ' · 시민 ' + l.s + '명' : i === at ? '지금 이동' : '') + '</small></span>'; }).join('') + '</div><small>' + small + '</small><b>' + title + '</b><p>' + line + '</p><i>클릭하면 바로 이어져요</i>';
+}
+// 방장 화면의 숨은 적: 방장만이 아니라 가장 가까운 대원에게 반응한다
+function netTgt(e) { let b = P.a; if (!NET.host || !NET.started) return b; let d = b && b.alive && !P.out ? Math.hypot(b.x - e.x, b.z - e.z) : 1e9; for (const p of NET.peers.values()) { const a = p.a; if (!a || !a.alive || a.removed || a.noTgt) continue; const q = Math.hypot(a.x - e.x, a.z - e.z); if (q < d) { d = q; b = a; } } return b; }
+function r27Free() { try { if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); } catch (e) { /* 지원 안 함 */ } }
+addEventListener('mousedown', () => { const d = $('chBr'); if (document.pointerLockElement && d && d.className === 'on' && d.onclick) d.onclick(); }, true); // 마우스가 잡힌 채로도 '클릭하면 바로 이어져요'가 되게
+/*RUN27-END*/
+
 /*LAND-BEGIN*/
 // ================= 서울광장 대표 장소 · 미리 계산한 빛 (2026.12.24)
 // 서울도서관(옛 시청) · 덕수궁 대한문 · 시청역 출입구를 실제 모습에 맞춰 다시 지었다. 빛은 광장 전체를 1m 간격으로 미리 계산해(land/gi.c) 벽 · 차 · 사람 어디에나 비춘다
@@ -18042,9 +18062,9 @@ function gfFarSpawn() {
   for (const s of GF_THEM_TDM) { let sc = p ? Math.hypot(s[0] - p.x, s[1] - p.z) : 0; if (p && !blocked(p.x, p.z, s[0], s[1])) sc -= 30; for (const e of SW.enemies) if (e.alive && Math.hypot(e.x - s[0], e.z - s[1]) < 3) sc -= 8; sc += Math.random() * 6; if (sc > bs) { bs = sc; best = s; } }
   return [best[0] + rand(-0.8, 0.8), best[1] + rand(-0.8, 0.8)];
 }
-function gfPlace(a, i) { const s = CTY.on ? [CTY.S[0] + [0, -2.4, 2.4, -4.6, 4.6][i % 5], CTY.S[1] - 1.5 + (i % 2) * 1.4] : GF_US[i % GF_US.length]; a.x = s[0]; a.z = s[1]; a.yaw = Math.PI; a.dk = null; }
+function gfPlace(a, i) { if (ALY.on) { a.x = ALY.S[0] - [0, 1.4, 2, 2.4, 3][i % 5]; a.z = ALY.S[1] + [0, -2.3, 0.9, -0.9, 0.2][i % 5]; a.yaw = Math.PI / 2; a.dk = null; return; } const s = CTY.on ? [CTY.S[0] + [0, -2.4, 2.4, -4.6, 4.6][i % 5], CTY.S[1] - 1.5 + (i % 2) * 1.4] : GF_US[i % GF_US.length]; a.x = s[0]; a.z = s[1]; a.yaw = Math.PI; a.dk = null; }
 function gfReviveAlly(r, i) { r.alive = true; r.downT = 0; r.gxWnd = null; r.gxWndUsed = false; r.hp = r.maxhp; r.mvOn = true; gfPlace(r, i + 1); play(r.ch, 'idle'); if (!r.label) addLabel(r, 'nm', r.name); }
-function gfRespawnMe() { const a = P.a; a.hp = a.maxhp; gfPlace(a, 0); P.invT = 2; P.lad = null; P.dodge = null; if (VW.m === 1) { VW.yaw = Math.PI; VW.pitch = 0; } for (let i = 0; i < 4; i++) WS.mag[i] = wsMagMax(i); WS.relT = 0; wsHud(true); XPK.streak = 0; document.body.classList.remove('gfDead'); void document.body.offsetWidth; document.body.classList.add('gfDead'); setTimeout(() => document.body.classList.remove('gfDead'), 1400); }
+function gfRespawnMe() { const a = P.a; a.hp = a.maxhp; gfPlace(a, 0); P.invT = 2; P.lad = null; P.dodge = null; if (VW.m === 1) { VW.yaw = a.yaw; VW.pitch = 0; } for (let i = 0; i < 4; i++) WS.mag[i] = wsMagMax(i); WS.relT = 0; wsHud(true); XPK.streak = 0; document.body.classList.remove('gfDead'); void document.body.offsetWidth; document.body.classList.add('gfDead'); setTimeout(() => document.body.classList.remove('gfDead'), 1400); }
 // 내가 쓰러졌을 때: 데스매치는 바로 다시 투입, 건파이트는 그 라운드 패배
 function gfDown(a) {
   const F = SW.gf; if (!F) return false;
@@ -18145,14 +18165,14 @@ function netRecv(m) {
   else if (m.t === 'dmg') { if (m.to === NET.id && P.a && P.a.alive && !P.out && G.state === 'play') hurt(P.a, m.d, 'foe', { kb: m.kb, net: 1 }); }
   else if (m.t === 'down') { if (NET.host && SW.gf && SW.gf.md === 'tdm') { SW.gf.them++; gfCheckEnd(); } }
   else if (m.t === 'ev') { if (!NET.guest || !SW.on) return; NET.mute = true; try { if (m.k === 'b') banner(m.a, m.b); else if (m.k === 'r') radio(m.a, m.b); else if (m.k === 'f') feed(m.a, m.b); } finally { NET.mute = false; } }
-  else if (m.t === 'next') { if (NET.guest && SW.on) ctyNext(); }
+  else if (m.t === 'next') { if (NET.guest && SW.on) { if (ALY.on) alyNext(); else if (CTY.on) ctyNext(); } }
   else if (m.t === 'end') { if (NET.guest && SW.on && G.state === 'play') endGame(!!m.w, m.y || ''); }
 }
 function netRelay(k, a, b) { if (NET.host && NET.started && !NET.mute && SW.on) netSend('ev', { k, a: a == null ? '' : String(a), b: b == null ? '' : String(b) }); }
 // ---- 친구 몸(다른 화면의 대원): 경찰특공대 모델 + 이름표. 방장 화면에선 적이 이 몸을 노리고, 맞으면 그 친구에게 피해를 보낸다
 function netPeerActor(p) {
   if (p.a && !p.a.removed) return p.a; if (!SW.on || !CHR.loaded) return null;
-  const a = newActor({ name: p.n, x: CTY.on ? CTY.S[0] : 0, z: CTY.on ? CTY.S[1] : 23, team: FRIEND, hp: 200, maxhp: 200, r: 0.38, net: p.id, yaw: Math.PI });
+  const a = newActor({ name: p.n, x: ALY.on ? ALY.S[0] : CTY.on ? CTY.S[0] : 0, z: ALY.on ? ALY.S[1] : CTY.on ? CTY.S[1] : 23, team: FRIEND, hp: 200, maxhp: 200, r: 0.38, net: p.id, yaw: Math.PI });
   const ak = spKey('spA'); a.ch = makeBody(ak, { gun: 'k1a', ring: '#7dffb0', ringA: 0.7, scale: 0.97 }); play(a.ch, 'idle'); addLabel(a, 'nm', p.n); p.a = a; return a;
 }
 function netDropPeer(p) { const a = p.a; if (a && !a.removed) { removeBody(a.ch); if (a.label) { a.label.remove(); a.label = null; } a.removed = true; a.alive = false; } p.a = null; }
@@ -18201,7 +18221,7 @@ function netGuestApply(dt) {
     if (c.removed) return; c.x += (x - c.x) * Math.min(1, dt * 10); c.z += (z - c.z) * Math.min(1, dt * 10); c.yaw = yaw; const S = ['hide', 'tied', 'run', 'follow'][st] || c.cv.st;
     if (fd && !c.cv.found) { c.cv.found = true; c.hid = false; } if (S !== c.cv.st) { c.cv.st = S; play(c.ch, S === 'run' || S === 'follow' ? 'run' : S === 'tied' ? 'kneelUp' : 'kneelUp'); }
     if (dead && !c.cv.dead) { c.cv.dead = true; c.alive = false; play(c.ch, 'die'); } });
-  const g = m.g; SW.resolved = g.r; SW.total = g.T; SW.saved = g.sv; SW.sbLost = g.ls; if (g.ph && g.ph !== SW.ph) { SW.ph = g.ph; if (g.ph === 'extract' && CTY.on) setMarker(CTY.X[0], CTY.X[1], '5번 출구 · 내려가기'); else if (g.ph === 'extract') setMarker(SB_EXIT[0], SB_EXIT[1], '4번 출구'); }
+  const g = m.g; SW.resolved = g.r; SW.total = g.T; SW.saved = g.sv; SW.sbLost = g.ls; if (g.ph && g.ph !== SW.ph) { SW.ph = g.ph; if (g.ph === 'extract' && ALY.on) setMarker(ALY.X[0], ALY.X[1], '북쪽 출구 · 나가기'); else if (g.ph === 'extract' && CTY.on) setMarker(CTY.X[0], CTY.X[1], '5번 출구 · 내려가기'); else if (g.ph === 'extract') setMarker(SB_EXIT[0], SB_EXIT[1], '4번 출구'); }
   if (g.x && SW.sbEx) { SW.sbEx.t = g.x[0]; SW.sbEx.off = !!g.x[1]; }
   if (g.p) { SW.sbP = SW.sbP || SBP.map(() => ({ p: 0, own: false })); g.p.forEach((q, i) => { SW.sbP[i].p = q[0]; SW.sbP[i].own = !!q[1]; }); SW.sbPn = g.pn; }
   if (g.f) { const F = SW.gf || (SW.gf = { q: [], dn: new Set() }); const rd0 = F.rd; Object.assign(F, { us: g.f.us, them: g.f.th, t: g.f.t, rd: g.f.rd, ph: g.f.ph, pt: g.f.pt, rt: g.f.rt, goal: g.f.goal, md: g.f.md }); if (rd0 != null && g.f.rd > rd0) { P.out = false; if (P.a) P.a.noTgt = false; gfRespawnMe(); P.invT = 3; } }
@@ -18236,7 +18256,7 @@ function netLobby() {
   const L = [NET.name + ' (나)' + (NET.host ? ' · 방장' : '')].concat([...NET.peers.values()].map((p) => p.n + (p.h ? ' · 방장' : '')));
   const link = location.origin + location.pathname + '?room=' + NET.room;
   box.innerHTML = '<h3>방 ' + NET.room + ' <small>' + L.length + ' / 4명</small></h3><ul class="nppl">' + L.map((n) => '<li></li>').join('') + '</ul><div class="nrow"><input id="netLink" readonly><button class="btn sm" id="netCp">링크 복사</button><button class="btn sm" id="netEx">나가기</button></div>' +
-    (NET.host ? '<div class="nrow"><button class="btn pri" data-nmd="city">함께 출동 · 서울광장부터</button><button class="btn pri" data-nmd="story">시청역부터</button><button class="btn pri" data-nmd="tdm">팀 데스매치</button><button class="btn pri" data-nmd="gf">2대2 건파이트</button></div>' : '<p class="nnote">방장이 출동을 누르면 같이 시작해요.</p>');
+    (NET.host ? '<div class="nrow"><button class="btn pri" data-nmd="alley">함께 출동 · 골목부터</button><button class="btn" data-nmd="city">서울광장부터</button><button class="btn" data-nmd="story">시청역부터</button><button class="btn" data-nmd="tdm">팀 데스매치</button><button class="btn" data-nmd="gf">2대2 건파이트</button></div>' : '<p class="nnote">방장이 출동을 누르면 같이 시작해요.</p>');
   box.querySelectorAll('.nppl li').forEach((li, i) => { li.textContent = L[i]; }); $('netLink').value = link;
   $('netCp').onclick = () => { try { navigator.clipboard.writeText(link); } catch (e) { /* no clipboard */ } $('netCp').textContent = '복사됨'; };
   $('netEx').onclick = () => { netSend('bye', {}); netClose(); netLobby(); };
@@ -18247,6 +18267,7 @@ function netStartLocal() { if (!CHR.loaded) { setTimeout(netStartLocal, 500); re
 function netSetupFix() {
   if (!NET.on || !NET.started) return;
   for (const r of GX.rx) { removeBody(r.ch); if (r.label) { r.label.remove(); r.label = null; } r.removed = true; r.alive = false; } GX.rx = [];
+  if (NET.guest && P.a && !SW.gf) gfPlace(P.a, 1 + parseInt(NET.id, 36) % 4);
   if (NET.guest) { for (const e of SW.enemies) { removeBody(e.ch); if (e.label) { e.label.remove(); e.label = null; } e.removed = true; e.alive = false; } SW.enemies = []; SW.sbBoss = null; if (SW.gf) SW.gf.q = []; }
 }
 addEventListener('beforeunload', () => { if (NET.on) netSend('bye', {}); });
@@ -18306,7 +18327,7 @@ const PRO_CARDS = [
 ];
 window.addEventListener('keydown', (e) => { if (PRO.on && PRO.key) { e.preventDefault(); e.stopImmediatePropagation(); PRO.key(e); } }, true);
 function sbPrologue(done) {
-  const PCD = PRO_CARDS.filter((c) => !(CTY.on && c.place)); // 1막은 진짜 지도 위 비행 장면이 장소를 보여 준다
+  const PCD = ALY.on ? [...PRO_CARDS.filter((c) => !c.place), Object.assign({}, PRO_CARDS.find((c) => c.place), { place: '2027년 6월 24일 목요일 · 오후 8시 20분', where: '서울 시청 앞 · 북창동 골목' })] : PRO_CARDS.filter((c) => !(CTY.on && c.place)); // 1막은 진짜 지도 위 비행 장면이 장소를 보여 준다
   PRO.on = true; const prev = G.state; G.state = 'cine'; mouse.down = false;
   let el = $('pro'); if (el) el.remove(); el = document.createElement('div'); el.id = 'pro'; document.body.appendChild(el);
   el.innerHTML = '<div class="pbg"></div><div class="pbg b"></div><div class="pcard"></div><button class="pskip">건너뛰기 ▸▸</button><div class="pbar"><i></i></div>';
@@ -18342,7 +18363,7 @@ const RPG = { n: 3, list: [], cd: 0, geo: null, mat: null };
 // 적 RPG 사수: 경계 상태에서 대원이 보이면 1.2초 조준(바닥에 빨간 위험 원) 뒤 발사 — 원 밖으로 피하면 산다
 function rpgFoeTick(dt) {
   if (!SW.on || (NET.on && NET.guest) || G.state !== 'play') return;
-  const want = SW.gf ? (SW.gf.md === 'tdm' ? 1 : 0) : 2; RPG.foeT = (RPG.foeT || 0) - dt;
+  const want = SW.gf ? (SW.gf.md === 'tdm' ? 1 : 0) : ALY.on ? 1 : 2; RPG.foeT = (RPG.foeT || 0) - dt;
   if (RPG.foeT <= 0) { RPG.foeT = 8; let have = SW.enemies.filter((e) => e.alive && e.rpg).length; for (const e of SW.enemies) { if (have >= want) break; if (e.alive && !e.rpg && !e.boss && !e.static && e.name !== '주동자') { e.rpg = { cd: rand(5, 9), aim: 0 }; sbRoleMark(e, 'rpg'); have++; } } }
   for (const e of SW.enemies) {
     const g = e.rpg; if (!g || !e.alive || isDown(e)) continue; g.cd -= dt;
@@ -18476,9 +18497,9 @@ function sbGear(e, k) {
 function sbGearClear(e) { if (e && e.gear27) { for (const g of e.gear27) if (g.parent) g.parent.remove(g); e.gear27 = null; } }
 function sbRoleInit() { for (const e of SW.enemies) { if (!e.alive) continue; sbGear(e, e === SW.sbBoss || e.name === '주동자' ? 'boss' : e.type); if (e === SW.sbBoss || e.name === '주동자') sbRoleMark(e, 'boss'); else if (ROLE27[e.type]) sbRoleMark(e, e.type); } }
 SW_DEF[2027] = {
-  name: '시청역 인질극', kick: '1화', sub: '2027.6.24 밤 9시 2분 · 서울광장 → 1·2호선 시청역', h1: '시청역 <span>인질극</span>',
-  story: '2027년 6월 24일 밤, 무장 침투조가 서울 시청 앞을 막고 시청역에 승객들을 붙잡았습니다. 경찰특공대 알파1, 진짜 지도 그대로 만든 세종대로를 뚫고 5번 출구로 내려가 인질을 구하세요.',
-  brief: '<div class="box"><h3>진행 방식</h3><ol><li>남쪽 출입구에서 <b>특공대원 3명</b>(소총 2 · 저격 1)과 함께 시작합니다. B 따라와 · H 사수 · N 저기로 · Y 측면 · X 저격수로 지휘하세요.</li><li><b>왼쪽 통로</b> · <b>가운데 개찰구·에스컬레이터</b> · <b>오른쪽 고객안내센터 통로</b>로 내려가면 두 섬 승강장(1호선 / 2호선 타는 곳)이 나옵니다. 가운데 두 열차는 양쪽 문이 열려 있어 열차 안으로 건너갈 수 있습니다.</li><li><b>주동자 협박</b>: 2분 30초 안에 주동자(섬 B 끝)를 못 잡으면 숨은 인질이 한 명씩 희생됩니다. 인질을 찾을 때마다 +20초.</li><li>숨은 인질을 찾으면 스스로 출구로 뛰어갑니다. 인질 쪽으로는 쏘지 마세요.</li><li>인질범을 모두 제압하면 4번 출구(서울시청)로 나옵니다.</li><li><b>T 열화상</b>(약 25초, 끄면 충전): 사람 체온만 하얗게 보여 연막 속 적도 찾습니다. 인질도 똑같이 하얗게 보이니 확인하고 쏘세요.</li><li><b>E 사다리</b>: 전동차 끝 칸 비상 해치나 바깥 선로 열차 앞 사다리로 지붕에 올라 승강장을 내려다보며 쏠 수 있습니다.</li><li><b>거점 A~D</b>(대합실 · 계단 · 승강장 · 열차 안): 적이 없을 때 안에 머물면 확보되고, 확보할 때마다 탄약 · 체력 · 연막탄을 보급받습니다.</li></ol></div>',
+  name: '시청역 인질극', kick: '1화', sub: '2027.6.24 저녁 8시 20분 · 북창동 골목 → 서울광장 → 시청역', h1: '시청역 <span>인질극</span>',
+  story: '2027년 6월 24일 밤, 무장 침투조가 서울 시청 앞을 막고 시청역에 승객들을 붙잡았습니다. 경찰특공대 알파1, 북창동 골목을 뚫고 진짜 지도 그대로 만든 서울광장을 건너 5번 출구로 내려가 인질을 구하세요.',
+  brief: '<div class="box"><h3>진행 방식</h3><ol><li><b>북창동 골목 → 서울광장 → 시청역</b>이 한 판으로 이어집니다. 쓰러지면 그 구간부터 다시 하고, 첫 화면에서 서울광장이나 시청역부터 시작할 수도 있습니다.</li><li>시청역은 남쪽 출입구에서 <b>특공대원 3명</b>(소총 2 · 저격 1)과 함께 시작합니다. B 따라와 · H 사수 · N 저기로 · Y 측면 · X 저격수로 지휘하세요.</li><li><b>왼쪽 통로</b> · <b>가운데 개찰구·에스컬레이터</b> · <b>오른쪽 고객안내센터 통로</b>로 내려가면 두 섬 승강장(1호선 / 2호선 타는 곳)이 나옵니다. 가운데 두 열차는 양쪽 문이 열려 있어 열차 안으로 건너갈 수 있습니다.</li><li><b>주동자 협박</b>: 2분 30초 안에 주동자(섬 B 끝)를 못 잡으면 숨은 인질이 한 명씩 희생됩니다. 인질을 찾을 때마다 +20초.</li><li>숨은 인질을 찾으면 스스로 출구로 뛰어갑니다. 인질 쪽으로는 쏘지 마세요.</li><li>인질범을 모두 제압하면 4번 출구(서울시청)로 나옵니다.</li><li><b>T 열화상</b>(약 25초, 끄면 충전): 사람 체온만 하얗게 보여 연막 속 적도 찾습니다. 인질도 똑같이 하얗게 보이니 확인하고 쏘세요.</li><li><b>E 사다리</b>: 전동차 끝 칸 비상 해치나 바깥 선로 열차 앞 사다리로 지붕에 올라 승강장을 내려다보며 쏠 수 있습니다.</li><li><b>거점 A~D</b>(대합실 · 계단 · 승강장 · 열차 안): 적이 없을 때 안에 머물면 확보되고, 확보할 때마다 탄약 · 체력 · 연막탄을 보급받습니다.</li></ol></div>',
   clock0: 21 * 60 + 13, extract: SB_EXIT, start: [0, 23.4], jeep: null, dog: false, fl: false, snow: 0,
   sky: { bg: '#0b0e13', fn: 30, hs: '#b9cbe4', hg: '#3b3026', hi: 0.78, sc: '#ffe3c0', si: 0.6, ex: 1.2, day: true },
   build: sbBuild, setup: sbSetup, tick: sbTick,
@@ -18488,7 +18509,7 @@ SW_DEF[2027] = {
   dogBox: '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.6" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><path d="M3 20c0-4 2.4-7 5-7s5 3 5 7zM11 20c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor"/></svg></i><b>경찰특공대 알파팀 · 소총 2 + 저격 1</b><span id="dgSt">분대: 따라오기 · 저격수: 후방 엄호 대기</span></div><div class="gxo"><button data-gxo="follow">B 따라와</button><button data-gxo="hold">H 사수</button><button data-gxo="move">N 저기로</button><button data-gxo="flank">Y 측면</button><button data-gxo="snipe">X 저격수</button></div>',
   kia: '제압 <b id="swK">0</b> / <b id="swT">13</b> · 인질 <b id="swC">0</b> / 6<b id="kiaN" hidden></b><b id="killN" hidden></b>',
   ctrl: 'Z RPG · L 손전등 · T 열화상 · E 사다리 · F4 전체 화면 정보 · B/H/N/Y/X 분대 지휘 · WASD 이동 · Shift 달리기 · Space 점프 · C 숙이기(달리며 C 슬라이딩) · 좌클릭 사격 · 우클릭 조준경 · V 개머리판 · R 재장전 · U 총 살펴보기(칼은 돌리기) · 1~4 무기 · Q 수류탄 · F 연막탄 · F1 1인칭 · F3 쿼터뷰',
-  result: (win) => { if (SW.gf) return gfResult(win); const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60), sv = SW.saved, pts = (win ? 2 : 0) + sv * 0.5 - SW.civHit * 0.7 - (SW.sbLost || 0) * 1.2 + (SW.t < 300 ? 1 : 0) + (SW.sbPn || 0) * 0.2; return { rank: !win ? '-' : pts >= 5 ? 'S' : pts >= 4 ? 'A' : pts >= 3 ? 'B' : 'C', h1: win ? '시청역 <span>인질 구출</span>' : '작전 <span>실패</span>', rows: [...(CTY.res ? [['1막 서울광장', '제압 ' + CTY.res.k + ' / ' + CTY.res.n + ' · 시민 ' + CTY.res.s + ' / 3 · ' + Math.floor(CTY.res.t / 60) + '분 ' + String(Math.floor(CTY.res.t % 60)).padStart(2, '0') + '초']] : []), ['인질범 제압', SW.resolved + ' / ' + SW.total], ['인질 구출', sv + ' / ' + (SW.sbN || 6)], ['인질 오인 사격', SW.civHit + '회'], ['희생된 인질', (SW.sbLost || 0) + '명'], ['거점 확보', (SW.sbPn || 0) + ' / 4'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']], histHead: '', hist: [], note: '가상의 사건입니다. 역 안은 실제 시청역 구조와 다릅니다. 1막 지도 데이터 © OpenStreetMap contributors (ODbL) · 서울특별시 건축물대장·가로수 위치정보' }; },
+  result: (win) => { if (SW.gf) return gfResult(win); const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60), sv = SW.saved, pts = (win ? 2 : 0) + sv * 0.5 - SW.civHit * 0.7 - (SW.sbLost || 0) * 1.2 + (SW.t < 300 ? 1 : 0) + (SW.sbPn || 0) * 0.2; return { rank: !win ? '-' : pts >= 5 ? 'S' : pts >= 4 ? 'A' : pts >= 3 ? 'B' : 'C', h1: win ? '시청역 <span>인질 구출</span>' : '작전 <span>실패</span>', rows: [...r27Rows(), ['인질범 제압', SW.resolved + ' / ' + SW.total], ['인질 구출', sv + ' / ' + (SW.sbN || 6)], ['인질 오인 사격', SW.civHit + '회'], ['희생된 인질', (SW.sbLost || 0) + '명'], ['거점 확보', (SW.sbPn || 0) + ' / 4'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초'], ...r27Sum()], histHead: '', hist: [], note: '가상의 사건입니다. 역 안은 실제 시청역 구조와 다릅니다. 지도 데이터 © OpenStreetMap contributors (ODbL) · 서울특별시 건축물대장·가로수 위치정보' }; },
   intro() { vwSet(view1() ? 1 : 3); if (SW.gf) { const g = SW.gf.md === 'tdm'; if (g) banner('팀 데스매치', '알파팀 4명 대 인질범 · 먼저 30킬 · 6분'); radio('상황실', g ? '알파팀, 훈련 시작. 역 안 인질범 봇은 쓰러져도 다시 나온다. 먼저 30명.' : '알파1, 알파2와 둘이서 2대2. 라운드 40초, 먼저 4승.'); SFX.horn(); return; } const go = () => { banner('시청역 인질극', '2027.6.24 21:13 · 1·2호선 시청 · 세 갈래 길 중 하나로 승강장까지'); SFX.horn(); radio('상황실', '알파1, 시청역에 무장 괴한 십여 명이 들어갔다는 신고다. 승강장 열차 안에도 인질이 있다. 확인하고 쏴라.'); }; const cm = CTY.came; CTY.came = 0; if (NET.on || PRO.skipAll || cm) go(); else sbPrologue(go); }
 };
 
@@ -18659,10 +18680,10 @@ function t27HTML(acts, loading) {
   const card = (attr, t, sub, ico) => '<button class="btn m27"' + attr + dis + '><i>' + ico + '</i><b>' + t + '</b><small>' + sub + '</small></button>';
   const leg = Object.values(K27).map(([c, n]) => '<span><i style="background:' + c + '"></i>' + n + '</span>').join('');
   return '<div class="panel t27"><div class="a1top"><div class="logo a1">' + A1LOGO + '<small><b>SEOUL 2027</b>경찰특공대 웹 FPS 체험판</small></div><div class="a1ch">' + acts + '</div></div>' +
-    '<div class="btns t27m">' + card(' id="swGo"', loading ? '불러오는 중…' : '작전 개시', '서울광장 → 시청역', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 21V9l6-3v15M9 21V3l7 4v14M16 21V11l5 2v8M2 21h20M12 9v0M12 13v0M12 17v0"/></svg>') + card(' data-sbmd="alley"', '북창동 골목', '새 구간 · 근접전', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 21V4h6v17M15 21V8h6v13M9 7h6M9 10h6M2 21h20M5.500 8v0M5.500 12v0M18 12v0M18 16v0"/></svg>') + card(' data-sbmd="story"', '시청역부터', '지하철 인질 구출', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 3h12v13H6zM6 10h12M9 13.2v0M15 13.2v0M8 16l-3 5M16 16l3 5M7 19h10"/></svg>') + card(' data-sbmd="tdm"', '팀 데스매치', '먼저 30킬 · 6분', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 20v-3l2-2.5h7l2 2.5v3M16 5.3a3 3 0 0 1 0 5.4M17.5 14.5h2l2 2.5v3"/></svg>') + card(' data-sbmd="gf"', '2대2 건파이트', '40초 · 먼저 4승', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h7v12H3zM14 6h7v12h-7zM12 3v18"/></svg>') + '<span id="load"></span></div>' +
+    '<div class="btns t27m">' + card(' id="swGo"', loading ? '불러오는 중…' : '작전 개시', '골목 → 광장 → 역', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 21V9l6-3v15M9 21V3l7 4v14M16 21V11l5 2v8M2 21h20M12 9v0M12 13v0M12 17v0"/></svg>') + card(' data-sbmd="city"', '서울광장부터', R.ck27 === 'city' ? '이어서 하기' : '2막 · 광장 돌파', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 21V4h6v17M15 21V8h6v13M9 7h6M9 10h6M2 21h20M5.500 8v0M5.500 12v0M18 12v0M18 16v0"/></svg>') + card(' data-sbmd="story"', '시청역부터', R.ck27 === 'story' ? '이어서 하기' : '3막 · 인질 구출', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 3h12v13H6zM6 10h12M9 13.2v0M15 13.2v0M8 16l-3 5M16 16l3 5M7 19h10"/></svg>') + card(' data-sbmd="tdm"', '팀 데스매치', '먼저 30킬 · 6분', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 20v-3l2-2.5h7l2 2.5v3M16 5.3a3 3 0 0 1 0 5.4M17.5 14.5h2l2 2.5v3"/></svg>') + card(' data-sbmd="gf"', '2대2 건파이트', '40초 · 먼저 4승', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h7v12H3zM14 6h7v12h-7zM12 3v18"/></svg>') + '<span id="load"></span></div>' +
     '<div class="t27row"><div class="box" id="netBox"></div><div class="t27gg"><button class="btn t27g" id="gsBtn"' + dis + '>무기고</button><button class="btn t27g" id="m3Btn">3D 지도</button></div></div>' +
     '<div class="t27grid"><div class="box t27b"><h3>작전 한눈에</h3><ol class="t27o">' +
-    '<li><b>1막</b><span>진짜 서울 시청 지도 · 세종대로에서 5번 출구까지 돌파</span></li><li><b>2막</b><span>시청역 · 세 갈래 길로 승강장까지</span></li><li><b>21:14</b><span>전국 정전 · <kbd>L</kbd> 손전등 · <kbd>T</kbd> 열화상</span></li><li><b>인질</b><span>구출이 먼저 · 주동자는 2분 30초 안에</span></li><li><b>거점</b><span>A~D 점령 시 탄약·체력·RPG 보급</span></li><li><b>탈출</b><span>모두 구하면 4번 출구(서울시청)</span></li></ol>' +
+    '<li><b>1막</b><span>북창동 골목 · 계단과 가게에서 튀어나오는 적</span></li><li><b>2막</b><span>서울광장 · 세종대로에서 5번 출구까지 돌파</span></li><li><b>3막</b><span>시청역 · 정전 속 인질 구출 · <kbd>L</kbd> 손전등 · <kbd>T</kbd> 열화상</span></li><li><b>인질</b><span>구출이 먼저 · 주동자는 2분 30초 안에</span></li><li><b>거점</b><span>A~D 점령 시 탄약·체력·RPG 보급</span></li><li><b>재도전</b><span>쓰러져도 그 구간부터 다시</span></li></ol>' +
     '<details class="t27d"><summary>자세한 규칙</summary>' + (SW_DEF[2027].brief || '') + '</details></div>' +
     '<div class="box t27k"><h3>조작</h3><div class="t27kb">' + t27Keys() + t27Mouse() + '</div><div class="t27leg">' + leg + '</div></div></div>' +
     (TOUCH ? '<p class="tonly">📱 왼쪽 스틱 이동 · 오른쪽 큰 버튼 사격 · 가로 화면</p>' : '') +
@@ -18676,7 +18697,7 @@ function charBox() {
     '<div class="diffs">' + diffs + '</div>' + (il < D.rec ? '<p class="warn">권장 아이템 레벨보다 낮아요. 아래 난이도에서 장비를 더 모으면 좋아요.</p>' : '') +
     '<p class="sub" style="margin:0"><button class="btn sm" data-act="gore">피 표현 · ' + GORE_N[gore()] + '</button> <button class="btn sm" data-act="view">기본 시점 · ' + (view1() ? '1인칭' : '3인칭') + '</button> <button class="btn sm" data-act="film">기록 필름 화면 · ' + (filmOn() ? '켬' : '끔') + '</button> <button class="btn sm" data-act="shk">화면 흔들림 · ' + SHK_N[shk()] + '</button> 진행 기록은 이 브라우저에만 저장돼요. ' + (GS.wipeArm ? '<button class="btn sm" data-act="wipe">정말 처음부터 (레벨·장비 삭제)</button>' : '<button class="btn sm" data-act="wipe1">진행 초기화</button>') + '</p></div>';
 }
-function showTitle() { if (OP.want) { opTitle(); return; } if (CH_ORDER.indexOf(R.act) < 0) R.act = CH_ORDER[0]; if (!chOpen(R.act || 1) || !ACTS[R.act || 1]) { R.act = CH_ORDER.find((id) => id !== 155 && chOpen(id) && !(R.cleared || {})[id]) || 67; } setAct(R.act || 1); actsNav.view = null; G.state = 'title'; $('ov').hidden = false; $('ov').classList.add('art'); $('hud').hidden = true; $('ov').innerHTML = titleHTML(!CHR.loaded); bindGo(); actsNav(); }
+function showTitle() { r27Free(); if (OP.want) { opTitle(); return; } if (CH_ORDER.indexOf(R.act) < 0) R.act = CH_ORDER[0]; if (!chOpen(R.act || 1) || !ACTS[R.act || 1]) { R.act = CH_ORDER.find((id) => id !== 155 && chOpen(id) && !(R.cleared || {})[id]) || 67; } setAct(R.act || 1); actsNav.view = null; G.state = 'title'; $('ov').hidden = false; $('ov').classList.add('art'); $('hud').hidden = true; $('ov').innerHTML = titleHTML(!CHR.loaded); bindGo(); actsNav(); }
 function actsNav() {
   const el = $('acts'); if (!el) return;
   const S = [...el.querySelectorAll('.chs')], dots = [...document.querySelectorAll('#adots i')], pan = el.closest('.panel');
@@ -18695,8 +18716,9 @@ function actsNav() {
   el.onpointerup = el.onpointerleave = (e) => { if (!dn) return; const d = (e.clientX || dn.x) - dn.x, i0 = dn.i, m = dn.m; dn = null; el.style.scrollSnapType = ''; go(Math.abs(d) > 50 ? i0 + (d < 0 ? 1 : -1) : i0, true); if (m) el.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); };
   if (!actsNav.k) { actsNav.k = 1; addEventListener('keydown', (e) => { if (G.state !== 'title' || !$('acts') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return; const a = $(e.key === 'ArrowLeft' ? 'actPrev' : 'actNext'); if (a && !a.disabled) { a.click(); e.preventDefault(); } }); }
 }
-function bindGo() { const gb = $('gsBtn'); if (gb) gb.onclick = () => { ac(); gsOpen(); }; const mb = $('m3Btn'); if (mb) mb.onclick = () => { mb.textContent = '불러오는 중…'; m3Open().then(() => { mb.textContent = '🗺 3D 지도'; }); }; const sg = $('swGo'); if (sg) sg.onclick = () => { ac(); SBMD.md = ACT.id === 2027 ? 'city' : 'story'; swStart(ACT.id); }; document.querySelectorAll('[data-sbmd]').forEach((b) => { b.onclick = () => { ac(); SBMD.md = b.dataset.sbmd; swStart(2027); }; }); netLobby(); const sf = $('swFresh'); if (sf) sf.onclick = () => { ac(); R.act = CH_ORDER[0]; saveGame(); setAct(R.act); swStart(R.act); }; document.querySelectorAll('[data-stage]').forEach((b) => { b.onclick = () => { ac(); const id = +b.dataset.stage; R.act = id; saveGame(); swStart(id); }; }); const b = $('go'); if (b) b.onclick = () => { ac(); startDefense(); }; const c = $('camp'); if (c) c.onclick = () => { ac(); startGame(0); }; }
+function bindGo() { const gb = $('gsBtn'); if (gb) gb.onclick = () => { ac(); gsOpen(); }; const mb = $('m3Btn'); if (mb) mb.onclick = () => { mb.textContent = '불러오는 중…'; m3Open().then(() => { mb.textContent = '🗺 3D 지도'; }); }; const sg = $('swGo'); if (sg) sg.onclick = () => { ac(); SBMD.md = ACT.id === 2027 ? 'alley' : 'story'; r27New(); swStart(ACT.id); }; document.querySelectorAll('[data-sbmd]').forEach((b) => { b.onclick = () => { ac(); SBMD.md = b.dataset.sbmd; r27New(); swStart(2027); }; }); netLobby(); const sf = $('swFresh'); if (sf) sf.onclick = () => { ac(); R.act = CH_ORDER[0]; saveGame(); setAct(R.act); swStart(R.act); }; document.querySelectorAll('[data-stage]').forEach((b) => { b.onclick = () => { ac(); const id = +b.dataset.stage; R.act = id; saveGame(); swStart(id); }; }); const b = $('go'); if (b) b.onclick = () => { ac(); startDefense(); }; const c = $('camp'); if (c) c.onclick = () => { ac(); startGame(0); }; }
 function pause(on) {
+  if (on) r27Free();
   if (on && G.state === 'play' && OP.on) {
     G.state = 'pause'; mouse.down = false; $('ov').hidden = false;
     $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지</div><h1>특별 작전 <span>155분</span></h1><h2>' + opClockStr() + ' · ' + (OP.ph + 1) + '. ' + OP_PH[OP.ph].n + ' · 정족수 ' + OP.quorum + ' / 150</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="opRs">이 단계 처음부터</button><button class="btn" id="opT">특별 작전 처음 화면</button></div></div>';
@@ -18705,8 +18727,8 @@ function pause(on) {
   }
   if (on && G.state === 'play' && SW.on) {
     G.state = 'pause'; mouse.down = false; $('ov').hidden = false;
-    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지 · ' + SW_DEF[SW.act].kick + '</div><h1>' + SW_DEF[SW.act].h1 + '</h1><h2>' + (SW_DEF[SW.act].pauseH2 ? SW_DEF[SW.act].pauseH2() : '소탕 ' + SW.resolved + ' / ' + SW.total + ' · 주민 구조 ' + SW.saved + ' / 3') + '</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="swRs">처음부터 다시</button><button class="btn" id="swTt">챕터 선택으로</button></div></div>';
-    $('resume').onclick = () => pause(false); $('swRs').onclick = () => swStart(SW.act); $('swTt').onclick = () => { swExit(); showTitle(); };
+    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지 · ' + SW_DEF[SW.act].kick + '</div><h1>' + SW_DEF[SW.act].h1 + '</h1><h2>' + (SW_DEF[SW.act].pauseH2 ? SW_DEF[SW.act].pauseH2() : '소탕 ' + SW.resolved + ' / ' + SW.total + ' · 주민 구조 ' + SW.saved + ' / 3') + '</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="swRs">' + (SW.act === 2027 && !SW.gf ? '이 구간부터 다시' : '처음부터 다시') + '</button><button class="btn" id="swTt">' + (SW.act === 2027 ? '첫 화면으로' : '챕터 선택으로') + '</button></div></div>';
+    $('resume').onclick = () => pause(false); $('swRs').onclick = () => { if (SW.act === 2027 && !SW.gf && !NET.on) r27Go(SBMD.md, 1); else swStart(SW.act); }; $('swTt').onclick = () => { swExit(); showTitle(); };
     return;
   }
   if (on && G.state === 'play') {
@@ -19849,7 +19871,7 @@ const FACEU = {}; blobUrl('img_squad.jpg').then((u) => { FACEU.a = u; document.d
 function face27(on) { if (on && !FACEU.b) { blobUrl('img_squad27.jpg').then((u) => { FACEU.b = u; if (SBH.on) face27(true); }).catch(() => {}); return; } const u = on ? FACEU.b : FACEU.a; if (u) document.documentElement.style.setProperty('--face', 'url(' + u + ')'); }
 tcBuild();
 { const n0 = scene.children.length; buildMap(); CAMP.objs = scene.children.slice(n0); CAMP.obst = OBST.slice(); CAMP.trees = TREES.slice(); CAMP.mgs = MGS.slice(); }
-showTitle(); ctyLoad().catch(() => {});
+showTitle(); alyLoad().catch(() => {}).then(() => ctyLoad().catch(() => {})); // 첫 구간(골목)부터 받고, 광장은 이어서 받는다
 requestAnimationFrame(frame); setTimeout(async () => { if (window.__CAP) return; frLoad(); }, 1500);
 { const q = new URLSearchParams(location.search); if (q.has('map')) m3Open(q.get('map')); } // ?map 이면 3D 지도부터 연다
 for (const k in VMOD.files) vmodLoad(k); dogLoad();
