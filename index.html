@@ -931,6 +931,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SU from 'three/addons/utils/SkeletonUtils.js';
 {
 const $ = (id) => document.getElementById(id);
+const fetch = (u, o) => { const g = window.fetch.bind(window); if (typeof u !== 'string' || !/^(models|img|snd|audio)\//.test(u)) return g(u, o); const go = (n) => g(u, o).then((r) => { if (r.ok || r.status === 404 || n >= 4) return r; throw new Error(r.status + ' ' + u); }).catch((e) => { if (n >= 4) throw e; return new Promise((f) => setTimeout(f, 350 * 2 ** n + Math.random() * 300)).then(() => go(n + 1)); }); return go(0); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
@@ -17234,7 +17235,7 @@ function giMat(m) {
   m.onBeforeCompile = function (sh, r) { ob.call(m, sh, r); Object.assign(sh.uniforms, { tGi: GI.u.v, tGg: GI.u.g, uGi: GI.u.k, uGf: GI.u.fl }); sh.fragmentShader = giDecl() + sh.fragmentShader; }; m.customProgramCacheKey = () => 'gi|' + (df ? ob.toString() : ck.call(m)); m.needsUpdate = true;
 }
 function giAll(o) { if (GI.ok) o.traverse((q) => { if (q.material) for (const m of Array.isArray(q.material) ? q.material : [q.material]) giMat(m); }); }
-function giFrame() { const on = GI.ok && CTY.on; GI.u.k.value.set(on ? 1 : 0, 0, GI.sky, GI.loc); if (!on) return; const t = CTY.t.value; GI.u.fl.value = 0.86 + 0.13 * Math.sin(t * 9.1) * Math.sin(t * 5.3 + 1.0) + 0.09 * Math.sin(t * 17.7 + 2.0) * Math.sin(t * 13.1); }
+function giFrame() { const on = GI.ok && CTY.on; GI.u.k.value.set(on ? 1 : 0, 0, GI.sky, GI.loc); if (!on) return; GLN.u.value = VW.m === 3 && !CTY.fly && G.state !== 'title' ? 0.16 : 0.42; const t = CTY.t.value; GI.u.fl.value = 0.86 + 0.13 * Math.sin(t * 9.1) * Math.sin(t * 5.3 + 1.0) + 0.09 * Math.sin(t * 17.7 + 2.0) * Math.sin(t * 13.1); }
 GI.sky = 0.66; GI.loc = 1.6;
 // ---- 모형
 function lndMat(k) {
