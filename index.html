@@ -5883,7 +5883,7 @@ function swStart(act) { VW.autoV = false; if (act === CH_ORDER[0]) CHRUN.legs = 
   for (const B of SW.blds) { B.searched = false; B.k = 0; }
   Object.assign(M, { step: -1, t: 0, sub: 0, sched: [], list: [], mortars: [], mortarsDown: 0, civQ: 0, civT: 0, civSaved: 0, civLost: 0, policeLost: 0, police: [], bossSpawned: false, gap: 0, next: 0, truck: null, truckDone: false, truckHit: false, xpGain: 0, loot: [], lv0: R.lv });
   Object.assign(SW, { on: true, ph: 'search', t: 0, enemies: [], civs: [], total: 0, resolved: 0, killed: 0, captured: 0, surr: 'wait', surrE: null, persT: 0, saved: 0, found: 0, civHit: 0, searched: 0, smk: 3, smkCd: 0, reinf: false, endT: 0, hintCache: '', sneak: 0 });
-  ST = calcStats(); spawnPlayerOnly(Dd.start[0], Dd.start[1]); P.a.yaw = Math.PI; FL.on = Dd.fl !== false;
+  ST = calcStats(); spawnPlayerOnly(Dd.start[0], Dd.start[1]); P.a.yaw = Math.PI; VW.yaw = Math.PI; VW.pitch = 0; FL.on = Dd.fl !== false;
   P.noiseT = -9; P.noiseR = 0; WS.relT = 0; WS.mag = [wsMagMax(0), wsMagMax(1), wsMagMax(2), wsMagMax(3)]; WS.cur = -1; if (Dd.dog === false) dogClear(); else dogSpawn(Dd.start[0] - 1.2, Dd.start[1] + 1.0);
   camX = Dd.start[0]; camZ = Dd.start[1]; WX.tSnow = Dd.snow != null ? Dd.snow : 0.35; WX.snow = WX.tSnow; WX.tWind = 0.15; snowGeo.setDrawRange(0, Dd.snow === 0 ? 0 : SNOW_N);
   if (Dd.setup) Dd.setup(); else {
