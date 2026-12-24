@@ -2926,12 +2926,12 @@ function updatePlayer(dt) {
     if (P.dodge.t <= 0) P.dodge = null;
   } else {
     const base = 5.4 * (1 + ST.spd / 100) * ST.w.spd, slow = (mouse.down || P.odT > 0) && !(P.odT > 0 && tri('r', 1) === 1);
-    const spd = (lockMove ? 1.2 : slow ? base * 0.8 : base) * (M7.carry ? 0.5 : 1) * (P.crouch ? 0.45 : 1) * gsMod(gsCurKey()).move * (VW.act && VW.m === 1 ? (VW.ads > 0.5 ? 0.62 : 1.15) : 1);
+    const spd = (lockMove ? 1.2 : slow ? base * 0.8 : base) * (M7.carry ? 0.5 : 1) * (P.crouch ? 0.45 : 1) * gsMod(gsCurKey()).move * (VW.act && VW.m === 1 ? (VW.ads > 0.5 ? 0.54 : 0.90) : 1);
     // 1인칭 달리기·관성(배틀필드식): Shift를 누른 채 앞으로 가면 1.45배로 달리고(총은 내리고 못 쏜다), 출발·정지에 무게감 있는 가감속
     let sm = 1; const fpm = VW.m === 1 && SW.on && !D.on;
     if (fpm) { const fd = mx * fwdX(aimYaw) + mz * fwdZ(aimYaw), want = (keys.ShiftLeft || keys.ShiftRight) && fd > 0.55 && !mouse.down && VW.ads < 0.3 && !P.crouch && !lockMove && !(VW.melT > 0);
       if (P.spr && !want) P.fireT = Math.max(P.fireT, 0.16); // 달리다 멈추면 총을 다시 올리는 0.16초
-      P.spr = want; if (want) sm = 1.45;
+      P.spr = want; if (want) sm = 1.46; else if (fd < -0.3) sm = 0.82; else if (fd < 0.4) sm = 0.92;
       let tx = mx * spd * sm, tz = mz * spd * sm, acc = (Math.hypot(tx, tz) > Math.hypot(P.mvx || 0, P.mvz || 0) ? 9 : 11) * (P.spr ? 0.8 : 1);
       if (P.slide) { const S = P.slide; S.t -= dt; const k = Math.max(0, S.t / S.d), v = 3.5 + (S.v0 - 3.5) * k * k; tx = S.dx * v; tz = S.dz * v; acc = 30; P.spr = false; if (S.t <= 0) { P.slide = null; if (!keys.KeyC) P.crouchOn = false; } }
       if (P.jy > 0 || P.jv) { acc = 2.2; P.jv -= 21 * dt; P.jy = Math.max(0, (P.jy || 0) + P.jv * dt); if (P.jy <= 0 && P.jv < 0) { const imp = -P.jv; P.jv = 0; P.jy = 0; VW.land = Math.min(1.2, imp / 6.5); fpLandSnd(VW.land); } } // 공중에선 방향을 거의 못 바꾼다
@@ -6740,10 +6740,10 @@ function frFrame(dt, sp) {
   const want = frKey(WS.cur); if (!FR.cur) { FR.cur = want; FR.sw = 1; } if (want !== FR.cur) { FR.sw = Math.min(1, FR.sw + dt / 0.11); if (FR.sw >= 1) { FR.G[FR.cur].g.visible = false; FR.cur = want; FR.rel0 = false; frHit('ry', 0.6); } } else FR.sw = Math.max(0, FR.sw - dt / 0.30);
   const K = FR.cur, C = FR_W[K], W = FR.G[K]; W.g.visible = true; const ads = K === 'knife' ? 0 : VW.ads || 0, hip = 1 - ads, spr = (VW.spr || 0) * hip, t = FR.t;
   // 발걸음: 발소리와 같은 박자(sin 부호가 바뀔 때 발이 닿는다)
-  const air = P.jy > 0 || P.slide, mv = frSp('mv', air ? 0 : clamp(sp / 4.6, 0, 1.25), 60, 14, dt), ph = VW.bob * 0.5, sn = Math.sin(ph), cs = Math.cos(ph), c2 = Math.cos(ph * 2), ak = 1.22 * C.k * mv * (1 - 0.86 * ads) * (P.crouch ? 0.65 : 1) * (0.55 + 0.45 * Math.min(1, shk() / 2)), run = 1 + 1.15 * spr;
-  { const s = sn >= 0; if (FR.ft != null && s !== FR.ft && mv > 0.25) { const j = mv * hip * (1 + spr); frHit('by', -0.16 * j * C.k); frHit('bp', -0.34 * j); frHit('br', (s ? 1 : -1) * 0.40 * j); } FR.ft = s; } // 발이 닿는 순간 툭 내려앉는다
-  const by = frSp('by', 0, 210, 15, dt), bp = frSp('bp', 0, 190, 14, dt), br = frSp('br', 0, 150, 13, dt);
-  let x = sn * 0.0155 * ak * run, y = (Math.abs(sn) - 0.64) * 0.0175 * ak * run + by, z = c2 * 0.0055 * ak * run, rx = c2 * 0.013 * ak * run + bp, ry = Math.sin(ph - 0.45) * 0.026 * ak * run, rz = -sn * 0.040 * ak * run + br;
+  const air = P.jy > 0 || P.slide, mv = frSp('mv', air ? 0 : clamp(sp / 4.6, 0, 1.25), 60, 14, dt), ph = VW.bob * 0.5, sn = Math.sin(ph), cs = Math.cos(ph), c2 = Math.cos(ph * 2), ak = 1.5 * C.k * mv * (1 - 0.86 * ads) * (P.crouch ? 0.65 : 1) * (0.55 + 0.45 * Math.min(1, shk() / 2)), run = 1 + 0.6 * spr;
+  { const s = sn >= 0; if (FR.ft != null && s !== FR.ft && mv > 0.25) { const j = mv * hip * STF.K; frHit('by', -(0.27 + 0.42 * spr) * j * C.k); frHit('bp', -(0.62 + 1.15 * spr) * j); frHit('br', (s ? 1 : -1) * (0.60 + 0.95 * spr) * j); frHit('bz', (0.10 + 0.26 * spr) * j); } FR.ft = s; } // 발이 닿는 순간 툭 내려앉는다
+  const by = frSp('by', 0, 210, 15, dt), bp = frSp('bp', 0, 190, 14, dt), br = frSp('br', 0, 150, 13, dt), bz = frSp('bz', 0, 180, 14, dt), dn = -Math.cos(ph * 2 - 0.75);
+  let x = sn * 0.0155 * ak * run, y = dn * 0.0088 * ak * run + by, z = c2 * 0.0060 * ak * run + bz, rx = c2 * 0.013 * ak * run + bp, ry = Math.sin(ph - 0.45) * 0.026 * ak * run, rz = -sn * 0.040 * ak * run + br;
   // 숨쉬기(멈춰 있을 때 더 보인다)
   const bk = (1 - 0.75 * Math.min(1, mv)) * (1 - 0.7 * ads); y += Math.sin(t * 1.55) * 0.0030 * bk; x += Math.sin(t * 0.83 + 1) * 0.0016 * bk; rx += Math.sin(t * 1.55 - 0.7) * 0.0075 * bk; rz += Math.sin(t * 0.77) * 0.0060 * bk;
   // 시선을 돌리면 늦게 따라왔다가 살짝 지나친다
@@ -6759,7 +6759,7 @@ function frFrame(dt, sp) {
   const g = W.g, bs = K === 'knife', q0 = _f.r, p0 = _f.a, aE = frSm(ads);
   if (bs) q0.copy(C.q); else q0.setFromEuler(_f.eu.set(C.hr[0], C.hr[1], C.hr[2])); p0.set(...C.hp);
   if (ads > 0.001) { q0.slerp(_f.s.identity(), aE); p0.lerp(_f.b.set(-C.sg[0], -C.sg[1], -C.ad - C.sg[2]), aE); p0.y -= Math.sin(aE * Math.PI) * 0.010; _f.s.setFromAxisAngle(_f.b.set(0, 0, 1), Math.sin(aE * Math.PI) * -0.07); q0.multiply(_f.s); }
-  if (spr > 0.002 && !bs) { const s = frSm(spr); q0.slerp(_f.s.setFromEuler(_f.eu.set(C.sr[0], C.sr[1], C.sr[2])), s); p0.lerp(_f.b.set(...C.sp), s); x += sn * 0.020 * s; ry += sn * 0.055 * s; } else if (bs && spr > 0.002) { x += sn * 0.015 * spr; z -= sn * 0.075 * spr; y += Math.abs(cs) * 0.02 * spr; } // 달릴 때 칼 든 팔은 앞뒤로 젓는다
+  if (spr > 0.002 && !bs) { const s = frSm(spr); q0.slerp(_f.s.setFromEuler(_f.eu.set(C.sr[0], C.sr[1], C.sr[2])), s); p0.lerp(_f.b.set(...C.sp), s); x += sn * 0.020 * s; y += dn * 0.011 * s; ry += Math.sin(ph - 0.35) * 0.115 * s; rz -= sn * 0.085 * s; rx += Math.cos(ph * 2 - 0.4) * 0.036 * s; } else if (bs && spr > 0.002) { x += sn * 0.015 * spr; z -= sn * 0.075 * spr; y += Math.abs(cs) * 0.02 * spr; } // 달릴 때 칼 든 팔은 앞뒤로 젓는다
   // 바꿔 들기
   { const s = FR.sw, e = want !== K ? s * s : 1 - (1 - s) ** 2; if (s > 0.001) { y -= 0.26 * e; rx -= (bs ? 0.5 : 0.75) * e; rz += 0.25 * e; z += 0.05 * e; } }
   // 재장전: 총을 기울여 탄창 쪽을 보이고 왼손이 탄창을 빼서 새것을 끼운다
@@ -6799,13 +6799,17 @@ function frFrame(dt, sp) {
   frArm(FR.A.L, hL.p, hL.q, hL.f, C.aL[0] + sw, C.aL[1] + by * 0.6 + y * 0.4, C.aL[2]);
   return true;
 }
+const STF = window.__STF = { K: 1, y: { x: 0, v: 0 }, p: { x: 0, v: 0 }, r: { x: 0, v: 0 }, z: { x: 0, v: 0 }, by: 0, bs: 0, w: 0 };
+function stfSp(s, k, c, dt) { let h = Math.min(dt, 0.05); while (h > 0) { const d = Math.min(h, 1 / 120); s.v += (-s.x * k - s.v * c) * d; s.x += s.v * d; h -= d; } return s.x; }
+function stfHit(run, side, k) { k *= STF.K; STF.y.v -= (0.44 + 0.48 * run) * k; STF.p.v -= (0.25 + 0.34 * run) * k; STF.r.v += side * (0.19 + 0.24 * run) * k; STF.z.v -= (0.10 + 0.30 * run) * k; } // 아래로 · 고개 숙임 · 디딘 쪽으로 기울기 · 앞으로 쏠림
+function stfThud(run) { if (!sndInit()) return; const t = AC.currentTime + 0.003; sOsc(t, 0.09, (0.045 + 0.085 * run), 'sine', 104 + Math.random() * 14, 46, 0.05); if (CTY.on && WR.ok) sNoise(t + 0.012, 0.09, 0.012 + 0.022 * run, 'highpass', 3200, 0.7, null, 0.05); if (run > 0.5) sNoise(t + 0.05, 0.05, 0.016, 'bandpass', 3100 + Math.random() * 900, 3, null, 0.04); } // 낮은 쿵 · 젖은 바닥 찰박 · 장비 덜걱
 function vwCam(dt) {
   const act = vwOn() && !SC.on; if (act !== !!VW.act) { VW.act = act; document.body.classList.toggle('vwa', act); }
   const a = P.a; if (FPA.root && (!vwOn() || SC.on || VW.m !== 1)) FPA.root.visible = false; if (!vwOn() || SC.on) { if (VW.vm) VW.vm.visible = false; if (VW.hid && !SC.on) vwBody(true); if (!vwOn() && !SC.on && (Math.abs(camera.fov - 44) > 0.01 || camera.near !== 0.1)) { camera.fov = 44; camera.near = 0.1; camera.updateProjectionMatrix(); } return false; }
   const y = VW.yaw, pt = VW.pitch, fx = fwdX(y), fz = fwdZ(y), rx = -fz, rz = fx;
   // 실제로 움직인 거리로 걷기 속도를 잰다(속도값이 없는 모드에서도 총이 흔들리게)
   const mvx = a.x - (VW.px ?? a.x), mvz = a.z - (VW.pz ?? a.z); VW.px = a.x; VW.pz = a.z; const msp = dt > 0 ? Math.min(9, Math.hypot(mvx, mvz) / dt) : 0; VW.msp = (VW.msp || 0) + (msp - (VW.msp || 0)) * Math.min(1, dt * 10);
-  const spv = Math.hypot(a.vx || 0, a.vz || 0), sp = Math.max(spv, VW.msp); VW.bob += dt * (sp > 0.5 ? 5.6 + sp * 2.05 : 2);
+  const spv = Math.hypot(a.vx || 0, a.vz || 0), sp = Math.max(spv, VW.msp); VW.bob += dt * (sp > 0.5 ? 5.8 + sp * 1.98 : 2);
   if (VW.kick > (VW.lk || 0) + 0.5) VW.kj = (Math.random() - 0.5) * 0.06; VW.kick = Math.max(0, VW.kick - dt * 6); VW.lk = VW.kick;
   { const lat = dt > 0 ? (mvx * -fwdZ(VW.yaw) + mvz * fwdX(VW.yaw)) / dt : 0; VW.lat = (VW.lat || 0) + (clamp(lat, -6, 6) - (VW.lat || 0)) * Math.min(1, dt * 8);
     const sprT = P.spr ? 1 : 0; VW.spr = (VW.spr || 0) + (sprT - (VW.spr || 0)) * Math.min(1, dt * 7); }
@@ -6820,20 +6824,21 @@ function vwCam(dt) {
   if (VW.m === 1) {
     vwBody(false); if (a.ch) { const so = !FLR.on; a.ch.root.visible = so; if (a.ch.holder) a.ch.holder.visible = so; if (so) bodyLayer(a.ch, 1); } // 1인칭: 내 몸은 그림자로만 보인다(층 1은 해·달 그림자 카메라만 본다)
     // 머리 출렁임: 발을 디딜 때마다 툭 내려앉고(발소리와 같은 박자), 걸음마다 몸이 좌우로 실린다. 달리면 더 크고 빠르게
-    const stp = VW.bob * 0.5, mvb = clamp(sp / 5.5, 0, 1.7) * (1 - VW.ads * 0.75) * (sp > 0.5 ? 1 : 0), BK = [0, 0.5, 1, 1.4][shk()] * 0.8 + 0.2, bA = 0.038 * mvb * (1 + VW.spr * 0.7) * BK;
-    VW.bv = (VW.bv || 0) + ((Math.abs(Math.sin(stp)) - 0.62) * bA - (VW.bv || 0)) * Math.min(1, dt * 18); VW.bs = (VW.bs || 0) + (Math.sin(stp) * bA * 0.55 - (VW.bs || 0)) * Math.min(1, dt * 12);
-    { const pl = Math.sin(stp) >= 0, mvg = sp > 1.2 && !P.dodge && !(P.jy > 0) && !P.slide; if (mvg && VW.pl != null && pl !== VW.pl) { gsStepSnd((GX.loud ? 1 : 0.75) * (1.3 + VW.spr * 0.5), GXS.indoor); if (VW.spr > 0.5) fpRustle(0.45); } VW.pl = pl; }
+    const stp = VW.bob * 0.5, runK = VW.spr || 0, aK = 1 - (VW.ads || 0) * 0.82, onG = !(P.jy > 0 || P.slide); STF.K = [0, 0.5, 1, 1.4][shk()];
+    STF.w += ((sp > 0.5 && onG ? clamp(sp / 5, 0, 1.2) * (P.crouch ? 0.6 : 1) : 0) - STF.w) * Math.min(1, dt * 12); const wK = STF.w * aK * (0.25 + 0.75 * STF.K);
+    STF.by = -Math.cos(stp * 2 - 0.8) * (0.0110 + 0.0140 * runK) * wK; VW.bs = Math.sin(stp) * (0.013 + 0.021 * runK) * wK; stfSp(STF.y, 330, 21, dt); stfSp(STF.p, 300, 20, dt); stfSp(STF.r, 210, 16, dt); stfSp(STF.z, 260, 20, dt); VW.bv = STF.by + STF.y.x;
+    { const pl = Math.sin(stp) >= 0, mvg = sp > 1.2 && !P.dodge && !(P.jy > 0) && !P.slide; if (mvg && VW.pl != null && pl !== VW.pl) { gsStepSnd((GX.loud ? 1 : 0.75) * (1.3 + VW.spr * 0.5), GXS.indoor); stfThud(VW.spr); stfHit(VW.spr, pl ? 1 : -1, clamp(sp / 5, 0.3, 1.2) * aK * (P.crouch ? 0.5 : 1)); if (VW.spr > 0.5) fpRustle(0.45); } VW.pl = pl; }
     // 가감속 기울기: 출발하면 몸이 뒤로, 멈추면 앞으로 쏠린다(관성)
     { const vf = (P.mvx || 0) * fx + (P.mvz || 0) * fz, af = dt > 0 ? (vf - (VW.lvf ?? vf)) / dt : 0; VW.lvf = vf; VW.acc = (VW.acc || 0) + (clamp(af, -30, 30) - (VW.acc || 0)) * Math.min(1, dt * 6); }
     const eT = P.slide ? 0.95 : P.crouch ? 1.05 : 1.58; VW.eh = (VW.eh || eT) + (eT - (VW.eh || eT)) * Math.min(1, dt * (P.slide ? 14 : 9)); // 앉기·슬라이딩은 부드럽게 내려간다
     VW.land = Math.max(0, (VW.land || 0) - dt * 4.5); VW.ldS = (VW.ldS || 0) + (VW.land - (VW.ldS || 0)) * Math.min(1, dt * 22);
     VW.sl = (VW.sl || 0) + ((P.slide ? 1 : 0) - (VW.sl || 0)) * Math.min(1, dt * 10);
-    const ey = VW.eh + (P.jy || 0) - VW.ldS * 0.09 + VW.bv * (P.jy > 0 || P.slide ? 0.2 : 1) + (FLR.on || SBH.on ? a.fy || 0 : 0), ex = a.x + fx * 0.12 + rx * VW.bs, ez = a.z + fz * 0.12 + rz * VW.bs;
+    const ey = VW.eh + (P.jy || 0) - VW.ldS * 0.09 + VW.bv + (FLR.on || SBH.on ? a.fy || 0 : 0), ex = a.x + fx * (0.12 - STF.z.x) + rx * VW.bs, ez = a.z + fz * (0.12 - STF.z.x) + rz * VW.bs;
     depTick(dt); if (depCam(ex, ey, ez, fx, fz, pt)) { if (FPA.root) FPA.root.visible = false; return true; } camera.position.set(ex, ey, ez); { const pp = pt + VW.rec + VW.kick * 0.03 * (1 - VW.ads * 0.6), yy = y + VW.recX, gx = fwdX(yy), gz = fwdZ(yy); camera.lookAt(ex + gx * Math.cos(pp), ey + Math.sin(pp), ez + gz * Math.cos(pp)); }
     // 실전 느낌 화면 흔들림: 폭발·사격(G.shake)은 떨림, 걷고 뛸 때는 머리가 좌우로 기울고 위아래로 출렁 (설정에서 세기 조절)
-    { const K = [0, 0.45, 1, 1.7][shk()], t = performance.now() * 0.001, s0 = Math.min(1.6, G.shake || 0) * K * (1 - VW.ads * 0.5), mv = Math.min(1.3, sp / 4.5) * K * (1 - VW.ads * 0.75);
+    { const K = [0, 0.45, 1, 1.7][shk()], t = performance.now() * 0.001, s0 = Math.min(1.6, G.shake || 0) * K * (1 - VW.ads * 0.5), mv = wK;
       if (s0 > 0.002) { camera.rotateX((Math.sin(t * 61) * 0.6 + Math.sin(t * 37.3) * 0.4) * s0 * 0.035); camera.rotateY((Math.sin(t * 53.1) * 0.6 + Math.sin(t * 29.7) * 0.4) * s0 * 0.03); camera.rotateZ(Math.sin(t * 43.7) * s0 * 0.03); }
-      if (mv > 0.01) { const rs = 1 + (VW.spr || 0) * 1.2; camera.rotateZ(Math.sin(VW.bob * 0.5) * 0.014 * mv * rs); camera.rotateX((Math.abs(Math.sin(VW.bob * 0.5)) - 0.6) * 0.012 * mv * rs); camera.rotateY(Math.sin(VW.bob * 0.5) * 0.006 * mv * rs); }
+      { camera.rotateZ(-Math.sin(stp) * (0.0055 + 0.0115 * runK) * mv + STF.r.x); camera.rotateX(-Math.cos(stp * 2 - 0.8) * (0.0030 + 0.0060 * runK) * mv + STF.p.x); camera.rotateY(Math.sin(stp - 0.3) * (0.0035 + 0.0080 * runK) * mv); }
       { const Kd = 0.35 + 0.65 * Math.min(1, K); camera.rotateZ(-clamp(VW.lat || 0, -7, 7) * 0.0045 * (1 - VW.ads * 0.7) * Kd); camera.rotateX(-clamp(VW.acc || 0, -25, 25) * 0.0011 * (1 - VW.ads * 0.7) * Kd); if (VW.sl > 0.01) camera.rotateZ(0.07 * VW.sl * Kd); if (VW.ldS > 0.01) camera.rotateX(-0.03 * VW.ldS * Kd); } } // 옆걸음 기울기 · 가감속 쏠림
     // 근접 공격 몸놀림: 당길 때 살짝 오른쪽으로 비틀고, 내지를 때 몸이 앞·왼쪽으로 실린다. 맞으면 머리가 툭 튕긴다(VW.melPunch)
     { const ph = melPh(), K = 0.5 + 0.5 * Math.min(1, [0, 0.45, 1, 1.7][shk()]); if (ph) { camera.rotateY((0.035 * ph.wind - 0.05 * ph.jab) * K); camera.rotateX((0.015 * ph.wind - 0.025 * ph.jab) * K); camera.rotateZ((-0.02 * ph.wind + 0.035 * ph.jab) * K); }
