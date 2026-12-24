@@ -6701,11 +6701,17 @@ function frLoad() {
       const gl = new THREE.Mesh(new THREE.PlaneGeometry(O.iw, O.ih), new THREE.MeshStandardMaterial({ color: 0x8fb4c8, transparent: true, opacity: 0.1, roughness: 0.05, metalness: 0.3, depthWrite: false, side: THREE.DoubleSide })); gl.position.set(0, O.wy, O.wz - 0.038); gl.renderOrder = 11; gl.frustumCulled = false; W.parts.body.add(gl); FR_W.k1a.sg = [0, O.wy, O.wz]; }
     { // 대검 자세: 칼끝이 왼쪽 위 앞을 보고 팔뚝은 오른쪽 아래 뒤로
       const kq = (b0, f0) => { const b2 = new THREE.Vector3(...b0).normalize(), F = new THREE.Vector3(...f0), y = F.addScaledVector(b2, -F.dot(b2)).normalize(), z = b2.negate(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z)); }, k = FR_W.knife;
-      // q 평소 · qs 찌르기(칼끝이 정면) · q1→q2 오른쪽 위에서 왼쪽 아래로 베기. 팔뚝이 꺾이지 않는 범위에서만 정한 자세
-      k.q = kq([-0.62, 0.62, -0.48], [0.38, -0.58, 0.72]); k.qs = kq([-0.24, 0.36, -0.90], [0.22, -0.60, 0.76]); k.q1 = kq([0.02, 0.86, -0.50], [0.46, -0.72, 0.52]); k.q2 = kq([-0.78, 0.16, -0.60], [0.74, -0.46, 0.48]); }
+      // 자세 하나 = 칼 위치 + 칼날 방향 + 손에서 팔꿈치로 가는 방향. 손목이 꺾이지 않게 칼날과 팔뚝은 110~145도 사이로만 잡는다
+      const ek = new THREE.Vector3(0.164, 0.919, 0.358).normalize(), K = (p, b0, f0) => { const q = kq(b0, f0), f = new THREE.Vector3(...f0).normalize().lerp(ek.clone().applyQuaternion(q), 0.5).normalize(); return { p: new THREE.Vector3(...p), q, e: new THREE.Vector3(...p).addScaledVector(f, 0.46) }; }; k.mk = K; // ek: 쥔 손에서 팔뚝이 저절로 뻗는 방향
+      k.id = K([0.150, -0.186, -0.390], [-0.27, 0.79, -0.55], [0.72, -0.36, 0.59]); k.rn = K([0.185, -0.175, -0.350], [-0.06, 0.82, -0.57], [0.52, -0.58, 0.63]); k.q = k.id.q;
+      k.at = [ // [초, 자세] 세 가지를 돌아가며 쓴다: 위에서 비스듬히 베기 · 찌르기 · 옆으로 베기
+        [[0.09, K([0.225, -0.030, -0.350], [0.26, 0.94, 0.20], [0.52, -0.72, 0.46])], [0.155, K([0.085, -0.060, -0.460], [-0.22, 0.66, -0.72], [0.66, -0.55, 0.51])], [0.23, K([-0.085, -0.170, -0.420], [-0.80, 0.30, -0.52], [0.72, -0.58, 0.38])], [0.33, K([-0.105, -0.205, -0.395], [-0.86, 0.26, -0.44], [0.72, -0.60, 0.35])], [0.62, null]],
+        [[0.10, K([0.200, -0.170, -0.290], [-0.16, 0.50, -0.85], [0.60, -0.50, 0.62])], [0.17, K([0.088, -0.146, -0.545], [-0.27, 0.46, -0.85], [0.74, -0.44, 0.51])], [0.26, K([0.084, -0.148, -0.562], [-0.27, 0.45, -0.85], [0.74, -0.44, 0.51])], [0.40, K([0.150, -0.185, -0.360], [-0.22, 0.70, -0.68], [0.66, -0.46, 0.60])], [0.62, null]],
+        [[0.09, K([0.265, -0.110, -0.350], [0.50, 0.78, -0.38], [0.42, -0.80, 0.43])], [0.16, K([0.070, -0.090, -0.470], [-0.10, 0.66, -0.74], [0.66, -0.58, 0.48])], [0.23, K([-0.120, -0.130, -0.430], [-0.86, 0.34, -0.38], [0.70, -0.62, 0.35])], [0.32, K([-0.145, -0.150, -0.400], [-0.92, 0.30, -0.26], [0.70, -0.64, 0.32])], [0.62, null]]
+      ]; k.c = { p: k.id.p.clone(), q: k.id.q.clone(), e: k.id.e.clone() }; k.b = { p: k.id.p.clone(), q: k.id.q.clone(), e: k.id.e.clone() }; k.s = { p: new THREE.Vector3(), q: new THREE.Quaternion(), e: new THREE.Vector3() }; }
     // 왼손 맨손 자세(대검 들 때 막는 손 · 던지는 손)
     const op = (i, m, r, p, h) => { const a2 = {}; [['i', i], ['m', m], ['r', r], ['p', p]].forEach(([n, v]) => v.forEach((x, k) => { a2[n + (k + 1)] = [x, 0, 0]; })); a2.h1 = [h[0], h[1], h[2] || 0]; a2.h2 = [h[3] || 0.2, 0, 0]; a2.h3 = [h[4] || 0.3, 0, 0]; return a2; }, qq = (f, t) => frBasis(f, t).toArray();
-    FR.gd = frPose(A, { p: [-0.150, -0.185, -0.360], q: qq([0.42, 0.62, -0.66], [0.25, 0.60, 0.72]), a: op([0.42, 0.70, 0.45], [0.55, 0.80, 0.50], [0.62, 0.85, 0.50], [0.65, 0.80, 0.50], [0.15, -0.25, 0, 0.25, 0.35]) }, 1);
+    FR.gd = frPose(A, { p: [-0.225, -0.262, -0.400], q: qq([0.42, 0.40, -0.82], [-0.30, 0.88, 0.28]), a: op([0.22, 0.38, 0.22], [0.32, 0.46, 0.26], [0.42, 0.54, 0.30], [0.50, 0.58, 0.32], [0.10, -0.32, 0, 0.18, 0.22]) }, 1); FR.W = FR_W; FR.kq = qq; FR.op = op; FR.pose = (g) => frPose(A, g, 1);
     FR.gn = frPose(A, { p: [0, 0, 0], q: [0, 0, 0, 1], a: op([0.55, 0.60, 0.35], [0.60, 0.65, 0.40], [0.65, 0.70, 0.40], [0.70, 0.70, 0.40], [0.1, -0.55, 0, 0.35, 0.35]) }, 1);
     { const m = new THREE.Mesh(new THREE.SphereGeometry(0.030, 20, 14), new THREE.MeshStandardMaterial({ color: '#39402c', roughness: 0.7, metalness: 0.2 })), c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.028, 12), new THREE.MeshStandardMaterial({ color: '#77797c', roughness: 0.4, metalness: 0.8 })); m.scale.y = 1.15; c2.position.y = 0.042; const g = new THREE.Group(); g.add(m, c2); g.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.renderOrder = 10; } }); g.visible = false; root.add(g); FR.nade = g; }
     { // 총구 불꽃: 가운데 흰 심 + 여섯 갈래 주황 불꽃
@@ -6750,10 +6756,17 @@ function frInsPose(I, o) { // 시각표 사이를 부드럽게
 }
 const _ip = [0, 0, 0, 0, 0, 0], _iq = new THREE.Quaternion(), _iv = new THREE.Vector3();
 const frClk = (I, n, t, f) => { if (I.sf < n && I.t > t) { I.sf = n; if (I.w > 0.5) f(); } };
+// 칼 자세: 평소 ↔ 달리기, 휘두르면 정해 둔 자세들을 차례로 지난다. 이어서 휘두르면 지금 자세에서 바로 이어진다
+function frKnife(dt, spr, hit) {
+  const C = FR_W.knife, c = C.c, b = C.b, s = C.s, e = frSm(spr); b.p.lerpVectors(C.id.p, C.rn.p, e); b.q.slerpQuaternions(C.id.q, C.rn.q, e); b.e.lerpVectors(C.id.e, C.rn.e, e);
+  if (hit) { s.p.copy(c.p); s.q.copy(c.q); s.e.copy(c.e); FR.ka = { t: 0, n: ((FR.mv || 1) - 1) % 3 }; } const A = FR.ka; if (!A) { c.p.copy(b.p); c.q.copy(b.q); c.e.copy(b.e); return c; }
+  A.t += dt; const L = C.at[A.n]; let i = 0; while (i < L.length && A.t > L[i][0]) i++; if (i >= L.length) { FR.ka = null; c.p.copy(b.p); c.q.copy(b.q); c.e.copy(b.e); return c; }
+  const t0 = i ? L[i - 1][0] : 0, u = (A.t - t0) / (L[i][0] - t0), w = i === 0 ? 1 - (1 - u) * (1 - u) : i === 1 ? u : i === 2 ? 1 - (1 - u) * (1 - u) : frSm(u), P = i ? L[i - 1][1] : s, Q = L[i][1] || b; c.p.lerpVectors(P.p, Q.p, w); c.q.slerpQuaternions(P.q, Q.q, w); c.e.lerpVectors(P.e, Q.e, w); return c;
+}
 // ---- 매 장
 function frFrame(dt, sp) {
   if (FPA.root !== FR.root) { if (FPA.root) FPA.root.visible = false; FPA.old = FPA.root; FPA.root = FR.root; }
-  const R0 = FR.root; if (!R0) return false; R0.visible = true; dt = Math.min(dt, 0.1); FR.t += dt; FR.shotT += dt; if (!FR.env && envMapGet()) { FR.env = 1; for (const m of FR.mats) { m.envMap = ENVM.t; m.needsUpdate = true; } FR.mats.forEach((m, i) => { m.envMapIntensity = i < 1 ? 0.7 : 1.05; }); }
+  const R0 = FR.root; if (!R0) return false; R0.visible = true; dt = Math.min(dt, 0.1); FR.t += dt; FR.shotT += dt; if (!FR.env && envMapGet()) { FR.env = 1; for (const m of FR.mats) { m.envMap = ENVM.t; m.needsUpdate = true; } FR.mats.forEach((m, i) => { m.envMapIntensity = i < 1 ? 0.7 : i === 4 ? 1.35 : 1.05; }); }
   // 무기 바꾸기: 들고 있던 것을 내리고(0.11초) 새 것을 올린다
   const want = frKey(WS.cur); if (!FR.cur) { FR.cur = want; FR.sw = 1; } if (want !== FR.cur) { FR.sw = Math.min(1, FR.sw + dt / 0.11); if (FR.sw >= 1) { FR.G[FR.cur].g.visible = false; FR.cur = want; FR.rel0 = false; frHit('ry', 0.6); } } else FR.sw = Math.max(0, FR.sw - dt / 0.30);
   const K = FR.cur, C = FR_W[K], W = FR.G[K]; W.g.visible = true; const ads = K === 'knife' ? 0 : VW.ads || 0, hip = 1 - ads, spr = (VW.spr || 0) * hip, t = FR.t;
@@ -6775,9 +6788,10 @@ function frFrame(dt, sp) {
   const rzz = frSp('rz', 0, 320, 24, dt), rp = frSp('rp', 0, 260, 21, dt), ryy = frSp('ry', 0, 200, 18, dt), rr = frSp('rr', 0, 200, 17, dt), ru = frSp('ru', 0, 220, 20, dt); z += rzz * 0.75; rx += rp * 0.62; ry += ryy; rz += rr; y += ru * 0.35;
   // 기본 자세 ↔ 조준 ↔ 달리기
   const g = W.g, bs = K === 'knife', q0 = _f.r, p0 = _f.a, aE = frSm(ads);
-  if (bs) q0.copy(C.q); else q0.setFromEuler(_f.eu.set(C.hr[0], C.hr[1], C.hr[2])); p0.set(...C.hp);
+  const mp = melPh(), mhit = !!mp && (!FR.mel || mp.t < (FR.mt || 0)); if (mhit) FR.mv = (FR.mv || 0) + 1; FR.mel = !!mp; FR.mt = mp ? mp.t : 0; const kn = bs ? frKnife(dt, spr, mhit) : null;
+  if (bs) { q0.copy(kn.q); p0.copy(kn.p); } else { q0.setFromEuler(_f.eu.set(C.hr[0], C.hr[1], C.hr[2])); p0.set(...C.hp); }
   if (ads > 0.001) { q0.slerp(_f.s.identity(), aE); p0.lerp(_f.b.set(-C.sg[0], -C.sg[1], -C.ad - C.sg[2]), aE); p0.y -= Math.sin(aE * Math.PI) * 0.010; _f.s.setFromAxisAngle(_f.b.set(0, 0, 1), Math.sin(aE * Math.PI) * -0.07); q0.multiply(_f.s); }
-  if (spr > 0.002 && !bs) { const s = frSm(spr); q0.slerp(_f.s.setFromEuler(_f.eu.set(C.sr[0], C.sr[1], C.sr[2])), s); p0.lerp(_f.b.set(...C.sp), s); x += sn * 0.020 * s; y += dn * 0.011 * s; ry += Math.sin(ph - 0.35) * 0.115 * s; rz -= sn * 0.085 * s; rx += Math.cos(ph * 2 - 0.4) * 0.036 * s; } else if (bs && spr > 0.002) { x += sn * 0.015 * spr; z -= sn * 0.075 * spr; y += Math.abs(cs) * 0.02 * spr; } // 달릴 때 칼 든 팔은 앞뒤로 젓는다
+  if (spr > 0.002 && !bs) { const s = frSm(spr); q0.slerp(_f.s.setFromEuler(_f.eu.set(C.sr[0], C.sr[1], C.sr[2])), s); p0.lerp(_f.b.set(...C.sp), s); x += sn * 0.020 * s; y += dn * 0.011 * s; ry += Math.sin(ph - 0.35) * 0.115 * s; rz -= sn * 0.085 * s; rx += Math.cos(ph * 2 - 0.4) * 0.036 * s; } else if (bs && spr > 0.002) { x -= sn * 0.018 * spr; z -= sn * 0.085 * spr; y += sn * 0.038 * spr; rx += sn * 0.16 * spr; } // 달릴 때 칼 든 팔은 앞뒤로 젓는다
   // 바꿔 들기
   { const s = FR.sw, e = want !== K ? s * s : 1 - (1 - s) ** 2; if (s > 0.001) { y -= 0.26 * e; rx -= (bs ? 0.5 : 0.75) * e; rz += 0.25 * e; z += 0.05 * e; } }
   // 살펴보기
@@ -6787,13 +6801,10 @@ function frFrame(dt, sp) {
   const rel = WS.relT > 0 && want === K && !bs, rt = rel ? clamp(1 - WS.relT / Math.max(0.3, WS.relMax || 1.6), 0, 1) : 0; let rk = 0;
   if (rel) { rk = frSeg(rt, 0, 0.16) * (1 - frSeg(rt, 0.84, 1)); const pi = K === 'k5'; x += (pi ? -0.018 : -0.030) * rk; y += (pi ? 0.030 : 0.052) * rk; rx += (pi ? 0.30 : 0.20) * rk; rz += (pi ? 0.30 : -0.42) * rk; ry += (pi ? 0.16 : -0.10) * rk; if (rt > 0.30 && FR.rs < 1) { FR.rs = 1; frHit('by', -0.22); frHit('rr', 0.8); } if (rt > 0.70 && FR.rs < 2) { FR.rs = 2; frHit('by', 0.42); frHit('rp', 0.9); frHit('rr', -0.9); } if (rt > 0.80 && FR.rs < 3) { FR.rs = 3; frHit('by', 0.20); } } else FR.rs = 0;
   // 근접: 대검은 찌르기와 베기를 번갈아, 총은 개머리판으로
-  const mp = melPh(); if (mp && !FR.mel) FR.mv = (FR.mv || 0) + 1; FR.mel = !!mp; let stab = null;
-  if (mp) { const w = mp.wind, j = mp.jab; if (bs) { stab = FR.mv % 2 ? 'st' : 'sl'; if (stab === 'st') { x += 0.040 * w - 0.105 * j; y += -0.020 * w + 0.062 * j; z += 0.090 * w - 0.190 * j; } else { const a = frSm((mp.t - 0.20) / 0.26), o = 1 - frSeg(mp.t, 0.58, 1), s = Math.sin(a * Math.PI), up = Math.max(w, a > 0 ? 1 - a : 0) * (mp.t < 0.5 ? 1 : 0); x += 0.070 * up - 0.300 * a * o; y += 0.120 * up + 0.02 * s - 0.035 * a * o; z += 0.02 * up - 0.135 * s; } }
-    else { x += 0.045 * w - 0.115 * j; y += -0.02 * w + 0.055 * j; z += 0.07 * w - 0.165 * j; ry += -0.16 * w + 0.85 * j; rx += 0.12 * w + 0.10 * j; rz += 0.22 * w - 0.55 * j; } }
+  if (mp && !bs) { const w = mp.wind, j = mp.jab; { x += 0.045 * w - 0.115 * j; y += -0.02 * w + 0.055 * j; z += 0.07 * w - 0.165 * j; ry += -0.16 * w + 0.85 * j; rx += 0.12 * w + 0.10 * j; rz += 0.22 * w - 0.55 * j; } }
   const th = VW.thrT > 0 ? 1 - VW.thrT / 0.6 : -1; if (th >= 0) { const e = frSeg(th, 0, 0.2) * (1 - frSeg(th, 0.75, 1)); x += 0.05 * e; y -= 0.075 * e; rx -= 0.25 * e; rz -= 0.30 * e; }
   if (P.lad) { y -= 0.2; x += 0.05; y += (VW.ldC || 0) * 0.015; }
   g.position.copy(p0).add(_f.b.set(x, y, z)); q0.premultiply(_f.s.setFromEuler(_f.eu.set(rx, ry, rz, 'YXZ')));
-  if (stab === 'st') q0.slerp(_f.s.copy(C.qs), mp.jab); else if (stab === 'sl') { const a = frSm((mp.t - 0.20) / 0.26), o = 1 - frSeg(mp.t, 0.58, 1); if (mp.t < 0.20) q0.slerp(C.q1, mp.wind); else q0.slerp(_f.s.slerpQuaternions(C.q1, C.q2, a), o); }
   g.quaternion.copy(q0); // 흔들림 축: 조준 중엔 눈을 중심으로(조준점이 덜 어긋나게)
   if (FR.fl) { const on = FR.shotT < 0.055 && W.info.muzzle; FR.fl.visible = !!on; if (on) { const e = 1 - FR.shotT / 0.055, s = FR.fl0 * FR.fls * (0.13 + 0.17 * e); FR.fl.position.set(...W.info.muzzle).applyQuaternion(g.quaternion).add(g.position); FR.fl.position.z -= 0.02; FR.fl.scale.set(s, s, 1); FR.fl.material.rotation = FR.flr; FR.fl.material.opacity = 0.35 + 0.65 * e; } }
   // 움직이는 부품
@@ -6807,12 +6818,12 @@ function frFrame(dt, sp) {
     const op = 0.62 * kI * (a > 0 && a < 1 ? 1.25 : 0.8); for (const n in hR.f) hR.f[n].slerp(_f.s.identity(), Math.min(0.85, op)); const vr = frSeg(T, 2.02, 2.36) * (1 - frSeg(T, 3.10, 3.60)); hR.q.multiply(_iq.setFromAxisAngle(_iv.set(1, 0, 0), 0)); I.vr = vr * iw; }
   frTo(hR, W); if (I && bs) { // 손은 그대로, 칼만 손잡이 가운데를 축으로 회전(던지면 위로)
     const tw = I.vr || 0; if (tw > 0.001) { _iq.setFromAxisAngle(_iv.set(0, 0, -1).applyQuaternion(g.quaternion), tw * 1.25); hR.p.sub(g.position).applyQuaternion(_iq).add(g.position); hR.q.premultiply(_iq); g.quaternion.premultiply(_iq); }
-    if (kI > 0.001 || kH > 0) { g.quaternion.multiply(_iq.setFromAxisAngle(_iv.set(1, 0, 0), -kR * (iw > 0.98 ? 1 : 0) )); g.position.y += kH * iw + 0.016 * kI; g.position.z -= kH * 0.15 + 0.030 * kI; g.position.x -= 0.030 * kI; } }
-  const sw = sn * 0.012 * mv * hip; frArm(FR.A.R, hR.p, hR.q, hR.f, C.aR[0] + sw, C.aR[1] + by * 0.6 + y * 0.4, C.aR[2]);
+    if (kI > 0.001 || kH > 0) { g.quaternion.multiply(_iq.setFromAxisAngle(_iv.set(1, 0, 0), -kR * (iw > 0.98 ? 1 : 0) )); g.position.y += kH * iw + 0.016 * kI; g.position.z += 0.034 * kI - kH * 0.15; g.position.x -= 0.030 * kI; } }
+  const sw = sn * 0.012 * mv * hip; if (bs) frArm(FR.A.R, hR.p, hR.q, hR.f, kn.e.x + x * 0.7, kn.e.y + y * 0.7, kn.e.z + z * 0.7); else frArm(FR.A.R, hR.p, hR.q, hR.f, C.aR[0] + sw, C.aR[1] + by * 0.6 + y * 0.4, C.aR[2]);
   // ---- 왼손
   const hL = _h; let mag = W.parts.mag; if (mag) { mag.position.set(0, 0, 0); mag.rotation.set(0, 0, 0); mag.visible = true; } FR.nade.visible = false;
   if (th >= 0 || bs) { // 막는 손 · 던지는 손 (카메라 기준)
-    const G0 = FR.gd; frMix(hL, G0, G0, 0); hL.p.x += -x * 0.4 - sn * 0.012 * ak + sy * 0.1; hL.p.y += y * 0.7 + Math.abs(cs) * 0.004 * ak; hL.p.z += sn * 0.075 * spr; if (mp) { const e = Math.max(mp.wind, mp.jab); hL.p.x -= 0.035 * e; hL.p.z += 0.08 * e; hL.p.y -= 0.065 * e; }
+    const G0 = FR.gd; frMix(hL, G0, G0, 0); hL.p.x += -x * 0.4 - sn * 0.012 * ak + sy * 0.1; hL.p.y += y * 0.7 + Math.abs(cs) * 0.004 * ak; hL.p.z += sn * 0.075 * spr; if (mp) { const e = Math.max(mp.wind, mp.jab); hL.p.x -= 0.045 * e; hL.p.z += 0.07 * e; hL.p.y -= 0.095 * e; }
     if (th >= 0) { const a = frSeg(th, 0.02, 0.30), b = frSeg(th, 0.34, 0.56), c = frSeg(th, 0.62, 1); hL.p.set(-0.17 - 0.03 * a + 0.14 * b, -0.30 + 0.20 * a + 0.075 * b - 0.30 * c, -0.26 + 0.11 * a - 0.34 * b + 0.2 * c); hL.q.copy(frBasis([0.15 + 0.1 * b, 0.95 - 0.75 * b, 0.10 - 0.95 * b], [0.95, -0.05, 0.25])); for (const n in FR.gn.f) hL.f[n].copy(FR.gn.f[n]).slerp(_f.s.identity(), 0.75 * frSeg(th, 0.48, 0.56)); if (th < 0.50) { FR.nade.visible = true; FR.nade.quaternion.copy(hL.q); FR.nade.position.copy(_f.b.set(-0.040, -0.006, 0.098).applyQuaternion(hL.q)).add(hL.p); } }
     if (FR.sw > 0) hL.p.y -= 0.25 * FR.sw;
   } else if (rel && W.M) { // 재장전 손
