@@ -775,6 +775,7 @@ body.sbc #bpm{display:flex}
 .skl b{font:800 11px 'Pretendard Variable','Noto Sans KR';color:#fff;text-shadow:0 1px 3px #000;letter-spacing:.5px}
 #vig{display:none;position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.55) 100%),radial-gradient(ellipse at center,transparent 40%,rgba(160,0,0,calc(var(--r,0)*.55)) 100%)}
 body.sbc #vig{display:block}
+body.aly #vign:not(.hurt){box-shadow:inset 0 0 120px rgba(0,0,0,.20)}body.aly #vig{background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.20) 100%),radial-gradient(ellipse at center,transparent 40%,rgba(160,0,0,calc(var(--r,0)*.55)) 100%)}
 
 #pro{position:fixed;inset:0;z-index:60;background:#000;overflow:hidden;cursor:pointer;font-family:'Pretendard Variable','Noto Sans KR',sans-serif;transition:opacity .7s}
 #pro.out{opacity:0;pointer-events:none}
@@ -843,8 +844,8 @@ body.m3on #app>*:not(#c),body.m3on>*:not(#m3):not(#app){visibility:hidden!import
 body.touch .panel.t27>.a1top{order:-2}body.touch .panel.t27>.t27m{order:-1;margin-top:2px}body.touch .t27k{display:none}body.touch .t27grid{grid-template-columns:1fr}body.touch .t27o{grid-template-columns:1fr 1fr;gap:6px 16px}
 @media (max-width:760px){.a1top{grid-template-columns:1fr;gap:12px}.a1ch{border-left:0;padding-left:0}.logo.a1 svg{max-width:360px}}
 @media (max-height:480px){.a1top{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;margin-bottom:6px}.t27 .a1ch{padding-left:16px}.t27 .a1ch p{display:none}.t27 .logo.a1 small{margin-top:9px;font-size:10.5px;gap:8px}.t27 .logo.a1 small b{font-size:9.5px}.t27 .logo.a1 small b:after{width:12px;margin-left:7px}}
-.t27m{display:grid!important;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 0}
-.t27m #load{grid-column:1/-1}
+.t27m{display:grid!important;grid-template-columns:repeat(5,1fr);gap:10px;margin:10px 0 0}
+.t27m #load{grid-column:1/-1}.t27m .btn.m27{height:100%}
 .btn.m27{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;padding:12px 16px;min-height:68px;column-gap:10px}
 .btn.m27 i{grid-row:1/3;font-style:normal;font-size:26px;text-align:center}
 .btn.m27 b{font:900 18px 'Pretendard Variable','Noto Sans KR'}.btn.m27 small{font:600 12px 'Pretendard Variable','Noto Sans KR';opacity:.8}
@@ -1822,7 +1823,7 @@ const JN_HARD = { hp: 1.7, dmg: 1.5, react: 0.5, regen: 0.35 };
 let FLC = 0, FXY = 0; window.__FLR = FLR; setTimeout(() => { window.__FLRF = { flNav, flRoute, flInRoom, flBlk, swNav }; }, 0);
 // 광교 2027 높이: 대합실(지하 2층) 0 · 승강장(지하 3층) -SBH.H · 그 사이 경사로(계단·에스컬레이터)
 const SBH = { on: false, H: 2.4, R: [] };
-function sbH(x, z) { if (!SBH.on || CTY.on) return 0; for (const r of SBH.R) if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return -SBH.H * clamp((r.zt - z) / (r.zt - r.zb), 0, 1); return z < -10 ? -SBH.H : 0; }
+function sbH(x, z) { if (!SBH.on || CTY.on || ALY.on) return 0; for (const r of SBH.R) if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return -SBH.H * clamp((r.zt - z) / (r.zt - r.zb), 0, 1); return z < -10 ? -SBH.H : 0; }
 function obF(o, f) { return o.fm == null ? f === 0 : (o.fm >> f) & 1; }
 function flInFp(x, z, m) { const F = FLR.fp; if (!F) return false; m = m || 0; return x > F.x0 - m && x < F.x1 + m && z > F.z0 - m && z < F.z1 + m; }
 // 같은 층이면 서로 보인다. 옥상과 건물 밖 거리 사이도 보인다(내려다보며 쏘기)
@@ -1925,7 +1926,7 @@ function segHitsBox(x0, z0, x1, z1, b) {
   const clip = (p, q) => { if (p === 0) return q >= 0; const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } return true; };
   return clip(-dx, x0 - b.x0) && clip(dx, b.x1 - x0) && clip(-dz, z0 - b.z0) && clip(dz, b.z1 - z0) ? t0 : -1;
 }
-function blocked(x0, z0, x1, z1) { const dky = SBH.on ? dkAt(x0, z0, x1, z1) : null; if (dky != null) { const pa = P.a, me0 = Math.abs(x0 - pa.x) < 0.06 && Math.abs(z0 - pa.z) < 0.06, ox = me0 ? x1 : x0, oz = me0 ? z1 : z0; if (dkUnder(ox, oz, pa.dk)) return true; } for (const b of OBST) { if (b.wire || (b.low && CTY.on)) continue; if (FLR.on && (b.pb || !obF(b, FLC))) continue; if (dky != null && obLow(b, dky)) continue; if (segHitsBox(x0, z0, x1, z1, b) >= 0) return true; } return SMK.length ? smokeBlocks(x0, z0, x1, z1) : false; }
+function blocked(x0, z0, x1, z1) { const dky = SBH.on ? dkAt(x0, z0, x1, z1) : null; if (dky != null) { const pa = P.a, me0 = Math.abs(x0 - pa.x) < 0.06 && Math.abs(z0 - pa.z) < 0.06, ox = me0 ? x1 : x0, oz = me0 ? z1 : z0; if (dkUnder(ox, oz, pa.dk)) return true; } for (const b of OBST) { if (b.wire || (b.low && (CTY.on || ALY.on))) continue; if (FLR.on && (b.pb || !obF(b, FLC))) continue; if (dky != null && obLow(b, dky)) continue; if (segHitsBox(x0, z0, x1, z1, b) >= 0) return true; } return SMK.length ? smokeBlocks(x0, z0, x1, z1) : false; }
 function collide(a) {
   if (a.dk) { const k = a.dk, r = a.r || 0.3; a.x = clamp(a.x, k.x0 + r, k.x1 - r); a.z = clamp(a.z, k.z0 + r, k.z1 - r); return; } // 지붕 위: 가장자리 안에서만
   const af = a.fl | 0;
@@ -4835,7 +4836,7 @@ const SW_HIST = [
   '자하문 교전 뒤 흩어진 침투조를 쫓는 군경의 소탕 작전은 1월 말까지 이어졌습니다. 31명 가운데 29명이 사살되고 1명이 생포됐으며, 1명은 북으로 돌아간 것으로 알려져 있습니다.',
   '그날 밤 홍제동의 한 민가에서는 집주인이 침투조와 맞서다 총에 맞아 숨졌습니다. 1·21 사태로 민간인 7~8명이 목숨을 잃었고 군경 20여 명이 전사했습니다.'
 ];
-function swBK() { return SW.act === 2027 && CTY.on ? 2027.5 : SW.act; }
+function swBK() { return SW.act === 2027 && CTY.on ? 2027.5 : SW.act === 2027 && ALY.on ? 2027.7 : SW.act; }
 function swEnsure() { if (SW.built === swBK()) return; if (SW.g) { scene.remove(SW.g); for (const m of MAPMESH.sw) scene.remove(m); MAPMESH.sw.length = 0; } VEH.list.length = 0; PHY.list.length = 0; PHY.deb.length = 0; SW_CHIM.length = 0; Object.assign(SW, { g: new THREE.Group(), obst: [], trees: [], mgs: [], blds: [], lamps: [] }); scene.add(SW.g); SW.built = swBK(); (SW_DEF[SW.act].build || buildSweep1)(); }
 function swCtx(f) { const g0 = ARENA.g, o0 = ARENA.obst; ARENA.g = SW.g; ARENA.obst = SW.obst; try { f(); } finally { ARENA.g = g0; ARENA.obst = o0; } }
 function swPlane(w, d, m, x, z, y) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); p.rotation.x = -Math.PI / 2; p.position.set(x, y || 0.01, z); p.receiveShadow = true; SW.g.add(p); return p; }
@@ -5390,7 +5391,7 @@ function swEnemy(e, dt) {
   if (s.surrT) return true;
   const p = P.a; if (!p || !p.alive) return true;
   const d = Math.hypot(p.x - e.x, p.z - e.z);
-  const ctR = CTY.on ? ctySeeR(e) : 0; if (d > (ctR || 27)) { s.sus = Math.max(0, s.sus - dt); return true; }
+  const ctR = CTY.on || ALY.on ? ctySeeR(e) : 0; if (d > (ctR || 27)) { s.sus = Math.max(0, s.sus - dt); return true; }
   let see = 0;
   const los = d < (ctR || 22) && (FLR.on ? flLos(e, p) : !blocked(e.x, e.z, p.x, p.z)), SD = SW_DEF[SW.act];
   if (SD.see) see = SD.see(e, s, d, los); else {
@@ -5856,7 +5857,8 @@ function swUse() {
 }
 function swKey(e) {
   if (/^Digit[1-4]$/.test(e.code)) { const d = +e.code.slice(5) - 1; wsEquip(GXA[SW.act] ? GX_ORD[d] : d); return true; }
-  if (e.code === 'KeyR') { wsReload(); return true; }
+  if (e.code === 'KeyR') { if (!e.repeat && SW.act === 2027 && !(WS.relT > 0) && (WS_DEF[WS.cur].melee || WS.mag[WS.cur] >= wsMagMax(WS.cur))) { frInspect(); return true; } wsReload(); return true; }
+  if (e.code === 'KeyU' && SW.act === 2027) { if (!e.repeat) frInspect(); return true; }
   if (e.code === 'KeyG') { swUse(); return true; }
   if ((GXA[SW.act] || SW.act === 2027) && !e.repeat) { if (e.code === 'KeyO') { fogToggle(); return true; } const o = { KeyB: 'follow', KeyH: 'hold', KeyN: 'move', KeyX: 'snipe', KeyY: 'flank' }[e.code]; if (o) { gxOrder(o); return true; } }
   if (SW.act === 2027 && !e.repeat) { if (e.code === 'KeyT') { thmToggle(); return true; } if (e.code === 'KeyL') { flToggle(); return true; } if (e.code === 'KeyZ') { rpgFire(); return true; } if (e.code === 'F4') { e.preventDefault(); BO.full = !BO.full; return true; } if (e.code === 'KeyE' && sbLadderUse()) return true; }
@@ -5867,7 +5869,8 @@ function swTcAct(a) { if (a === 'g') swUse(); else if (a === 'f') skillSmoke(); 
 
 function swStart(act) { VW.autoV = false; if (act === CH_ORDER[0]) CHRUN.legs = [];
   act = act || 1; if (act === 2027 && SBMD.md === 'city' && !CTY.d) { const l = $('load'); if (l) l.textContent = '서울 지도 불러오는 중…'; ctyLoad().catch(() => { SBMD.md = 'story'; }).then(() => swStart(2027)); return; }
-  ctyMode(act === 2027 && SBMD.md === 'city'); if (act === 2027 && (SBMD.md !== 'story' || !CTY.came)) CTY.res = null; const Dd = SW_DEF[act];
+  if (act === 2027 && SBMD.md === 'alley' && !ALY.ok) { const l = $('load'); if (l) l.textContent = '북창동 골목 불러오는 중…'; alyLoad().catch((e) => { console.warn(e); SBMD.md = 'story'; }).then(() => swStart(2027)); return; }
+  ALY.on = false; ctyMode(act === 2027 && SBMD.md === 'city'); if (act === 2027 && SBMD.md === 'alley') alyMode(true); if (CTY.on && CTY.cache && CTY.cache.cvS) CVH.S = CTY.cache.cvS; if (act === 2027 && (SBMD.md !== 'story' || !CTY.came)) CTY.res = null; const Dd = SW_DEF[act];
   scExit(); WS_DEF[2] = GXA[act] ? WS_GXSNIPE : WS_SNIPE; WS_DEF[0] = GXA[act] ? WS_SHOT : WS_KNIFE; // 광복전선: 대검 칸을 산탄총으로
   setAct(act); D.on = false; SW.act = act; SBH.on = act === 2027; face27(SBH.on);
   clearWorld(); smokeClear(); xfxClear(); enxClear();
@@ -6050,7 +6053,7 @@ function chBridge(nx, dl) {
     d.onclick = go; setTimeout(go, 3400);
   }, dl == null ? 900 : dl);
 }
-function swExit() { if (BO.on) sbBlackout(false); if (CTY.on) ctyMode(false); SBH.on = false; SW.gf = null; if (DQ.shEvery === 4 && DQ.lv < 3) { DQ.shEvery = 1; renderer.shadowMap.autoUpdate = true; } if (THM.on) thmToggle(false); P.lad = null; if (P.a) P.a.dk = null; { for (const id of ['sbTop', 'sbFx', 'tsT', 'tsB', 'rpgTag']) { const t = $(id); if (t) t.remove(); } RPG.list.forEach((r) => { scene.remove(r.m); r.L.intensity = 0; }); RPG.list.length = 0; } hfxClear(); CINE.t = 0; CINE.w = 0; snowPts.visible = true; if (VW.m !== 3 && SW.act === 112 && JN.fpAuto) { JN.fpAuto = false; vwSet(3); } enxClear(); FLR.on = false; FLC = 0; FXY = 0; scExit(); rdHeatClear(); if (VEH.cur) vehExit(); engine(false); SW.on = false; clearWorld(); smokeClear(); swHudRestore(); snowGeo.setDrawRange(0, SNOW_N); }
+function swExit() { if (BO.on) sbBlackout(false); if (CTY.on) ctyMode(false); if (ALY.on) alyMode(false); SBH.on = false; SW.gf = null; if (DQ.shEvery === 4 && DQ.lv < 3) { DQ.shEvery = 1; renderer.shadowMap.autoUpdate = true; } if (THM.on) thmToggle(false); P.lad = null; if (P.a) P.a.dk = null; { for (const id of ['sbTop', 'sbFx', 'tsT', 'tsB', 'rpgTag']) { const t = $(id); if (t) t.remove(); } RPG.list.forEach((r) => { scene.remove(r.m); r.L.intensity = 0; }); RPG.list.length = 0; } hfxClear(); CINE.t = 0; CINE.w = 0; snowPts.visible = true; if (VW.m !== 3 && SW.act === 112 && JN.fpAuto) { JN.fpAuto = false; vwSet(3); } enxClear(); FLR.on = false; FLC = 0; FXY = 0; scExit(); rdHeatClear(); if (VEH.cur) vehExit(); engine(false); SW.on = false; clearWorld(); smokeClear(); swHudRestore(); snowGeo.setDrawRange(0, SNOW_N); }
 function swRadar(X, Y, k) {
   if (SW_DEF[SW.act].radar) { SW_DEF[SW.act].radar(X, Y, k); const X0 = SW_DEF[SW.act].extract; rx.strokeStyle = '#4fb6ff'; rx.lineWidth = 2; rx.beginPath(); rx.arc(X(X0[0]), Y(X0[1]), 3.2 * k, 0, TAU); rx.stroke(); return; }
   rx.fillStyle = 'rgba(30,70,110,.5)'; rx.fillRect(X(-36), Y(-40), 9.6 * k, 80 * k);
@@ -6732,6 +6735,21 @@ function frMix(o, a, b, t) { o.p.lerpVectors(a.p, b.p, t); o.q.slerpQuaternions(
 function frTo(o, W) { o.p.applyQuaternion(W.g.quaternion).add(W.g.position); o.q.premultiply(W.g.quaternion); return o; }
 function frMuzzle(v) { const W = FR.G[FR.cur]; if (!FR.root || !FR.root.visible || !W || !W.info.muzzle) return null; W.g.updateWorldMatrix(true, false); return W.g.localToWorld(v.set(...W.info.muzzle)); }
 function frEject() { const W = FR.G[FR.cur]; if (!FR.root || !FR.root.visible || !W || !W.info.eject) return false; const v = _f.a.set(...W.info.eject); W.g.updateWorldMatrix(true, false); W.g.localToWorld(v); const y = VW.yaw, rx = -fwdZ(y), rz = fwdX(y), s = rand(1.5, 2.5); CAS[casI++ % CAS_N] = { x: v.x, y: v.y, z: v.z, vx: rx * s + rand(-0.3, 0.3), vy: rand(1.3, 2.1), vz: rz * s + rand(-0.3, 0.3), r: rand(0, 6), t: 0, s: FR.cur === 'k5' ? 0.17 : FR.cur === 'k14' ? 0.36 : 0.26 }; return true; }
+// ---- 총 살펴보기 · 칼 돌리기 (U, 또는 탄창이 가득 찼을 때 R). 쏘거나 조준하거나 달리면 바로 끊긴다
+const FR_I = { // 시각표 [초, x, y, z, 위아래, 좌우, 기울기]
+  k1a: { d: 4.7, k: [[0, 0, 0, 0, 0, 0, 0], [0.42, -0.050, 0.070, 0.020, 0.26, -0.34, -0.62], [1.05, -0.054, 0.078, 0.026, 0.30, -0.40, -0.68], [2.25, -0.046, 0.074, 0.022, 0.27, -0.30, -0.58], [2.80, -0.105, 0.080, -0.020, 0.34, 0.86, 0.50], [3.80, -0.098, 0.086, -0.014, 0.30, 0.76, 0.58], [4.70, 0, 0, 0, 0, 0, 0]], m: [0.75, 1.05, 1.18, 1.42, 1.72, 1.90, 2.02, 2.32] },
+  k14: { d: 4.4, k: [[0, 0, 0, 0, 0, 0, 0], [0.50, -0.090, 0.075, 0.030, 0.24, 0.62, 0.42], [1.30, -0.086, 0.080, 0.034, 0.22, 0.58, 0.46], [2.40, -0.084, 0.076, 0.030, 0.24, 0.60, 0.40], [2.95, -0.040, 0.080, 0.020, 0.30, -0.34, -0.56], [3.60, -0.044, 0.084, 0.022, 0.32, -0.38, -0.60], [4.40, 0, 0, 0, 0, 0, 0]], b: [0.95, 1.20, 1.45, 1.85, 2.10, 2.35] },
+  k5: { d: 3.9, k: [[0, 0, 0, 0, 0, 0, 0], [0.38, -0.030, 0.060, 0.045, 0.40, 0.72, 0.36], [1.55, -0.026, 0.066, 0.050, 0.36, 0.64, 0.42], [2.05, -0.020, 0.062, 0.050, 0.46, -0.52, -0.52], [3.05, -0.024, 0.066, 0.052, 0.42, -0.44, -0.58], [3.90, 0, 0, 0, 0, 0, 0]], s: [0.70, 0.95, 1.30, 1.42] },
+  knife: { d: 3.7, k: [[0, 0, 0, 0, 0, 0, 0], [0.30, -0.070, 0.022, 0.010, 0, 0, 0], [1.10, -0.080, 0.028, 0.010, 0, 0, 0], [1.32, -0.082, -0.006, 0.014, 0, 0, 0], [1.95, -0.082, 0.030, 0.006, 0, 0, 0], [2.30, -0.090, 0.052, 0.050, 0, 0, 0], [3.05, -0.092, 0.056, 0.052, 0, 0, 0], [3.70, 0, 0, 0, 0, 0, 0]] }
+};
+function frInspect() {
+  if (!FR.root || !vwOn() || VW.m !== 1 || !P.a || !P.a.alive || FR.ins || FR.sw > 0.05 || WS.relT > 0 || (VW.ads || 0) > 0.1 || (VW.spr || 0) > 0.25 || VW.thrT > 0 || VW.melT > 0 || FR.shotT < 0.4) return false; FR.ins = { t: 0, w: 0, off: false, k: FR.cur, sf: 0 }; fpRustle && fpRustle(0.7); return true;
+}
+function frInsPose(I, o) { // 시각표 사이를 부드럽게
+  const K = FR_I[I.k].k; let i = 1; while (i < K.length - 1 && I.t > K[i][0]) i++; const a = K[i - 1], b = K[i], e = frSm((I.t - a[0]) / (b[0] - a[0])); for (let j = 0; j < 6; j++) o[j] = a[j + 1] + (b[j + 1] - a[j + 1]) * e; return o;
+}
+const _ip = [0, 0, 0, 0, 0, 0], _iq = new THREE.Quaternion(), _iv = new THREE.Vector3();
+const frClk = (I, n, t, f) => { if (I.sf < n && I.t > t) { I.sf = n; if (I.w > 0.5) f(); } };
 // ---- 매 장
 function frFrame(dt, sp) {
   if (FPA.root !== FR.root) { if (FPA.root) FPA.root.visible = false; FPA.old = FPA.root; FPA.root = FR.root; }
@@ -6762,6 +6780,9 @@ function frFrame(dt, sp) {
   if (spr > 0.002 && !bs) { const s = frSm(spr); q0.slerp(_f.s.setFromEuler(_f.eu.set(C.sr[0], C.sr[1], C.sr[2])), s); p0.lerp(_f.b.set(...C.sp), s); x += sn * 0.020 * s; y += dn * 0.011 * s; ry += Math.sin(ph - 0.35) * 0.115 * s; rz -= sn * 0.085 * s; rx += Math.cos(ph * 2 - 0.4) * 0.036 * s; } else if (bs && spr > 0.002) { x += sn * 0.015 * spr; z -= sn * 0.075 * spr; y += Math.abs(cs) * 0.02 * spr; } // 달릴 때 칼 든 팔은 앞뒤로 젓는다
   // 바꿔 들기
   { const s = FR.sw, e = want !== K ? s * s : 1 - (1 - s) ** 2; if (s > 0.001) { y -= 0.26 * e; rx -= (bs ? 0.5 : 0.75) * e; rz += 0.25 * e; z += 0.05 * e; } }
+  // 살펴보기
+  let I = FR.ins, iw = 0; if (I) { if (I.k !== K || want !== K) { I = FR.ins = null; } else { if (!I.off && (mouse.down || ads > 0.02 || spr > 0.35 || WS.relT > 0 || VW.thrT > 0 || VW.melT > 0 || FR.shotT < 0.2 || P.lad || !P.a || !P.a.alive)) I.off = true; I.t += dt; I.w = I.off ? I.w - dt / 0.13 : Math.min(1, I.w + dt / 0.2); if (I.w <= 0 || I.t >= FR_I[K].d) I = FR.ins = null; else iw = frSm(I.w); } }
+  if (I) { frInsPose(I, _ip); x += _ip[0] * iw; y += _ip[1] * iw; z += _ip[2] * iw; rx += _ip[3] * iw; ry += _ip[4] * iw; rz += _ip[5] * iw; if (!bs) { rx += Math.sin(t * 2.1) * 0.012 * iw; ry += Math.sin(t * 1.4 + 1) * 0.020 * iw; } }
   // 재장전: 총을 기울여 탄창 쪽을 보이고 왼손이 탄창을 빼서 새것을 끼운다
   const rel = WS.relT > 0 && want === K && !bs, rt = rel ? clamp(1 - WS.relT / Math.max(0.3, WS.relMax || 1.6), 0, 1) : 0; let rk = 0;
   if (rel) { rk = frSeg(rt, 0, 0.16) * (1 - frSeg(rt, 0.84, 1)); const pi = K === 'k5'; x += (pi ? -0.018 : -0.030) * rk; y += (pi ? 0.030 : 0.052) * rk; rx += (pi ? 0.30 : 0.20) * rk; rz += (pi ? 0.30 : -0.42) * rk; ry += (pi ? 0.16 : -0.10) * rk; if (rt > 0.30 && FR.rs < 1) { FR.rs = 1; frHit('by', -0.22); frHit('rr', 0.8); } if (rt > 0.70 && FR.rs < 2) { FR.rs = 2; frHit('by', 0.42); frHit('rp', 0.9); frHit('rr', -0.9); } if (rt > 0.80 && FR.rs < 3) { FR.rs = 3; frHit('by', 0.20); } } else FR.rs = 0;
@@ -6776,12 +6797,18 @@ function frFrame(dt, sp) {
   g.quaternion.copy(q0); // 흔들림 축: 조준 중엔 눈을 중심으로(조준점이 덜 어긋나게)
   if (FR.fl) { const on = FR.shotT < 0.055 && W.info.muzzle; FR.fl.visible = !!on; if (on) { const e = 1 - FR.shotT / 0.055, s = FR.fl0 * FR.fls * (0.13 + 0.17 * e); FR.fl.position.set(...W.info.muzzle).applyQuaternion(g.quaternion).add(g.position); FR.fl.position.z -= 0.02; FR.fl.scale.set(s, s, 1); FR.fl.material.rotation = FR.flr; FR.fl.material.opacity = 0.35 + 0.65 * e; } }
   // 움직이는 부품
-  const st = FR.shotT; if (W.parts.slide) W.parts.slide.position.z = st < 0.09 ? 0.030 * Math.sin(Math.min(1, st / 0.09) * Math.PI) : (WS.mag[WS.cur] <= 0 || (rel && rt < 0.74) ? 0.028 : 0);
-  if (W.parts.bolt) { const u = clamp((st - 0.10) / 0.62, 0, 1), up = frSeg(u, 0, 0.18) * (1 - frSeg(u, 0.80, 1)), bk2 = frSeg(u, 0.18, 0.45) * (1 - frSeg(u, 0.55, 0.80)), y0 = W.info.bolt[1]; FR.bu = up; FR.bb = bk2; const h = W.parts.bolt; h.rotation.z = up * 1.05; h.position.set(Math.sin(up * 1.05) * y0, y0 - Math.cos(up * 1.05) * y0, bk2 * 0.085); }
+  const st = FR.shotT; if (W.parts.slide) W.parts.slide.position.z = st < 0.09 ? 0.030 * Math.sin(Math.min(1, st / 0.09) * Math.PI) : (WS.mag[WS.cur] <= 0 || (rel && rt < 0.74) ? 0.028 : I && FR_I[K].s ? 0.013 * iw * frSeg(I.t, FR_I[K].s[0] + 0.12, FR_I[K].s[1] + 0.05) * (1 - frSeg(I.t, FR_I[K].s[2], FR_I[K].s[2] + 0.06)) : 0);
+  if (W.parts.bolt) { const b3 = I && FR_I[K].b, u = clamp((st - 0.10) / 0.62, 0, 1), up = b3 ? iw * frSeg(I.t, b3[0], b3[1]) * (1 - frSeg(I.t, b3[4], b3[5])) : frSeg(u, 0, 0.18) * (1 - frSeg(u, 0.80, 1)), bk2 = b3 ? iw * 0.55 * frSeg(I.t, b3[1], b3[2]) * (1 - frSeg(I.t, b3[3], b3[4])) : frSeg(u, 0.18, 0.45) * (1 - frSeg(u, 0.55, 0.80)), y0 = W.info.bolt[1]; FR.bu = up; FR.bb = bk2; const h = W.parts.bolt; h.rotation.z = up * 1.05; h.position.set(Math.sin(up * 1.05) * y0, y0 - Math.cos(up * 1.05) * y0, bk2 * 0.085); }
   // ---- 오른손
-  const hR = frMix(_h, W.R, W.R, 0); if (W.parts.bolt && FR.shotT < 0.75 && FR.shotT > 0.06) { const e = frSeg(FR.shotT, 0.06, 0.16) * (1 - frSeg(FR.shotT, 0.60, 0.75)); hR.p.x += 0.040 * e; hR.p.y += (0.052 + 0.040 * FR.bu) * e; hR.p.z += (0.004 + 0.085 * FR.bb) * e; hR.q.multiply(_f.s.setFromAxisAngle(_f.b.set(0, 0, 1), -0.5 * e)); }
+  const hR = frMix(_h, W.R, W.R, 0); if (W.parts.bolt && ((I && FR_I[K].b) || (FR.shotT < 0.75 && FR.shotT > 0.06))) { const b3 = I && FR_I[K].b, e = b3 ? iw * frSeg(I.t, b3[0] - 0.28, b3[0] - 0.02) * (1 - frSeg(I.t, b3[5] + 0.02, b3[5] + 0.28)) : frSeg(FR.shotT, 0.06, 0.16) * (1 - frSeg(FR.shotT, 0.60, 0.75)); hR.p.x += 0.040 * e; hR.p.y += (0.052 + 0.040 * FR.bu) * e; hR.p.z += (0.004 + 0.085 * FR.bb) * e; hR.q.multiply(_f.s.setFromAxisAngle(_f.b.set(0, 0, 1), -0.5 * e)); }
   if (st < 0.10 && !bs) hR.f.i2.multiply(_f.s.setFromAxisAngle(_f.b.set(0.31, 0.945, -0.07), -0.22 * Math.sin(st / 0.10 * Math.PI)));
-  frTo(hR, W); const sw = sn * 0.012 * mv * hip; frArm(FR.A.R, hR.p, hR.q, hR.f, C.aR[0] + sw, C.aR[1] + by * 0.6 + y * 0.4, C.aR[2]);
+  let kI = 0, kH = 0, kR = 0; if (I && bs) { const T = I.t; kI = iw * frSeg(T, 0.26, 0.42) * (1 - frSeg(T, 1.92, 2.04)); // 손가락 돌리기 두 바퀴 → 던져서 두 바퀴 → 잡기 → 날 뒤집어 보기
+    const s1 = frSm((T - 0.34) / 0.62) * 2, a = clamp((T - 1.32) / 0.62, 0, 1); kR = (s1 + a * 2) * TAU; kH = a > 0 && a < 1 ? 4 * a * (1 - a) * 0.17 : 0; frClk(I, 1, 0.45, () => noise(0.09, 0.018, 3800, 'highpass')); frClk(I, 2, 0.74, () => noise(0.09, 0.018, 3400, 'highpass')); frClk(I, 3, 1.34, () => noise(0.16, 0.022, 2600, 'highpass')); frClk(I, 4, 1.94, () => { frHit('by', -0.30); noise(0.05, 0.05, 700); tone(1900, 0.03, 'triangle', 0.008); });
+    const op = 0.62 * kI * (a > 0 && a < 1 ? 1.25 : 0.8); for (const n in hR.f) hR.f[n].slerp(_f.s.identity(), Math.min(0.85, op)); const vr = frSeg(T, 2.02, 2.36) * (1 - frSeg(T, 3.10, 3.60)); hR.q.multiply(_iq.setFromAxisAngle(_iv.set(1, 0, 0), 0)); I.vr = vr * iw; }
+  frTo(hR, W); if (I && bs) { // 손은 그대로, 칼만 손잡이 가운데를 축으로 회전(던지면 위로)
+    const tw = I.vr || 0; if (tw > 0.001) { _iq.setFromAxisAngle(_iv.set(0, 0, -1).applyQuaternion(g.quaternion), tw * 1.25); hR.p.sub(g.position).applyQuaternion(_iq).add(g.position); hR.q.premultiply(_iq); g.quaternion.premultiply(_iq); }
+    if (kI > 0.001 || kH > 0) { g.quaternion.multiply(_iq.setFromAxisAngle(_iv.set(1, 0, 0), -kR * (iw > 0.98 ? 1 : 0) )); g.position.y += kH * iw + 0.016 * kI; g.position.z -= kH * 0.15 + 0.030 * kI; g.position.x -= 0.030 * kI; } }
+  const sw = sn * 0.012 * mv * hip; frArm(FR.A.R, hR.p, hR.q, hR.f, C.aR[0] + sw, C.aR[1] + by * 0.6 + y * 0.4, C.aR[2]);
   // ---- 왼손
   const hL = _h; let mag = W.parts.mag; if (mag) { mag.position.set(0, 0, 0); mag.rotation.set(0, 0, 0); mag.visible = true; } FR.nade.visible = false;
   if (th >= 0 || bs) { // 막는 손 · 던지는 손 (카메라 기준)
@@ -6795,14 +6822,18 @@ function frFrame(dt, sp) {
     const snap = rt > 0.70 && rt < 0.76 ? Math.sin((rt - 0.70) / 0.06 * Math.PI) * 0.006 : 0; hL.p.y += snap;
     if (go >= 1 && bk3 <= 0) { hL.p.sub(pv).applyQuaternion(dr).add(pv).add(dv); hL.q.premultiply(dr); } mag.quaternion.copy(dr); mag.position.copy(pv).negate().applyQuaternion(dr).add(pv).add(dv); mag.visible = e < 0.995;
     frTo(hL, W);
-  } else { frMix(hL, W.L, W.L, 0); frTo(hL, W); }
+  } else if (I && W.M && FR_I[K].m) { const m = FR_I[K].m, T = I.t, go = frSeg(T, m[0], m[1]), bk3 = frSeg(T, m[6], m[7]), e = 0.27 * iw * frSeg(T, m[2], m[3]) * (1 - frSeg(T, m[4], m[5])), D = [-0.03, -0.30, 0.10]; frMix(hL, W.L, W.M, go * (1 - bk3) * iw); const arc = Math.sin(Math.PI * (bk3 > 0 ? bk3 : go)) * 0.045; hL.p.x -= arc; hL.p.y -= arc * 0.6; const dr = _f.s.setFromEuler(_f.eu.set(0.5 * e, 0, 0.45 * e)), dv = _f.b.set(D[0] * e, D[1] * e, D[2] * e), pv = _f.c.set(...W.info.mag); if (e > 0) { hL.p.sub(pv).applyQuaternion(dr).add(pv).add(dv); hL.q.premultiply(dr); } mag.quaternion.copy(dr); mag.position.copy(pv).negate().applyQuaternion(dr).add(pv).add(dv);
+    frClk(I, 1, m[2] + 0.04, () => { noise(0.05, 0.05, 2300, 'highpass'); tone(980, 0.03, 'square', 0.010); }); frClk(I, 2, m[5] - 0.03, () => { frHit('by', 0.26); frHit('rr', -0.5); noise(0.06, 0.07, 1500); tone(620, 0.04, 'square', 0.014); }); frClk(I, 3, 2.5, () => fpRustle(0.5)); frTo(hL, W);
+  } else { if (I && FR_I[K].b) { const b3 = FR_I[K].b; frClk(I, 1, b3[0] + 0.1, () => { noise(0.05, 0.05, 2000, 'highpass'); }); frClk(I, 2, b3[1] + 0.12, () => { noise(0.10, 0.05, 1500); }); frClk(I, 3, b3[4] - 0.05, () => { frHit('rp', 0.3); noise(0.07, 0.07, 1300); tone(520, 0.04, 'square', 0.012); }); }
+    frMix(hL, W.L, W.L, 0); if (I && FR_I[K].s) { const c = FR_I[K].s, e = iw * frSeg(I.t, c[0] - 0.25, c[0]) * (1 - frSeg(I.t, c[3], c[3] + 0.3)), pl = frSeg(I.t, c[0] + 0.12, c[1] + 0.05) * (1 - frSeg(I.t, c[2], c[2] + 0.06)); hL.p.x -= 0.004 * e; hL.p.y += 0.066 * e; hL.p.z += (0.012 + 0.013 * pl) * e; frClk(I, 1, c[0] + 0.14, () => { noise(0.05, 0.045, 2600, 'highpass'); }); frClk(I, 2, c[2] + 0.03, () => { frHit('rp', 0.5); noise(0.05, 0.07, 1700); tone(740, 0.03, 'square', 0.012); }); }
+    frTo(hL, W); }
   frArm(FR.A.L, hL.p, hL.q, hL.f, C.aL[0] + sw, C.aL[1] + by * 0.6 + y * 0.4, C.aL[2]);
   return true;
 }
 const STF = window.__STF = { K: 1, y: { x: 0, v: 0 }, p: { x: 0, v: 0 }, r: { x: 0, v: 0 }, z: { x: 0, v: 0 }, by: 0, bs: 0, w: 0 };
 function stfSp(s, k, c, dt) { let h = Math.min(dt, 0.05); while (h > 0) { const d = Math.min(h, 1 / 120); s.v += (-s.x * k - s.v * c) * d; s.x += s.v * d; h -= d; } return s.x; }
 function stfHit(run, side, k) { k *= STF.K; STF.y.v -= (0.44 + 0.48 * run) * k; STF.p.v -= (0.25 + 0.34 * run) * k; STF.r.v += side * (0.19 + 0.24 * run) * k; STF.z.v -= (0.10 + 0.30 * run) * k; } // 아래로 · 고개 숙임 · 디딘 쪽으로 기울기 · 앞으로 쏠림
-function stfThud(run) { if (!sndInit()) return; const t = AC.currentTime + 0.003; sOsc(t, 0.09, (0.045 + 0.085 * run), 'sine', 104 + Math.random() * 14, 46, 0.05); if (CTY.on && WR.ok) sNoise(t + 0.012, 0.09, 0.012 + 0.022 * run, 'highpass', 3200, 0.7, null, 0.05); if (run > 0.5) sNoise(t + 0.05, 0.05, 0.016, 'bandpass', 3100 + Math.random() * 900, 3, null, 0.04); } // 낮은 쿵 · 젖은 바닥 찰박 · 장비 덜걱
+function stfThud(run) { if (!sndInit()) return; const t = AC.currentTime + 0.003; sOsc(t, 0.09, (0.045 + 0.085 * run), 'sine', 104 + Math.random() * 14, 46, 0.05); if ((CTY.on || ALY.on) && WR.ok) sNoise(t + 0.012, 0.09, 0.012 + 0.022 * run, 'highpass', 3200, 0.7, null, 0.05); if (run > 0.5) sNoise(t + 0.05, 0.05, 0.016, 'bandpass', 3100 + Math.random() * 900, 3, null, 0.04); } // 낮은 쿵 · 젖은 바닥 찰박 · 장비 덜걱
 function vwCam(dt) {
   const act = vwOn() && !SC.on; if (act !== !!VW.act) { VW.act = act; document.body.classList.toggle('vwa', act); }
   const a = P.a; if (FPA.root && (!vwOn() || SC.on || VW.m !== 1)) FPA.root.visible = false; if (!vwOn() || SC.on) { if (VW.vm) VW.vm.visible = false; if (VW.hid && !SC.on) vwBody(true); if (!vwOn() && !SC.on && (Math.abs(camera.fov - 44) > 0.01 || camera.near !== 0.1)) { camera.fov = 44; camera.near = 0.1; camera.updateProjectionMatrix(); } return false; }
@@ -14825,6 +14856,7 @@ const ART_SHADER = {
 const ARTL = new THREE.PointLight('#ffd9a8', 0, 7.5, 1.7); scene.add(ARTL);
 // 시네마 색보정 프리셋: 67(기존) · 112 종로 밤(가로등 주황/그늘 청색) · 117 눈 내린 새벽(차갑게) · 1923 효제동 새벽(회청 → 아침 햇살)
 const GRADE = {
+  alley: { sat: 1.10, cool: [0.95, 0.99, 1.04], warm: [1.03, 1.0, 0.965], con: 1.10, vig: 0.80, gr: 0.0, lift: 0.004, bl: [0.22, 0.35, 0.95] },
   67: { sat: 0.82, cool: [0.84, 0.97, 1.08], warm: [1.10, 1.0, 0.84], con: 1.1, vig: 0.62, gr: 0.03, lift: 0.022, bl: [0.55, 0.4, 0.82] },
   112: { sat: 0.9, cool: [0.84, 0.94, 1.08], warm: [1.16, 1.0, 0.8], con: 1.06, vig: 0.42, gr: 0.01, lift: 0.042, bl: [0.55, 0.55, 0.7] },
   117: { sat: 0.92, cool: [0.9, 0.97, 1.08], warm: [1.03, 1.0, 0.96], con: 1.1, vig: 0.34, gr: 0.01, lift: 0.02, bl: [0.45, 0.5, 0.74] },
@@ -14858,7 +14890,7 @@ function fpSqTick(dt) {
   const h = ord + mem; if (FPSQ.h !== h) { FPSQ.h = h; FPSQ.el.innerHTML = h; }
 }
 const AO_LV = 0; // 구석 그림자는 장면을 한 번 더 그린다 → 최고 화질 단계에서만
-function artTick(dt) { if (ART.ao) { const on = !!(vwOn() && VW.m === 1 && !SC.on && SW.on && (GXA[SW.act] || SW.act === 2027) && DQ.lv <= (window.__aoLv == null ? AO_LV : window.__aoLv) && !window.__noAO); if (ART.ao.enabled !== on) ART.ao.enabled = on; } const g = SW.on && GRADE[SW.act] && (SW.act === 67 || SW.act === 2027 || GXA[SW.act]) ? (CTY.on ? GRADE.city : GRADE[SW.act]) : null; if (ART.pass) { if (g) gradeSet(ART.pass.uniforms, g); else if (ART.bloom && ART.bloomK) { ART.bloomK = null; ART.bloom.strength = 0.3; ART.bloom.radius = 0.4; ART.bloom.threshold = 0.9; } } const on = !!g; const on67 = SW.on && SW.act === 67; const a = P.a; ARTL.intensity = on67 && a && G.state === 'play' ? 5.5 : on && a && G.state === 'play' ? (SW.act === 2027 ? (BO.on ? 0.6 : VW.m !== 1 ? 3.2 : 1.6) : VW.m !== 1 ? 5 : 2.4) : 0; pxTick(); gxConeTick(dt); gxDrumTick(dt); if (a) ARTL.position.set(a.x, 2.6, a.z + 0.4); if (!ART.pass) return; const u = ART.pass.uniforms; filmTick(u, dt); fpSqTick(dt); u.uOn.value = on ? 1 : 0; u.uFp.value = 0; u.uTs.value = on && SW.act !== 67 && SW.act !== 2027 && VW.m !== 1 ? 1 : 0; ART.t = (ART.t + dt * 60) % 997; u.uT.value = Math.floor(ART.t); u.uAsp.value = innerWidth / innerHeight; }
+function artTick(dt) { if (ART.ao) { const on = !!(vwOn() && VW.m === 1 && !SC.on && SW.on && (GXA[SW.act] || SW.act === 2027) && DQ.lv <= (window.__aoLv == null ? AO_LV : window.__aoLv) && !window.__noAO); if (ART.ao.enabled !== on) ART.ao.enabled = on; } const g = SW.on && GRADE[SW.act] && (SW.act === 67 || SW.act === 2027 || GXA[SW.act]) ? (CTY.on ? GRADE.city : ALY.on ? GRADE.alley : GRADE[SW.act]) : null; if (ART.pass) { if (g) gradeSet(ART.pass.uniforms, g); else if (ART.bloom && ART.bloomK) { ART.bloomK = null; ART.bloom.strength = 0.3; ART.bloom.radius = 0.4; ART.bloom.threshold = 0.9; } } const on = !!g; const on67 = SW.on && SW.act === 67; const a = P.a; ARTL.intensity = on67 && a && G.state === 'play' ? 5.5 : on && a && G.state === 'play' ? (SW.act === 2027 ? (BO.on ? 0.6 : VW.m !== 1 ? 3.2 : 1.6) : VW.m !== 1 ? 5 : 2.4) : 0; pxTick(); gxConeTick(dt); gxDrumTick(dt); if (a) ARTL.position.set(a.x, 2.6, a.z + 0.4); if (!ART.pass) return; const u = ART.pass.uniforms; filmTick(u, dt); fpSqTick(dt); u.uOn.value = on ? 1 : 0; u.uFp.value = 0; u.uTs.value = on && SW.act !== 67 && SW.act !== 2027 && VW.m !== 1 ? 1 : 0; ART.t = (ART.t + dt * 60) % 997; u.uT.value = Math.floor(ART.t); u.uAsp.value = innerWidth / innerHeight; }
 // 자동 화질: 내장 그래픽처럼 느린 PC에서 프레임이 떨어지면 해상도·블룸·그림자를 단계적으로 낮춘다
 const DQ = { s: [], w: 0, bad: 0, fail: [0, 0, 0, 0, 0], fn: [0, 0, 0, 0, 0], lv: Math.max(0, Math.min(4, +(localStorage.getItem('uw_dq3') || 2))), mp: [3.3, 2.2, 1.55, 1.1, 0.72], gpu: 0, gn: 0, base: renderer.getPixelRatio(), last: 0, acc: 0, n: 0, good: 0, t0: 0 };
 // 픽셀 느낌 화면: 1923 경성 쿼터뷰에서는 낮은 해상도로 그린 뒤 각지게 키운다(성능도 좋아짐)
@@ -15898,7 +15930,7 @@ function frame(man) {
   CINE.w += ((CINE.t > 0 ? 1 : 0) - CINE.w) * Math.min(1, raw * 2.2); if (CINE.t > 0) CINE.t -= raw; document.body.classList.toggle('cine', CINE.t > 0);
   const fxc = fx + (CINE.x - fx) * CINE.w, fzc = fz + (CINE.z - fz) * CINE.w;
   camX += (fxc - camX) * Math.min(1, raw * 6); camZ += (fzc - camZ) * Math.min(1, raw * 6);
-  const wideW = SW.on && SW.act === 2027 && G.state === 'play' ? (CTY.on ? 1.02 : 0.8) : FLR.on && P.a && (P.a.fl | 0) === 3 && G.state === 'play' ? 1.3 : !OP.on && D.on && G.state === 'play' && (D.st === 'place' || D.st === 'prep' || D.st === 'clear' || D.st === 'map') ? 1.32 : VEH.cur ? 1.24 : 1;
+  const wideW = SW.on && SW.act === 2027 && G.state === 'play' ? (CTY.on || ALY.on ? 1.02 : 0.8) : FLR.on && P.a && (P.a.fl | 0) === 3 && G.state === 'play' ? 1.3 : !OP.on && D.on && G.state === 'play' && (D.st === 'place' || D.st === 'prep' || D.st === 'clear' || D.st === 'map') ? 1.32 : VEH.cur ? 1.24 : 1;
   CAM.wide += (wideW - CAM.wide) * Math.min(1, raw * 2.5);
   zoom += (zoomT * CAM.wide * (1 + (CINE.zm - 1) * CINE.w) * ((window.__QA && window.__QA.zoom) || 1) * (ST2.on ? ST2.zoom : 1) - zoom) * Math.min(1, raw * (ST2.on ? 2.5 : 8));
   G.shake = Math.max(0, G.shake - raw * 1.8);
@@ -15906,7 +15938,7 @@ function frame(man) {
   { const ty = (FLR.on || SBH.on) && a ? (a.fy || 0) * 0.92 : 0; FLR.camY += (ty - FLR.camY) * Math.min(1, raw * 4); if (!FLR.on && !SBH.on && Math.abs(FLR.camY) < 0.01) FLR.camY = 0; }
   camera.position.set(camX + rand(-sh, sh), cd * Math.sin(CAM.pitch) + rand(-sh, sh) * 0.5 + FLR.camY, lz + cd * Math.cos(CAM.pitch));
   camera.lookAt(camX, FLR.camY, lz);
-  if (SC.on) { if (FR.root) FR.root.visible = false; scCam(raw); } else vwCam(raw); ctyFrame(raw); ctyCam(raw); if (CTY.on && SW.on) cvhTick();
+  if (SC.on) { if (FR.root) FR.root.visible = false; scCam(raw); } else vwCam(raw); ctyFrame(raw); alyFrame(raw); ctyCam(raw); if (CTY.on && SW.on) cvhTick();
   if (FOVP.v > 0.02) { camera.fov += FOVP.v; camera.updateProjectionMatrix(); FOVP.v *= Math.exp(-raw * 5); } else FOVP.v = 0;
   moon.position.set(camX + SUNO[0], SUNO[2] || 30, lz + SUNO[1]); moon.target.position.set(camX, 0, lz); moon.target.updateMatrixWorld();
   const shK = Math.round((13 + 13 * zoom) * 2) / 2;
@@ -16430,7 +16462,7 @@ function dChars(dt) {
   DR.ct = (DR.ct || 0) - dt; if (DR.ct <= 0) { DR.ct = 1; const S = DR.cs || (DR.cs = new Set()); for (const o of G.actors) if (o.ch && o.ch.model && !o.ch._dl) { o.ch._dl = 1; o.ch.root.traverse((m) => { if (m.isSkinnedMesh && m.material && m.material.isMeshStandardMaterial && !S.has(m.material.uuid)) { S.add(m.material.uuid); m.material.color.multiplyScalar(o.team === FOE ? 1.5 : /^(swat|cop|alpha)/.test(o.ch.key) ? 2.6 : /^sp/.test(o.ch.key) ? 1.5 : 0.82); if (o.team !== 'civ' && !m.material.envMap && envMapGet()) { m.material.envMap = ENVM.t; m.material.envMapIntensity = 0.45; m.material.needsUpdate = true; } } }); } }
 }
 function sbDressTick(dt) {
-  if (CTY.on) { dChars(dt); return; } if (!DR.fp) return; dEnvApply(); const q = VW.m === 3, a = P.a, t = G.t || 0; DR.fp.visible = !q; for (const o of DR.fpo) o.visible = !q; const bo = BO.on; DR.pools.visible = !bo; DR.shaft.opacity = bo ? 0 : 1;
+  if (CTY.on || ALY.on) { dChars(dt); return; } if (!DR.fp) return; dEnvApply(); const q = VW.m === 3, a = P.a, t = G.t || 0; DR.fp.visible = !q; for (const o of DR.fpo) o.visible = !q; const bo = BO.on; DR.pools.visible = !bo; DR.shaft.opacity = bo ? 0 : 1;
   for (const g of DR.roofs) { const cx = g.userData.cx; g.visible = !(q && a && Math.abs(a.x) < 3.9 && a.z < -10 && !(a.dk || a.fy > 0.2)); void cx; }
   const f = Math.sin(t * 31) * Math.sin(t * 7.3 + 1) > 0.25 ? 1 : 0.14; DR.m.lampF.color.setScalar(bo ? 0.08 : f); DR.m.lamp.color.set(bo ? '#14161a' : '#f1f6ff'); if (bo !== DR.bo) { DR.bo = bo; for (const [m, k] of DR.env) m.envMapIntensity = bo ? k * 0.12 : k; for (const p of SBH.props) if (p.k === 'vend' && p.o) p.o.traverse((m) => { if (m.isMesh) m.material.emissiveIntensity = bo ? 0 : 0.7; }); }
   { const A = DR.air, c = camera.position, p = A.geometry.attributes.position, s = DR.airP; A.visible = !q; if (!q) { for (let i = 0; i < s.length; i += 3) { const w = (v, m) => ((v % m) + m) % m; p.array[i] = c.x - 8 + w(s[i] + t * 0.11 + Math.sin(t * 0.3 + i) * 0.2 - c.x, 16); p.array[i + 1] = c.y - 2 + w(s[i + 1] + t * 0.05 - c.y, 4); p.array[i + 2] = c.z - 8 + w(s[i + 2] + Math.cos(t * 0.23 + i) * 0.25 - c.z, 16); } p.needsUpdate = true; } }
@@ -16785,7 +16817,7 @@ function ctyLed(n) { const c = CTY.led.getContext('2d'), P = [['속보', '서울
 function ctyBuild() {
   const K = CTY.cache; SBH.R = []; SBH.E = []; SBH.D = []; SBH.props = []; SBH.glass = []; SBH.WUV = new Map(); SBH.tubeM = SBH.exitM = SBH.emg = null; DR.fp = null; DR.fire = DR.fire || []; SW.bounds = { x0: -46, x1: 118, z0: -50, z1: 98 };
   if (K) { scene.remove(SW.g); SW.g = K.g; SW.obst = K.obst; SW.trees = K.trees; for (const o of [...K.g.children]) if (!K.base.has(o)) K.g.remove(o); scene.add(SW.g); gxBloodInit(); return; }
-  const t0 = performance.now(), G0 = SW.g; CTY.nearT = []; cyCity(G0); cySky(G0); cyPlay(G0); CTY.cache = { g: G0, obst: SW.obst, trees: SW.trees, base: new Set(G0.children) }; gxBloodInit(); CTY.ms = Math.round(performance.now() - t0);
+  const t0 = performance.now(), G0 = SW.g; CTY.nearT = []; cyCity(G0); cySky(G0); cyPlay(G0); CTY.cache = { g: G0, obst: SW.obst, trees: SW.trees, base: new Set(G0.children), cvS: CVH.S }; gxBloodInit(); CTY.ms = Math.round(performance.now() - t0);
 }
 /*CITY-D*/
 // ================= 1막 진행: 서울광장을 건너 시청역 5번 출구로
@@ -16899,6 +16931,156 @@ function ctyRadar(X, Y, k) { // 진짜 지도 그대로: 길 · 건물 · 잔디
   rx.fillStyle = 'rgba(190,170,130,.7)'; for (const o of OBST) if (o.kind !== 'post' && Math.abs(o.x0 - p.x) < r && Math.abs(o.z0 - p.z) < r) rx.fillRect(X(o.x0), Y(o.z0), Math.max(1.2, (o.x1 - o.x0) * k), Math.max(1.2, (o.z1 - o.z0) * k)); rx.strokeStyle = '#ffd24a'; rx.lineWidth = 2; const ex = X(CTY.X[0]), ey = Y(CTY.X[1]); rx.beginPath(); rx.arc(ex, ey, 5, 0, TAU); rx.stroke();
 }
 /*CITY-END*/
+/*ALLEY-BEGIN*/
+// ================= 북창동 골목 (2026.12.24): 실제 지도의 북창동 네거리를 반듯하게 돌려 만든 구간. 빛은 미리 계산해서(블렌더 Cycles) 벽과 바닥에 입혀 두었다
+const ALY = window.__ALY = { on: false, ok: false, p: null, T: {}, d: null, cache: null, m: [], env: null, S: [-42, 0.9], X: [2.2, -41.4], u: { k: { value: 2.2 }, ex: { value: 3.25 }, gl: { value: 1.15 } }, C: [0.2, 2.3, -0.2] };
+function alyLoad() {
+  if (ALY.p) return ALY.p; const L = { sign: ['al_sign.webp', { an: 8, c: 1, cx: 1 }], prop: ['al_prop.jpg', { an: 6, c: 1, cx: 1 }], lm: ['al_lm.webp', { lin: 1, c: 1, cx: 1 }], sky: ['al_sky.jpg', { c: 1 }], asph_c: ['fx_asp_c.jpg', { an: 8 }], asph_n: ['fx_asp_n.jpg', { lin: 1, an: 4 }] }; for (const k of ['blok', 'brik', 'conc', 'gran', 'metl', 'shut', 'stuc', 'tilb', 'tilg', 'tilw']) { L[k + '_c'] = ['al_' + k + '_c.jpg', { an: 8 }]; L[k + '_n'] = ['al_' + k + '_n.jpg', { lin: 1, an: 4 }]; }
+  const bin = fetch('models/aly.bin').then((r) => { if (!r.ok) throw new Error(r.status + ' aly'); return r.arrayBuffer(); }).then((b) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; });
+  return (ALY.p = Promise.all([fetch('models/aly.json').then((r) => { if (!r.ok) throw new Error(r.status + ' aly'); return r.json(); }), bin, wrLoad(), cvhLoad(), ...Object.keys(L).map((k) => wrTex(L[k][0], L[k][1]).then((t) => { ALY.T[k] = t; if (k === 'lm') { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; } }))]).then(([j, b]) => { ALY.d = j; ALY.b = b; ALY.ok = true; }).catch((e) => { ALY.p = null; throw e; }));
+}
+// ---- 재질: 벽·바닥은 미리 계산한 빛 그림을 받고, 총구 불빛 같은 움직이는 빛만 실시간으로 더한다
+function alMat(k) {
+  const T = ALY.T, gl = k === 'glas', wi = k === 'wire', dk = k === 'dark', at = k === 'sign' || k === 'prop', fl = k === 'asph' || k === 'blok', nm = !gl && !wi && !dk && !at;
+  const m = new THREE.MeshStandardMaterial({ map: at ? T[k] : nm ? T[k + '_c'] : null, normalMap: nm ? T[k + '_n'] : null, roughness: gl ? 0.05 : at ? 0.55 : fl && k === 'asph' ? 0.62 : 0.8, metalness: 0, envMapIntensity: gl ? 2.0 : 1.0 }); if (nm) m.normalScale.set(k === 'asph' ? 0.8 : 1.0, k === 'asph' ? 0.8 : 1.0);
+  const D = (gl ? '#define AL_GL\n' : '') + (wi || dk ? '#define AL_W\n' : '') + (at ? '#define AL_AT\n' : '') + (nm && k !== 'asph' ? '#define AL_RN\n' : '');
+  m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { tLm: { value: T.lm }, tGr: { value: WR.T.grime }, tWet: { value: WR.T.wet }, uLk: ALY.u.k, uEx: ALY.u.ex, uGw: ALY.u.gl, uT: CTY.t });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aLm; attribute vec3 aT; attribute vec4 aX; varying vec2 vLm, vQ; varying vec3 vT, vP, vGN; varying vec4 vX;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLm = aLm; vT = aT * 1.3; vX = aX * vec4(1.3, 1.0, 1.0, 1.0); vP = position; vGN = normal; vQ = uv;');
+    sh.fragmentShader = D + sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec2 vLm, vQ; varying vec3 vT, vP, vGN; varying vec4 vX; uniform sampler2D tLm, tGr, tWet; uniform float uLk, uEx, uGw, uT; vec3 alL; float alW = 0.0;
+float alH(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec3 alBox(vec3 r){ vec3 lo = vec3(-70.0, 0.0, -4.6), hi = vec3(70.0, 15.0, 4.6); if (abs(vP.z) > 4.75) { if (vP.z < 0.0) { lo = vec3(-3.6, 0.0, -64.0); hi = vec3(4.0, 17.0, 4.6); } else { lo = vec3(vP.x - 1.8, 0.0, 2.0); hi = vec3(vP.x + 1.8, 9.0, 34.0); } }
+  vec3 a = (hi - vP) / r, b = (lo - vP) / r, m = max(a, b); float t = min(m.x, m.z); if (r.y < 0.0) t = min(t, m.y); vec3 q = vP + r * t; return q.y > hi.y ? r : normalize(q - vec3(${ALY.C.map((v) => v.toFixed(1)).join()})); }`)
+      .replace('#include <map_fragment>', `alL = texture2D(tLm, vLm).rgb; alL = alL * alL * uLk;
+#if defined(AL_W)
+ diffuseColor.rgb = vT * vec3(1.0); alL = vec3(0.16);
+#elif defined(AL_GL)
+ vec3 gN = normalize(vGN), gT = normalize(vec3(gN.z, 0.0, -gN.x) + 0.00001), rd = normalize(vP - cameraPosition); float sd = vX.z, ty = vX.w; diffuseColor.rgb = vec3(0.012, 0.014, 0.016);
+ { float a = dot(rd, gT), c = max(-dot(rd, gN), 0.12); vec2 rp = vec2(vQ.x * 1.9 + a / c * 1.1, vQ.y * 1.5 + rd.y / c * 1.1); float sh = smoothstep(0.0, 0.35, vQ.y);
+  if (ty > 0.75) { vec2 q = rp * vec2(0.8, 1.0); float pn = step(1.35, q.y) * step(abs(fract(q.x) - 0.5), 0.30) * step(abs(fract(q.y * 1.4) - 0.5), 0.16); totalEmissiveRadianceAL = vec3(0.24, 0.235, 0.21) * (0.35 + 0.5 * alH(floor(q * vec2(1.2, 2.2)) + sd * 9.0)) + pn * vec3(1.3, 1.25, 1.1); }
+  else if (ty > 0.25) { float f = sin(vQ.x * (38.0 + sd * 30.0)); vec3 cc = mix(vec3(0.60, 0.57, 0.50), vec3(0.42, 0.46, 0.50), step(0.5, sd)); if (fract(sd * 7.3) > 0.55) { f = sin(vQ.y * 150.0); } diffuseColor.rgb = cc * (0.62 + 0.30 * f) * step(vQ.y, 0.999); alL *= 0.62; if (fract(sd * 3.1) < 0.45) { float cut = step(vQ.x, 0.55 + 0.3 * fract(sd * 11.0)); diffuseColor.rgb = mix(vec3(0.012), diffuseColor.rgb, cut); } }
+  else totalEmissiveRadianceAL = vec3(0.020, 0.023, 0.026) + vec3(0.05, 0.05, 0.045) * step(0.86, alH(floor(rp * vec2(1.6, 2.1)) + sd * 5.0)); }
+ vec3 gd = texture2D(tGr, vec2(dot(vP, gT), vP.y) / vec2(5.0, 4.6)).rgb; diffuseColor.rgb += vec3(0.10, 0.095, 0.085) * gd.r * 0.7; alW = gd.r;
+#else
+ vec4 tx = texture2D(map, vMapUv); vec3 gN = normalize(vGN); float up = step(0.7, gN.y); vec3 gT = normalize(vec3(gN.z, 0.0, -gN.x) + 0.00001); vec2 wp = up > 0.5 ? vP.xz : vec2(dot(vP, gT), vP.y); vec3 gr = texture2D(tGr, wp / vec2(8.0, 7.4)).rgb;
+ vec3 c = tx.rgb * vT; float ex = 1.0 - clamp(vX.x, 0.0, 1.0);
+ #ifndef AL_AT
+ float ds = (1.0 - up) * 0.42 * exp(-max(vP.y - 0.10, 0.0) * 1.5) * (0.35 + gr.g); c *= (1.0 - 0.34 * gr.r * (1.0 - up)) * (0.80 + 0.40 * gr.g) * (1.0 - ds);
+ #else
+ c *= mix(1.0, 0.86 + 0.24 * gr.g - 0.16 * gr.r * (1.0 - up), 0.4 + 0.6 * ex);
+ #endif
+ if (up > 0.5 && vP.y < 0.16) { vec3 wa = texture2D(tWet, vP.xz / 15.0).rgb, wb = texture2D(tWet, vP.zx / 5.3 + 0.31).rgb; float th = 0.60 - 0.035 * smoothstep(1.4, 2.9, abs(vP.z)) * step(abs(vP.z), 3.05); alW = smoothstep(th, th + 0.05, wa.r + (wb.r - 0.5) * 0.22 + (wb.b - 0.5) * 0.05 - vP.y * 0.12); c *= (0.70 + 0.55 * wa.g) * (0.84 + 0.32 * wb.g) * mix(0.84, 0.50, alW); }
+ diffuseColor.rgb = c;
+#endif`)
+      .replace('#include <emissivemap_fragment>', '#if defined(AL_GL)\n totalEmissiveRadiance += totalEmissiveRadianceAL;\n#elif !defined(AL_W)\n totalEmissiveRadiance += diffuseColor.rgb * vX.x * uGw;\n#endif')
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
+#if defined(AL_RN)
+ roughnessFactor = clamp(texture2D(normalMap, vNormalMapUv).b * 1.02, 0.08, 1.0);
+#endif
+#if defined(AL_AT)
+ roughnessFactor = mix(0.72, 0.16, vX.y);
+#endif
+#if !defined(AL_GL) && !defined(AL_W)
+ if (vGN.y > 0.7 && vP.y < 0.16) roughnessFactor = mix(roughnessFactor * 0.62, 0.045, alW);
+#endif
+#if defined(AL_GL)
+ roughnessFactor = 0.05 + 0.25 * alW;
+#endif`)
+      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;', 'vec3 mapN; mapN.xy = texture2D( normalMap, vNormalMapUv ).xy * 2.0 - 1.0; mapN.z = sqrt( max( 1.0 - dot( mapN.xy, mapN.xy ), 0.05 ) );') + '\n#if !defined(AL_GL) && !defined(AL_W)\n if (alW > 0.01 && vGN.y > 0.7) normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), alW * 0.97));\n#endif\n#if defined(AL_GL)\n normal = normalize(normal + (viewMatrix * vec4(gT * (vX.z - 0.5) * 0.05 + vec3(0.0, (fract(vX.z * 7.0) - 0.5) * 0.04, 0.0), 0.0)).xyz);\n#endif')
+      .replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('return PI * envMapColor.rgb * envMapIntensity;', 'return vec3( 0.0 );').replace('vec4 envMapColor = textureCubeUV( envMap, worldNormal, 1.0 );', '').replace('reflectVec = inverseTransformDirection( reflectVec, viewMatrix );', 'reflectVec = alBox( inverseTransformDirection( reflectVec, viewMatrix ) );'))
+      .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n irradiance = alL * PI * uEx;')
+      .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n radiance *= clamp(0.25 + dot(alL, vec3(1.1)) , 0.0, 1.0);')
+      .replace('void main() {', 'void main() {\n vec3 totalEmissiveRadianceAL = vec3(0.0);'); };
+  m.customProgramCacheKey = () => 'al' + D; ALY.m.push(m); return m;
+}
+function alyGeo(G0) {
+  const J = ALY.d, n = J.n, b = ALY.b; let o = 0; const P = new Uint16Array(b, o, n * 12); o += n * 24; const U = new Uint16Array(b, o, n * 8); o += n * 16; const L = new Uint16Array(b, o, n * 8); o += n * 16; const NS = ALY.b.byteLength === n * 75 ? 4 : 1, N = new Int8Array(b, o, n * 3 * NS); o += n * 3 * NS; const T = new Uint8Array(b, o, n * 3); o += n * 3; const X = new Uint8Array(b, o, n * 4); const sx = J.hi.map((v, i) => (v - J.lo[i]) / 65535);
+  for (const [k, s, c] of J.g) { const p = new Float32Array(c * 12), u = new Float32Array(c * 8), nn = new Int8Array(c * 12), t = new Uint8Array(c * 12), x = new Uint8Array(c * 16), I = c * 4 > 65535 ? new Uint32Array(c * 6) : new Uint16Array(c * 6); for (let q = 0; q < c; q++) { const a = s + q; for (let v = 0; v < 4; v++) { for (let e = 0; e < 3; e++) { p[(q * 4 + v) * 3 + e] = J.lo[e] + P[(a * 4 + v) * 3 + e] * sx[e]; nn[(q * 4 + v) * 3 + e] = NS === 4 ? N[(a * 4 + v) * 3 + e] : N[a * 3 + e]; t[(q * 4 + v) * 3 + e] = T[a * 3 + e]; } for (let e = 0; e < 2; e++) u[(q * 4 + v) * 2 + e] = U[(a * 4 + v) * 2 + e] / 65535 * J.um; for (let e = 0; e < 4; e++) x[(q * 4 + v) * 4 + e] = X[a * 4 + e]; } I.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3], q * 6); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('aLm', new THREE.BufferAttribute(L.slice(s * 8, (s + c) * 8), 2, true)); g.setAttribute('aT', new THREE.BufferAttribute(t, 3, true)); g.setAttribute('aX', new THREE.BufferAttribute(x, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, alMat(k)); m.receiveShadow = true; m.castShadow = false; m.matrixAutoUpdate = false; m.frustumCulled = false; m.userData.noMerge = 1; m.userData.al = 1; if (k === 'asph' || k === 'blok') m.renderOrder = 1; G0.add(m); }
+}
+ALY.mk = () => alyEnv();
+function alyEnv() { // 네거리에서 둘레를 한 번 찍어 유리·젖은 바닥에 비춘다
+  if (ALY.env || window.__noRender) return; try { const rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(0.1, 600, rt); cc.position.set(...ALY.C); const H = []; scene.traverse((o) => { if (o.isSkinnedMesh && o.visible) { o.visible = false; H.push(o); } }); const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; cc.update(renderer, scene); renderer.shadowMap.autoUpdate = au; for (const o of H) o.visible = true; const pm = new THREE.PMREMGenerator(renderer); ALY.env = pm.fromCubemap(rt.texture).texture; pm.dispose(); rt.dispose(); for (const m of ALY.m) m.envMap = ALY.env; } catch (e) { softErr(e, 'alyEnv'); }
+}
+function alyBuild() {
+  const K = ALY.cache; SBH.R = []; SBH.E = []; SBH.D = []; SBH.props = []; SBH.glass = []; SBH.WUV = new Map(); SBH.tubeM = SBH.exitM = SBH.emg = null; DR.fp = null; DR.fire = DR.fire || []; SW.bounds = { x0: -45, x1: 43, z0: -43.4, z1: 31.6 }; ALY.cv = ALY.cv || CVH.S;
+  if (K) { scene.remove(SW.g); SW.g = K.g; SW.obst = K.obst; SW.trees = K.trees; for (const o of [...K.g.children]) if (!K.base.has(o)) K.g.remove(o); CVH.S = K.S; scene.add(SW.g); gxBloodInit(); return; }
+  const G0 = SW.g; alyGeo(G0); for (const [x0, x1, z0, z1, h, k] of ALY.d.ob) SW.obst.push({ x0, x1, z0, z1, kind: k, low: h < 1.4, hh: h / 2, top: h }); SW.obst.push({ x0: -47, x1: -45.4, z0: -5, z1: 5, kind: 'wall', low: false, hh: 2, top: 4 }, { x0: 43.4, x1: 45, z0: -5, z1: 5, kind: 'wall', low: false, hh: 2, top: 4 });
+  { const s = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.56), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, map: ALY.T.sky, color: '#ffffff' })), u = s.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, Math.max(0.01, (90 - (1 - u.getY(i)) * 100.8 + 6) / 96)); s.material.color.setScalar(1.75); s.renderOrder = 5; s.frustumCulled = false; s.userData.noMerge = 1; G0.add(s); ALY.sky = s; }
+  { // 차 · 화분 · 바리케이드(기존 모형)
+    const S0 = CVH.S, h0 = CTY.hide, b0 = CTY.burn, f0 = CTY.fires, vg0 = CTY.vg, gl0 = CTY.glow; if (!CTY.glow) CTY.glow = { material: { map: cyGlow(255, 255, 255, 1) } }; cyVParts(); CTY.hedge = []; const P2 = Math.PI; cyCar('sedan', -29.5, -1.95, P2, '#e9ebec'); cyCar('suv', 17.6, -1.95, P2 + 0.03, '#23282d'); cyCar('sedan', 31.4, 1.9, 0.02, '#8b939a'); cyCar('taxi', -4.8, 1.75, 0.1, '#d9742a', { hz: 1 }); cyCar('sedan', 25.4, -11.6, P2 / 2, '#5b1f22'); cyCar('suv', 28.2, -12.2, P2 / 2, '#d8dbdd'); cyCar('sedan', -0.9, -31.6, P2 / 2 + 0.05, '#34506e'); cyBags(37.6, -0.4, P2 / 2, 3.2, 5); cyBags(-3.0, -5.2, 0.5, 2.6, 4);
+    const leaf = new THREE.MeshLambertMaterial({ color: '#e2e4ce', emissive: '#0e1207', vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.42, map: canvasTex(256, 256, (c, W) => { c.clearRect(0, 0, W, W); const R = dRnd(66); for (let i = 0; i < 150; i++) { const a = R() * 6.28, d = Math.sqrt(R()) * 104, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, s = 9 + R() * 9; c.save(); c.translate(x, y); c.rotate(R() * 6.28); c.fillStyle = `hsl(${84 + R() * 30},${22 + R() * 14}%,${27 + R() * 19}%)`; c.beginPath(); c.ellipse(0, 0, s, s * 0.46, 0, 0, 7); c.fill(); c.restore(); } }) }), LA = cyA(leaf, {}); for (const [x, z, l, r] of ALY.d.pl) for (let k = 0; k < Math.round(l / 1.0); k++) CTY.hedge.push([x + Math.cos(r) * (k - (l - 1) / 2) * 0.9, z, r]); cyHedge(LA); for (const k of ['p', 'g', 'm', 'l', 't', 'tf', 'e', 'bag', 'jr', 'mt', 'gr', 'stl', 'fc', 'sp']) cyEnd(CV[k], G0); cyEnd(LA, G0); cvhEnd(G0); cvhShade(G0); cyVGlow(G0); ALY.S0 = CVH.S; CVH.S = CVH.S; ALY.cs = CVH.S; ALY.prev = S0; CTY.hide = h0; CTY.burn = b0; CTY.fires = f0; CTY.vg = vg0; CTY.glow = gl0; }
+  ALY.cache = { g: G0, obst: SW.obst, trees: SW.trees, base: new Set(G0.children), S: CVH.S }; ALY.b = null; gxBloodInit();
+}
+// ---- 작전 정의
+const ALY_SKY = { bg: '#aeb6bf', fn: 60, hs: '#dfe6ee', hg: '#8a8178', hi: 1.9, sc: '#ffffff', si: 0.55, ex: 1.0, day: true };
+const ALY_SBP = [
+  { k: 'A', n: '편의점 앞', c: [[-21, 0]], r: 4.6, lv: null, line: '편의점 앞 확보. 네거리까지 20미터입니다.' },
+  { k: 'B', n: '뒷골목', c: [[-7, 30.2]], r: 4.2, lv: null, line: '뒷골목 이상 없습니다. 옆으로 돌아 들어가겠습니다.' },
+  { k: 'C', n: '북창동 네거리', c: [[0.2, 0]], r: 4.8, lv: null, line: '네거리 확보! 북쪽 골목 엄호합니다.' },
+  { k: 'D', n: '북쪽 출구', c: [[2.0, -36.4]], r: 4.8, lv: null, line: '출구 확보! 앞이 서울광장입니다.' }
+];
+const alyD = () => (P.a ? Math.hypot(P.a.x - ALY.X[0], P.a.z - ALY.X[1]) : 0);
+const ALY_DEF = {
+  name: '북창동 골목', kick: '2027 · 1막 앞', sub: '2027.6.24 오후 7시 40분 · 비 갠 북창동', h1: '북창동 <span>돌파</span>', clock0: 19 * 60 + 40, clockM: () => Math.min(20 * 60 + 5, 19 * 60 + 40 + SW.t / 24), start: ALY.S.slice(), extract: [-42, 0.9], sky: ALY_SKY,
+  kia: '제압 <b id="swK">0</b> / <b id="swT">11</b> · 시민 <b id="swC">0</b> / 2<b id="kiaN" hidden></b><b id="killN" hidden></b>', pauseH2: () => '제압 ' + SW.resolved + ' / ' + SW.total + ' · 북쪽 출구까지 ' + Math.round(alyD()) + 'm',
+  vis: (e) => { const p = P.a; return !!p && Math.hypot(p.x - e.x, p.z - e.z) < (VW.m === 3 ? 30 : 80) && !blocked(p.x, p.z, e.x, e.z); },
+  see: (e, s, d, los) => { let v = G.t - (P.noiseT == null ? -9 : P.noiseT) < 0.3 && d < 22 ? 1.8 : 0; if (los) v = Math.max(v, d < 7 ? 2 : d < 14 ? 1.1 : d < 24 ? 0.7 : 0.4); return v; },
+  objs: () => [[SW.ph === 'extract' ? '북쪽 출구로 나가기' : '북쪽 출구 확보', Math.round(alyD()) + 'm', SW.ph === 'done' ? 'done' : ''], ['침투조 제압', SW.resolved + ' / ' + SW.total, SW.resolved >= SW.total ? 'done' : ''], ['시민 대피', SW.saved + ' / 2', SW.saved >= 2 ? 'done' : ''], ['거점 확보', (SW.sbPn || 0) + ' / 4', SW.sbPn >= 4 ? 'done' : '']],
+  nav: alyNav, radar: alyRadar, build: alyBuild, setup: alySetup, tick: alyTickG, intro: alyIntro,
+  result: (win) => { const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60); return { rank: win ? 'A' : '-', h1: '북창동 <span>' + (win ? '돌파' : '작전 실패') + '</span>', rows: [['침투조 제압', SW.resolved + ' / ' + SW.total], ['시민 대피', SW.saved + ' / 2'], ['거점 확보', (SW.sbPn || 0) + ' / 4'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']], histHead: '', hist: [], note: '건물 자리는 OpenStreetMap의 실제 북창동 네거리를 바탕으로 했고, 상호와 사건은 모두 가상입니다. © OpenStreetMap contributors (ODbL)' }; }
+};
+function alyMode(on) {
+  const D = SW_DEF[2027]; ALY.on = on; document.body.classList.toggle('aly', on); if (!on) { CVH.S = CTY.cache && CTY.cache.cvS ? CTY.cache.cvS : CVH.S; ctyMode(false); return; } for (const k of [...Object.keys(CTY_DEF), 'nav']) { if (ALY_DEF[k] === undefined) delete D[k]; else D[k] = ALY_DEF[k]; }
+  SBP.length = 0; SBP.push(...ALY_SBP); const t = $('sbTop'); if (t) t.remove(); CAM.pitch = 58 * Math.PI / 180; camera.far = 700; scene.fog.far = 700; camera.updateProjectionMatrix();
+}
+// 길찾기: 모퉁이 점 + 차·화분 네 귀퉁이를 잇는 그물. 낮은 물건도 돌아간다
+const ALN = { b: [[-41, 0], [-30, 0.4], [-17.7, 0], [-9, -0.4], [0.2, 0], [9, 0.4], [20, 0.2], [30, -0.4], [40, 0], [0.4, -8], [2.4, -11], [2.4, -18], [-1.6, -20], [-1.2, -27], [1.8, -34.6], [2.3, -41.5], [-17.7, 6], [-17.7, 18], [-17.7, 30.2], [-7, 30.2], [3.2, 30.2], [3.2, 18], [3.2, 6], [26, -10]], p: null, e: null };
+function alyClear(x0, z0, x1, z1, m) { // 두 점 사이를 몸통(반지름 m)이 지나갈 수 있나
+  const dx = x1 - x0, dz = z1 - z0; for (const o of SW.obst) { const a0 = o.x0 - m, a1 = o.x1 + m, b0 = o.z0 - m, b1 = o.z1 + m; if (x0 > a0 && x0 < a1 && z0 > b0 && z0 < b1) continue; let t0 = 0, t1 = 1; if (Math.abs(dx) < 1e-6) { if (x0 < a0 || x0 > a1) continue; } else { let p = (a0 - x0) / dx, q = (a1 - x0) / dx; if (p > q) { const w = p; p = q; q = w; } if (p > t0) t0 = p; if (q < t1) t1 = q; if (t0 > t1) continue; } if (Math.abs(dz) < 1e-6) { if (z0 < b0 || z0 > b1) continue; } else { let p = (b0 - z0) / dz, q = (b1 - z0) / dz; if (p > q) { const w = p; p = q; q = w; } if (p > t0) t0 = p; if (q < t1) t1 = q; if (t0 > t1) continue; } return false; } return true;
+}
+function alyNet() {
+  const B0 = SW.bounds, N = ALN.p = ALN.b.map((p) => p.slice()), ok = (x, z) => x > B0.x0 && x < B0.x1 && z > B0.z0 && z < B0.z1 && !SW.obst.some((o) => x > o.x0 - 0.45 && x < o.x1 + 0.45 && z > o.z0 - 0.45 && z < o.z1 + 0.45); for (const o of SW.obst) { if (o.kind !== 'car' && o.kind !== 'crate') continue; for (const [x, z] of [[o.x0 - 0.62, o.z0 - 0.62], [o.x1 + 0.62, o.z0 - 0.62], [o.x0 - 0.62, o.z1 + 0.62], [o.x1 + 0.62, o.z1 + 0.62]]) if (ok(x, z) && !N.some((q) => Math.hypot(q[0] - x, q[1] - z) < 0.8)) N.push([x, z]); }
+  ALN.e = N.map((p, i) => { const L = []; N.forEach((q, j) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (i !== j && d < 17 && alyClear(p[0], p[1], q[0], q[1], 0.38)) L.push([j, d]); }); return L; });
+}
+function alyNav(a, gx, gz) {
+  if (alyClear(a.x, a.z, gx, gz, 0.34)) return [gx, gz]; if (!ALN.e) alyNet(); const N = ALN.p, n = N.length;
+  if (a.alT > G.t && a.alG && Math.abs(a.alG[0] - gx) + Math.abs(a.alG[1] - gz) < 2 && Math.hypot(a.alP[0] - a.x, a.alP[1] - a.z) > 0.6) return a.alP;
+  const D = new Float64Array(n).fill(1e9), F = new Int16Array(n).fill(-1), V = new Uint8Array(n); let any = false; for (const m of [0.34, 0.05]) { for (let i = 0; i < n; i++) { const d = Math.hypot(N[i][0] - gx, N[i][1] - gz); if (d < 20 && alyClear(gx, gz, N[i][0], N[i][1], m)) { D[i] = d; any = true; } } if (any) break; }
+  for (let k = 0; k < n; k++) { let u = -1; for (let i = 0; i < n; i++) if (!V[i] && D[i] < 1e9 && (u < 0 || D[i] < D[u])) u = i; if (u < 0) break; V[u] = 1; for (const [i, w] of ALN.e[u]) if (D[u] + w < D[i]) { D[i] = D[u] + w; F[i] = u; } }
+  let b = -1, bc = 1e9; for (const m of [0.34, 0.05]) { for (let i = 0; i < n; i++) { const d = Math.hypot(N[i][0] - a.x, N[i][1] - a.z); if (D[i] < 1e9 && d < 20 && d + D[i] < bc && alyClear(a.x, a.z, N[i][0], N[i][1], m)) { bc = d + D[i]; b = i; } } if (b >= 0) break; } if (b < 0) return [gx, gz]; if (Math.hypot(N[b][0] - a.x, N[b][1] - a.z) < 0.7 && F[b] >= 0) b = F[b]; a.alP = N[b]; a.alG = [gx, gz]; a.alT = G.t + 0.5; return a.alP;
+}
+function alySetup() {
+  SW.gf = null; xpReset(); P.out = false; sbPerf(); RPG.n = 2; RPG.cd = 0; RPG.list.length = 0; rpgHud(); sbBlackout(false); BO.at = 0; FL.on = false; flHud(); scene.fog.color.setRGB(0.50, 0.535, 0.58); scene.fog.far = 700; SBH.on = true; ALY.rf = {}; ALN.e = null;
+  const H = (t, x, z, f, o) => swHide(t, x, z, f, Object.assign({ react: rand(0.7, 1.2) }, o || {})), W = -Math.PI / 2;
+  H('rifle', -19.6, -1.6, W); H('grunt', -12.0, -0.6, W); H('rusher', -6.6, 2.9, W, { free: true }); H('rifle', 5.6, -2.0, W, { react: 0.9 }); H('nader', 12.4, 1.2, W); H('rifle', -17.4, 19, Math.PI); H('grunt', 3.0, 22, 0, { free: true });
+  H('rifle', 2.2, -13.0, 0); H('sniper', -2.2, -36.4, 0, { react: 1.6 }); H('grunt', 2.6, -28.6, 0); const b = H('rifle', 0.6, -39, 0, { react: 0.7 }); b.hp = b.maxhp = b.sw.hp0 = 240; for (const e of SW.enemies) e.name = sbName(e); b.name = '침투조장'; SW.sbBoss = null; sbRoleInit();
+  const S = [-42, 1.4]; swCiv('woman', '분식집 주인', -33.4, 3.9, 0, [[-34.5, 2.2], S]); swCiv('student', '골목 안 학생', -14, 30.6, Math.PI / 2, [[-17.6, 30.2], [-17.7, 5], [-22, 1], S]); SW.sbN = 2; SW.sbLost = 0; SW.sbEx = null; SW.sbP = SBP.map(() => ({ p: 0, own: false })); SW.sbPn = 0; SW.sbPc = null; P.lad = null; if (P.a) { P.a.dk = null; P.a.yaw = Math.PI / 2; VW.yaw = Math.PI / 2; VW.pitch = 0; } THM.bat = 1; thmToggle(false);
+  gsAllies(-42, 1.6); const nm = ['알파 2', '알파 3', '알파 4 · 저격수'], q = [[-43.4, -1.4], [-44, 1.8], [-44.4, 0]]; GX.rx.forEach((r, i) => { r.hp = r.maxhp = 190; r.yaw = Math.PI / 2; r.name = nm[i]; if (q[i]) { r.x = q[i][0]; r.z = q[i][1]; } }); GX.fy = Math.PI / 2; netSetupFix(); sbvLoad(); setMarker(ALY.X[0], ALY.X[1], '북쪽 출구');
+}
+function alyTickG(dt) {
+  if (NET.guest && NET.started) return; void dt; const p = P.a, F = ALY.rf, go = (k, pts, a, b, l) => { if (F[k]) return; F[k] = 1; SW.total += pts.length; for (const [x, z] of pts) { const e = gfSpawnFoe(x, z); e.gfE = false; e.reinf = true; } banner(a, b); radio('상황실', l); SFX.horn && SFX.horn(); };
+  if (SW.sbP && SW.sbP[2].own) go('e', [[38, 1], [40, -1]], '동쪽에서 증원', '큰길 동쪽에서 2명이 네거리로 달려옵니다', '알파1, 동쪽 큰길에서 두 명 더 접근한다. 오른쪽 조심해라!');
+  if (SW.ph === 'search' && ((SW.sbP && SW.sbP[3].own) || SW.resolved >= SW.total)) { SW.ph = 'extract'; setMarker(ALY.X[0], ALY.X[1], '북쪽 출구 · 나가기'); banner('북쪽 출구 확보', '골목을 빠져나가면 서울광장입니다'); SFX.clear(); radio('상황실', '알파1, 출구 확보 확인. 서울광장 쪽 총성이 심하다. 바로 이동해라!'); }
+  if (SW.ph === 'extract' && p && p.alive && !P.out && alyD() < 2.4) { SW.ph = 'done'; alyNext(); }
+}
+function alyNext() {
+  if (ALY.going) return; ALY.going = 1; if (P.a) P.invT = 9; SFX.clear(); let d = $('chBr'); if (!d) { d = document.createElement('div'); d.id = 'chBr'; document.body.appendChild(d); }
+  d.innerHTML = '<small>2027년 6월 24일 밤 9시 2분</small><b>서울광장</b><p>골목을 빠져나오자 불타는 광장이 펼쳐진다.</p><i>클릭하면 바로 이어져요</i>'; d.className = 'on'; let gone = false; const go = () => { if (gone) return; gone = true; ALY.going = 0; swExit(); SBMD.md = 'city'; CTY.saw = 1; swStart(2027); setTimeout(() => { d.className = 'off'; }, 900); }; d.onclick = go; setTimeout(go, 2600);
+}
+function alyIntro() {
+  alyWarm(); vwSet(1); wrThen(() => { banner('북창동 골목', '2027.6.24 19:40 · 네거리를 뚫고 서울광장으로'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 북창동 네거리를 막고 있다. 골목을 뚫고 서울광장으로 나가라. 가게 안에 시민이 숨어 있으니 확인하고 쏴라.'); radio('알파 2', '큰길은 저격수가 봅니다. 오른쪽 뒷골목으로 돌아갈 수도 있습니다.', true); }, '북창동 골목 준비 중');
+}
+function alyWarm() {
+  if (window.__CAP || window.__noRender || ALY.warmed || !renderer.compileAsync) { alyEnv(); warmUp(); return; } ALY.warmed = 1; WR.hold = 1; WR.t0 = performance.now(); warmLoad(); const P2 = [], env = () => { const t = envMapGet(); if (!t) return; for (const m of ALY.m) if (!m.envMap) { m.envMap = t; m.needsUpdate = true; } for (const [m, k] of CTY.envM) if (!m.envMap) { m.envMap = t; m.envMapIntensity = k; m.needsUpdate = true; } };
+  const L = [() => alyEnv(), () => warmView(), () => { warmTex(); WR.hold = 0; WR.t3 = performance.now(); DQ.w = WR.t3 + 3000; }], nx = () => { const f = L.shift(); if (!f) return; try { f(); } catch (e) { softErr(e, 'alyWarm'); WR.hold = 0; } setTimeout(nx, 60); }, fin = () => { WR.t2 = performance.now(); nx(); };
+  const go2 = () => { if (!SW.on) { WR.hold = 0; ALY.warmed = 0; return; } const rdy = FR.root || FR.fail; if (!rdy && performance.now() - WR.t0 < 9000) { setTimeout(go2, 60); return; } env(); warmView(P2); Promise.all(P2).then(fin, fin); }; setTimeout(() => { env(); warmView(P2); WR.t1 = performance.now(); warmTex(); go2(); }, 30); setTimeout(() => { WR.hold = 0; }, 60000);
+}
+function alyFrame(raw) { if (!ALY.on || !SW.on || !ALY.cache) return; CTY.t.value += raw; hemi.intensity = ALY_SKY.hi; cvhTick(); }
+function alyRadar(X, Y, k) { const p = P.a, r = 100 / k + 4; rx.fillStyle = 'rgba(120,132,152,.34)'; for (const [a, b, c, d] of [[-46, 44, -4.6, 4.6], [-3.6, 4, -44, -4.6], [-19.5, -16, 4.6, 32], [1.5, 5, 4.6, 32], [-19.5, 5, 28.5, 32]]) rx.fillRect(X(a), Y(c), (b - a) * k, (d - c) * k); for (const o of OBST) { if (o.kind === 'post' || o.x1 < p.x - r || o.x0 > p.x + r || o.z1 < p.z - r || o.z0 > p.z + r) continue; rx.fillStyle = o.kind === 'wall' ? 'rgba(208,186,140,.6)' : 'rgba(190,170,130,.75)'; rx.fillRect(X(o.x0), Y(o.z0), Math.max(1.2, (o.x1 - o.x0) * k), Math.max(1.2, (o.z1 - o.z0) * k)); } rx.strokeStyle = '#ffd24a'; rx.lineWidth = 2; rx.beginPath(); rx.arc(X(ALY.X[0]), Y(ALY.X[1]), 5, 0, TAU); rx.stroke(); }
+/*ALLEY-END*/
+
 // ================= 전쟁터 만들기: 깨진 창 · 뚫린 외벽 · 연기 · 불 · 잔해 · 젖은 바닥 · 비 (2026.12.24)
 const WR = window.__WR = { ok: false, p: null, T: {}, imp: [], fxo: [], gm: [], env: null, u: { q: { value: 1 }, cam: { value: new THREE.Vector3() }, sk: { value: 1.0 }, wet: { value: 1 } }, C: [36, 7, 24] };
 const WR_FOG = '#4a3b38';
@@ -17051,8 +17233,8 @@ function wrWarm() {
   setTimeout(() => { env(); warmView(P); WR.t1 = performance.now(); warmTex(); go2(); }, 30); setTimeout(() => { if (WR.hold) { WR.hold = 0; } }, 60000);
 }
 // 준비가 덜 끝났으면 기다렸다가 시작한다(그동안 전투 시간은 흐르지 않는다)
-function wrThen(f) {
-  if (!WR.hold) { f(); return; } const st = G.state, o = document.createElement('div'); G.state = 'cine'; o.id = 'wrWait'; o.innerHTML = '<b>서울광장 준비 중</b><i><s></s></i><small>처음 한 번만 오래 걸려요</small>'; document.body.appendChild(o); let mx = 0;
+function wrThen(f, nm) {
+  if (!WR.hold) { f(); return; } const st = G.state, o = document.createElement('div'); G.state = 'cine'; o.id = 'wrWait'; o.innerHTML = '<b>' + (nm || '서울광장 준비 중') + '</b><i><s></s></i><small>처음 한 번만 오래 걸려요</small>'; document.body.appendChild(o); let mx = 0;
   const T = () => { const L = renderer.info.programs || [], n = L.filter((p) => !p.isReady || p.isReady()).length; mx = Math.max(mx, L.length ? n / L.length : 0); o.querySelector('s').style.width = (mx * 100).toFixed(0) + '%'; if (WR.hold && SW.on) { setTimeout(T, 80); return; } o.classList.add('off'); setTimeout(() => o.remove(), 420); if (!SW.on) return; G.state = st === 'cine' ? 'play' : st; clock.getDelta(); f(); }; T();
 }
 
@@ -17510,7 +17692,7 @@ function thmRender() {
   if (FPA.root) FPA.root.traverse((o) => { if (!o.isMesh) return; const h = HOLO.mat && o.material === HOLO.mat, tr = o.material && o.material.transparent; if (h) { o.layers.disable(7); o.layers.enable(8); } else o.layers.enable(7); });
   const lm = camera.layers.mask, bg = scene.background, ac = renderer.autoClear, su = renderer.shadowMap.autoUpdate, fv = FPA.root ? FPA.root.visible : false, sm = [];
   for (const c of SMK) for (const m of c.parts) if (m.visible) { m.visible = false; sm.push(m); }
-  { const a = P.a, L = VW.m === 1 && a && a.ch ? [a.ch.root, a.ch.holder] : []; if (CTY.on) L.push(CTY.sky, CTY.smk, CTY.smk2, CTY.flash, CTY.glow, CTY.avi, CTY.trc && CTY.trc.o, ...WR.fxo, ...(CTY.beams || [])); for (const m of L) if (m && m.visible) { m.visible = false; sm.push(m); } }
+  { const a = P.a, L = VW.m === 1 && a && a.ch ? [a.ch.root, a.ch.holder] : []; if (ALY.on) L.push(ALY.sky); if (CTY.on) L.push(CTY.sky, CTY.smk, CTY.smk2, CTY.flash, CTY.glow, CTY.avi, CTY.trc && CTY.trc.o, ...WR.fxo, ...(CTY.beams || [])); for (const m of L) if (m && m.visible) { m.visible = false; sm.push(m); } }
   scene.background = THM.bgc || (THM.bgc = new THREE.Color('#1a1a1a')); if (FPA.root) FPA.root.visible = false;
   scene.overrideMaterial = THM.bg; renderer.setRenderTarget(null); renderer.render(scene, camera);
   renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; scene.background = null; camera.layers.set(6); scene.overrideMaterial = THM.hot; renderer.render(scene, camera);
@@ -17543,7 +17725,7 @@ function sbpReward(P0) {
   const X = SW.sbEx; if (X && !X.off) X.t = Math.min(180, X.t + 15);
   const n = SW.sbP.filter((s) => s.own).length; SW.sbPn = n;
   banner('거점 ' + P0.k + ' 확보', P0.n + ' · 탄약 보급 · 체력 +50 · 연막탄 +1' + (X && !X.off ? ' · 협박 +15초' : '')); feed('거점 ' + P0.k + ' ' + P0.n + ' 확보 (' + n + '/4)', 'good'); SFX.clear && SFX.clear();
-  radio('알파 2', P0.line, true); if (n === 4) setTimeout(() => radio('상황실', CTY.on ? '알파1, 광장 전 구역 확보 확인. 5번 출구로 내려가라.' : '알파1, 역 전 구역 거점 확보 확인. 남은 인질범 정리하고 인질 데리고 나와라.'), 1800);
+  radio('알파 2', P0.line, true); if (n === 4) setTimeout(() => radio('상황실', ALY.on ? '알파1, 북창동 전 구역 확보 확인. 골목을 빠져나가 서울광장으로 이동해라.' : CTY.on ? '알파1, 광장 전 구역 확보 확인. 5번 출구로 내려가라.' : '알파1, 역 전 구역 거점 확보 확인. 남은 인질범 정리하고 인질 데리고 나와라.'), 1800);
 }
 // 화면 위쪽: 나침반 띠 + 양 팀 점수 막대 + 거점 A~D
 function sbTopHud() {
@@ -17583,7 +17765,7 @@ function xpKill(a, opt) {
   let kx = $('killX'); if (!kx) { kx = document.createElement('div'); kx.id = 'killX'; document.body.appendChild(kx); } kx.classList.remove('on'); void kx.offsetWidth; kx.classList.add('on');
   if (sndInit()) { const t = AC.currentTime + 0.01; sOsc(t, 0.09, 0.07, 'sine', 1320, 1320, 0.2); sOsc(t + 0.07, 0.14, 0.06, 'sine', 1760, 1760, 0.2); sOsc(t, 0.16, 0.12, 'sine', 140, 50, 0.3); if (n >= 2) sOsc(t + 0.16, 0.16, 0.05, 'triangle', 2093, 2093, 0.2); }
 }
-function sbName(e) { const k = { rifle: '소총수', grunt: '경계조', rusher: '돌격조', sniper: '저격수', nader: '투척조', mg: '기관총 사수' }[e.type] || '조원'; return (CTY.on ? '침투조 ' : '인질범 ') + k; }
+function sbName(e) { const k = { rifle: '소총수', grunt: '경계조', rusher: '돌격조', sniper: '저격수', nader: '투척조', mg: '기관총 사수' }[e.type] || '조원'; return (CTY.on || ALY.on ? '침투조 ' : '인질범 ') + k; }
 function xpReset() { XPK.t = []; XPK.streak = 0; XPK.best = 0; XPK.xp = 0; SW.xp = 0; const b = $('xpPop'); if (b) b.innerHTML = ''; }
 
 // ================= 광교역 건파이트: 팀 데스매치(먼저 30킬 · 6분) · 2대2 건파이트(40초 라운드, 먼저 4승). 같은 광교중앙역 맵
@@ -18059,7 +18241,7 @@ SW_DEF[2027] = {
   hint: () => ['', '', '권고'], use: () => {}, canUse: () => false,
   dogBox: '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.6" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><path d="M3 20c0-4 2.4-7 5-7s5 3 5 7zM11 20c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor"/></svg></i><b>경찰특공대 알파팀 · 소총 2 + 저격 1</b><span id="dgSt">분대: 따라오기 · 저격수: 후방 엄호 대기</span></div><div class="gxo"><button data-gxo="follow">B 따라와</button><button data-gxo="hold">H 사수</button><button data-gxo="move">N 저기로</button><button data-gxo="flank">Y 측면</button><button data-gxo="snipe">X 저격수</button></div>',
   kia: '제압 <b id="swK">0</b> / <b id="swT">13</b> · 인질 <b id="swC">0</b> / 6<b id="kiaN" hidden></b><b id="killN" hidden></b>',
-  ctrl: 'Z RPG · L 손전등 · T 열화상 · E 사다리 · F4 전체 화면 정보 · B/H/N/Y/X 분대 지휘 · WASD 이동 · Shift 달리기 · Space 점프 · C 숙이기(달리며 C 슬라이딩) · 좌클릭 사격 · 우클릭 조준경 · V 개머리판 · R 재장전 · 1~4 무기 · Q 수류탄 · F 연막탄 · F1 1인칭 · F3 쿼터뷰',
+  ctrl: 'Z RPG · L 손전등 · T 열화상 · E 사다리 · F4 전체 화면 정보 · B/H/N/Y/X 분대 지휘 · WASD 이동 · Shift 달리기 · Space 점프 · C 숙이기(달리며 C 슬라이딩) · 좌클릭 사격 · 우클릭 조준경 · V 개머리판 · R 재장전 · U 총 살펴보기(칼은 돌리기) · 1~4 무기 · Q 수류탄 · F 연막탄 · F1 1인칭 · F3 쿼터뷰',
   result: (win) => { if (SW.gf) return gfResult(win); const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60), sv = SW.saved, pts = (win ? 2 : 0) + sv * 0.5 - SW.civHit * 0.7 - (SW.sbLost || 0) * 1.2 + (SW.t < 300 ? 1 : 0) + (SW.sbPn || 0) * 0.2; return { rank: !win ? '-' : pts >= 5 ? 'S' : pts >= 4 ? 'A' : pts >= 3 ? 'B' : 'C', h1: win ? '시청역 <span>인질 구출</span>' : '작전 <span>실패</span>', rows: [...(CTY.res ? [['1막 서울광장', '제압 ' + CTY.res.k + ' / ' + CTY.res.n + ' · 시민 ' + CTY.res.s + ' / 3 · ' + Math.floor(CTY.res.t / 60) + '분 ' + String(Math.floor(CTY.res.t % 60)).padStart(2, '0') + '초']] : []), ['인질범 제압', SW.resolved + ' / ' + SW.total], ['인질 구출', sv + ' / ' + (SW.sbN || 6)], ['인질 오인 사격', SW.civHit + '회'], ['희생된 인질', (SW.sbLost || 0) + '명'], ['거점 확보', (SW.sbPn || 0) + ' / 4'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']], histHead: '', hist: [], note: '가상의 사건입니다. 역 안은 실제 시청역 구조와 다릅니다. 1막 지도 데이터 © OpenStreetMap contributors (ODbL)' }; },
   intro() { vwSet(view1() ? 1 : 3); if (SW.gf) { const g = SW.gf.md === 'tdm'; if (g) banner('팀 데스매치', '알파팀 4명 대 인질범 · 먼저 30킬 · 6분'); radio('상황실', g ? '알파팀, 훈련 시작. 역 안 인질범 봇은 쓰러져도 다시 나온다. 먼저 30명.' : '알파1, 알파2와 둘이서 2대2. 라운드 40초, 먼저 4승.'); SFX.horn(); return; } const go = () => { banner('시청역 인질극', '2027.6.24 21:13 · 1·2호선 시청 · 세 갈래 길 중 하나로 승강장까지'); SFX.horn(); radio('상황실', '알파1, 시청역에 무장 괴한 십여 명이 들어갔다는 신고다. 승강장 열차 안에도 인질이 있다. 확인하고 쏴라.'); }; const cm = CTY.came; CTY.came = 0; if (NET.on || PRO.skipAll || cm) go(); else sbPrologue(go); }
 };
@@ -18190,7 +18372,7 @@ function titleHTML(loading) {
 // ── 서울 2027 첫 화면: 모드 카드 3개 · 협동 한 줄 · 작전 요약 · 키보드/마우스 그림 · 접는 설정 ──
 const K27 = { mv: ['#4fa3ff', '이동'], wp: ['#ff6a55', '사격·무기'], eq: ['#ffc14d', '장비'], sq: ['#3fd16a', '분대 지휘'], vw: ['#b69cff', '시점'] };
 const K27MAP = { W: ['mv', '앞'], A: ['mv', '왼'], S: ['mv', '뒤'], D: ['mv', '오른'], Shift: ['mv', '달리기'], Space: ['mv', '점프'], C: ['mv', '숙이기'],
-  1: ['wp', '무기1'], 2: ['wp', '무기2'], 3: ['wp', '무기3'], 4: ['wp', '무기4'], R: ['wp', '재장전'], V: ['wp', '개머리판'], Q: ['wp', '수류탄'], Z: ['wp', 'RPG'], F: ['wp', '연막탄'],
+  1: ['wp', '무기1'], 2: ['wp', '무기2'], 3: ['wp', '무기3'], 4: ['wp', '무기4'], R: ['wp', '재장전'], U: ['wp', '살펴보기'], V: ['wp', '개머리판'], Q: ['wp', '수류탄'], Z: ['wp', 'RPG'], F: ['wp', '연막탄'],
   T: ['eq', '열화상'], L: ['eq', '손전등'], E: ['eq', '사다리'], G: ['eq', '사용'],
   B: ['sq', '따라와'], H: ['sq', '사수'], N: ['sq', '저기로'], Y: ['sq', '측면'], X: ['sq', '저격'],
   F1: ['vw', '1인칭'], F3: ['vw', '쿼터뷰'], F4: ['vw', '정보'], O: ['vw', '3D지도'] };
@@ -18231,7 +18413,7 @@ function t27HTML(acts, loading) {
   const card = (attr, t, sub, ico) => '<button class="btn m27"' + attr + dis + '><i>' + ico + '</i><b>' + t + '</b><small>' + sub + '</small></button>';
   const leg = Object.values(K27).map(([c, n]) => '<span><i style="background:' + c + '"></i>' + n + '</span>').join('');
   return '<div class="panel t27"><div class="a1top"><div class="logo a1">' + A1LOGO + '<small><b>SEOUL 2027</b>경찰특공대 웹 FPS 체험판</small></div><div class="a1ch">' + acts + '</div></div>' +
-    '<div class="btns t27m">' + card(' id="swGo"', loading ? '불러오는 중…' : '작전 개시', '1막 서울광장 → 2막 시청역', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 21V9l6-3v15M9 21V3l7 4v14M16 21V11l5 2v8M2 21h20M12 9v0M12 13v0M12 17v0"/></svg>') + card(' data-sbmd="story"', '시청역부터', '2막 · 지하철 인질 구출', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 3h12v13H6zM6 10h12M9 13.2v0M15 13.2v0M8 16l-3 5M16 16l3 5M7 19h10"/></svg>') + card(' data-sbmd="tdm"', '팀 데스매치', '먼저 30킬 · 6분', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 20v-3l2-2.5h7l2 2.5v3M16 5.3a3 3 0 0 1 0 5.4M17.5 14.5h2l2 2.5v3"/></svg>') + card(' data-sbmd="gf"', '2대2 건파이트', '40초 라운드 · 먼저 4승', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h7v12H3zM14 6h7v12h-7zM12 3v18"/></svg>') + '<span id="load"></span></div>' +
+    '<div class="btns t27m">' + card(' id="swGo"', loading ? '불러오는 중…' : '작전 개시', '서울광장 → 시청역', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 21V9l6-3v15M9 21V3l7 4v14M16 21V11l5 2v8M2 21h20M12 9v0M12 13v0M12 17v0"/></svg>') + card(' data-sbmd="alley"', '북창동 골목', '새 구간 · 근접전', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 21V4h6v17M15 21V8h6v13M9 7h6M9 10h6M2 21h20M5.500 8v0M5.500 12v0M18 12v0M18 16v0"/></svg>') + card(' data-sbmd="story"', '시청역부터', '지하철 인질 구출', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 3h12v13H6zM6 10h12M9 13.2v0M15 13.2v0M8 16l-3 5M16 16l3 5M7 19h10"/></svg>') + card(' data-sbmd="tdm"', '팀 데스매치', '먼저 30킬 · 6분', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 20v-3l2-2.5h7l2 2.5v3M16 5.3a3 3 0 0 1 0 5.4M17.5 14.5h2l2 2.5v3"/></svg>') + card(' data-sbmd="gf"', '2대2 건파이트', '40초 · 먼저 4승', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h7v12H3zM14 6h7v12h-7zM12 3v18"/></svg>') + '<span id="load"></span></div>' +
     '<div class="t27row"><div class="box" id="netBox"></div><div class="t27gg"><button class="btn t27g" id="gsBtn"' + dis + '>무기고</button><button class="btn t27g" id="m3Btn">3D 지도</button></div></div>' +
     '<div class="t27grid"><div class="box t27b"><h3>작전 한눈에</h3><ol class="t27o">' +
     '<li><b>1막</b><span>진짜 서울 시청 지도 · 세종대로에서 5번 출구까지 돌파</span></li><li><b>2막</b><span>시청역 · 세 갈래 길로 승강장까지</span></li><li><b>21:14</b><span>전국 정전 · <kbd>L</kbd> 손전등 · <kbd>T</kbd> 열화상</span></li><li><b>인질</b><span>구출이 먼저 · 주동자는 2분 30초 안에</span></li><li><b>거점</b><span>A~D 점령 시 탄약·체력·RPG 보급</span></li><li><b>탈출</b><span>모두 구하면 4번 출구(서울시청)</span></li></ol>' +
