@@ -1933,6 +1933,12 @@ function flrTick(dt) {
     a.flHid = inside ? !(af === pf || (pf === 3 && af === 0 && !flInFp(a.x, a.z, 0.3) && !(a.z < F.z1 - 1 && a.x > F.x0 - 1.5 && a.x < F.x1 + 1.5))) : !(af === 0 || af === 3);
   }
 }
+// 모퉁이에 어깨만 나온 적: 몸 가운데는 벽에 가려도 옆 0.7m 가 트였으면 몸을 그린다(3프레임마다 확인)
+function swPeek(e) {
+  const p = P.a; if (!p) return false; e.pkN = (e.pkN == null ? (e.id || 0) : e.pkN) + 1; if (e.pkN % 3 && e.pkV != null) return e.pkV;
+  const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz); if (d > 80 || d < 0.1) return e.pkV = d < 80;
+  const nx = -dz / d * 0.7, nz = dx / d * 0.7; return e.pkV = !blocked(p.x, p.z, e.x + nx, e.z + nz) || !blocked(p.x, p.z, e.x - nx, e.z - nz) || !blocked(p.x + nx * 0.6, p.z + nz * 0.6, e.x, e.z) || !blocked(p.x - nx * 0.6, p.z - nz * 0.6, e.x, e.z);
+}
 // 보이기 마무리: 숨은 적(어둠·다른 층)은 그리지 않는다. 다른 층의 분대원도 감춘다
 function flVis() {
   for (const a of G.actors) {
@@ -6010,7 +6016,7 @@ function swTick(dt) {
     const s = e.sw;
     if (!e.alive) { if (!e.swDone) { e.swDone = true; if (s.st === 'hide' && G.t - (P.boomT == null ? -9 : P.boomT) > 0.4) swSneakKill(e); if (s.st !== 'pow') { SW.killed++; SW.resolved++; if (s.surrT) { SW.surr = 'dead'; feed('외딴집의 적 사살 · 생포 실패', 'bad'); } } } e.hid = false; e.ch.root.visible = true; continue; }
     if (s.st === 'hide') { const lit = Dd.vis ? Dd.vis(e) : flLit(e); if (lit) { if (!s.spotted && Dd.vis) s.spotted = true; if (!s.spotted) { s.spotted = true; dnum(e.x, 2.5, e.z, s.surrT ? '?' : '!', 'tag gold'); if (!s.surrT) SFX.pin(); } s.seenT = 2.2; } else s.seenT -= dt; e.hid = s.seenT <= 0; }
-    e.ch.root.visible = !e.hid; if (e.ch.holder) e.ch.holder.visible = (!e.hid || SW.act === 2027) && s.st !== 'pow';
+    const sh = !e.hid || (SW.act === 2027 && VW.m === 1 && swPeek(e)); e.ch.root.visible = sh || !!e.disg; if (e.ch.holder) e.ch.holder.visible = (sh || !!e.disg) && s.st !== 'pow'; // 몸이 안 보이면 총도 안 보이게
   }
   for (const c of SW.civs) { if (c.removed) continue; if (!NET.guest) swCivTick(c, dt); if (c.ch) c.ch.root.visible = !c.hid; }
   if (GXA[SW.act] && !window.__noENX) enxTick(dt);
