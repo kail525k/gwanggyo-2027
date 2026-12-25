@@ -16129,7 +16129,7 @@ function frame(man) {
   updateGhost(); updateAimFx();
   if (G.state === 'play' || G.state === 'pause' || G.state === 'menu' || G.state === 'story') { updateLabels(); placeLootLabels(); drawRadar(); drawEdge(); } else ex.clearRect(0, 0, edge.width, edge.height);
   if (MAP3.on) { m3Frame(raw); return; }
-  if (window.__noRender || WR.hold) return; dqTick(); lbTick(1 / 60); if (DQ.shEvery > 1 && G.frame % DQ.shEvery === 0) renderer.shadowMap.needsUpdate = true; artTick(1 / 60); lensRender(); gqBegin(); try { if (THM.on && SW.on) thmRender(); else if (BLOOM.c) BLOOM.c.render(); else renderer.render(scene, camera); } finally { gqEnd(); progKeep(); }
+  if (window.__noRender || WR.hold || (PRO.on && PRO.ok)) return; dqTick(); lbTick(1 / 60); if (DQ.shEvery > 1 && G.frame % DQ.shEvery === 0) renderer.shadowMap.needsUpdate = true; artTick(1 / 60); lensRender(); gqBegin(); try { if (THM.on && SW.on) thmRender(); else if (BLOOM.c) BLOOM.c.render(); else renderer.render(scene, camera); } finally { gqEnd(); progKeep(); }
   if (SC.on) scRender();
 }
 
@@ -17071,7 +17071,7 @@ function warmTex() { // 장면에 있는 모든 그림(가까운 차의 자세�
 function ctyIntro() {
   wrWarm();
   vwSet(r27V()); const go = () => { banner('서울광장', '2027.6.24 21:02 · 세종대로에서 시청역 5번 출구까지 140m'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 시청 앞을 막고 있다. 5번 출구로 역에 들어가야 한다. 시민이 아직 남아 있으니 확인하고 쏴라.'); radio('알파 2', '앞에 버려진 차가 많습니다. 차 뒤로 붙어서 올라가시죠.'); };
-  if (PRO.skipAll || NET.on || R27.re) { R27.re = 0; wrThen(go); return; } const fl = () => wrThen(() => ctyFly(go)); if (CTY.saw) fl(); else { CTY.saw = 1; sbPrologue(fl); }
+  if (PRO.skipAll || NET.on || R27.re) { R27.re = 0; wrThen(go); return; } const fl = () => wrThen(() => ctyFly(go)); if (CTY.saw) fl(); else { CTY.saw = 1; proWait(() => sbPrologue(fl)); }
 }
 // ---- 하늘에서 내려오는 첫 장면: 남대문로 위 → 세종대로를 따라 → 분대 바로 뒤
 const CTY_K = [[[-168, 178, 452], [26, 6, -70]], [[-96, 118, 318], [26, 8, -70]], [[-44, 70, 212], [22, 10, -64]], [[-25, 34, 142], [6, 4, -10]]];
@@ -17361,7 +17361,7 @@ function alyNext() {
   d.innerHTML = r27Card('city', '2027년 6월 24일 밤 9시 2분', '서울광장', '골목을 빠져나오자 불타는 광장이 펼쳐진다.'); d.className = 'on'; const nar = narSay('밤 9시 2분, 서울광장. 골목을 빠져나오자 불타는 광장이 펼쳐진다.'); let gone = false; const go = () => { if (gone) return; gone = true; ALY.going = 0; const ns = NET.started; swExit(); SBMD.md = 'city'; CTY.saw = 1; R27.re = 0; NET.started = ns; if (NET.on) { NET.emap.clear(); NET.last = null; } swStart(2027); setTimeout(() => { d.className = 'off'; }, 900); }; d.onclick = go; setTimeout(go, nar ? 5200 : 2600);
 }
 function alyIntro() {
-  alyWarm(); vwSet(R27.vm || 1); const go = () => { banner('북창동 골목', '2027.6.24 20:20 · 네거리를 뚫고 서울광장으로'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 북창동 네거리를 막고 있다. 골목을 뚫고 서울광장으로 나가라. 가게 안에 시민이 숨어 있으니 확인하고 쏴라.'); radio('알파 2', '큰길은 저격수가 봅니다. 오른쪽 뒷골목으로 돌아갈 수도 있습니다.'); }, on = () => wrThen(go, '북창동 골목 준비 중'); if (PRO.skipAll || NET.on || R27.re || CTY.saw) { R27.re = 0; on(); } else { CTY.saw = 1; sbPrologue(on); }
+  alyWarm(); vwSet(R27.vm || 1); const go = () => { banner('북창동 골목', '2027.6.24 20:20 · 네거리를 뚫고 서울광장으로'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 북창동 네거리를 막고 있다. 골목을 뚫고 서울광장으로 나가라. 가게 안에 시민이 숨어 있으니 확인하고 쏴라.'); radio('알파 2', '큰길은 저격수가 봅니다. 오른쪽 뒷골목으로 돌아갈 수도 있습니다.'); }, on = () => wrThen(go, '북창동 골목 준비 중'); if (PRO.skipAll || NET.on || R27.re || CTY.saw) { R27.re = 0; on(); } else { CTY.saw = 1; proWait(() => sbPrologue(on)); }
 }
 function alyWarm() {
   if (window.__CAP || window.__noRender || ALY.warmed || !renderer.compileAsync) { alyEnv(); warmUp(); return; } ALY.warmed = 1; WR.hold = 1; WR.t0 = performance.now(); warmLoad(); try { DR.ct = 0; dChars(0); } catch (e) { softErr(e, 'dChars'); } const P2 = [], UP = Object.values(ALY.T), up = (f) => { const t = UP.pop(); if (!t || !SW.on) { f(); return; } try { renderer.initTexture(t); } catch (e) { /* 처음 볼 때 올라간다 */ } setTimeout(() => up(f), 8); }, env = () => { const t = envMapGet(); if (!t) return; for (const [m, k] of CTY.envM) if (!m.envMap) { m.envMap = t; m.envMapIntensity = k; m.needsUpdate = true; } };
@@ -18502,6 +18502,12 @@ function proVid(now) { // 제목 화면에서 미리 통째로 받아 두고(구
   if (now && !v.getAttribute('src')) v.src = F; return v;
 }
 if (!PRO.skipAll && !window.__CAP && !window.__noRender) window.addEventListener('load', () => setTimeout(() => { const c = navigator.connection; if (!(c && c.saveData)) proVid(); }, 2500));
+// 맵 준비(셰이더 · 그림 올리기)가 끝나고 화면이 매끄러워진 다음에 튼다 — 준비와 겹치면 영상이 0.2~0.6초씩 멈춘다
+function proWait(f) {
+  if (!WR.hold || window.__noRender) { f(); return; } const st = G.state, t0 = performance.now(), o = document.createElement('div'); G.state = 'cine'; o.id = 'wrWait'; o.innerHTML = '<b>작전 준비 중</b><i><s></s></i><small>처음 한 번만 걸려요</small>'; document.body.appendChild(o); let mx = 0, good = 0, p0 = t0, t1 = 0;
+  const go = () => { o.classList.add('off'); setTimeout(() => o.remove(), 420); if (!SW.on) return; if (G.state === 'cine') G.state = st === 'cine' ? 'play' : st; f(); };
+  const T = () => { const q = performance.now(), d = q - p0; p0 = q; if (!SW.on) { go(); return; } const L = renderer.info.programs || [], n = L.filter((x) => !x.isReady || x.isReady()).length; mx = Math.max(mx, L.length ? n / L.length : 0); o.querySelector('s').style.width = (mx * 100).toFixed(0) + '%'; if (!WR.hold) { t1 = t1 || q; good = d < 45 ? good + 1 : 0; } if (good >= 8 || (t1 && q - t1 > 2500) || q - t0 > 9000) { go(); return; } requestAnimationFrame(T); }; requestAnimationFrame(T);
+}
 const proHush = (on) => { window.__hush = on ? 1 : 0; try { if (AC) { if (on) AC.suspend(); else AC.resume(); } } catch (e) { /* 소리 장치 없음 */ } };
 function sbPrologue(done) {
   const v = proVid(1); if (!v || PRO.bad) { sbProPhoto(done); return; }
@@ -18510,8 +18516,8 @@ function sbPrologue(done) {
   const card = el.querySelector('.pcard'), bar = el.querySelector('.pbar i'), ld = el.querySelector('.pld'); bar.style.transition = 'none';
   const last = CTY.on ? 5 : ALY.on ? 6 : 5.5, stop = last === 5 ? PRO_T[5] : last === 6 ? PRO_T[6] : PRO_B; // 1막은 지도 위 비행 장면이, 3막은 광장까지만
   let seg = -1, sub = -1, end = false, t0 = performance.now(), ok = false, raf = 0;
-  const off = () => { end = true; cancelAnimationFrame(raf); v.pause(); };
-  const finish = () => { if (end) return; end = true; cancelAnimationFrame(raf); el.classList.add('out'); const g0 = v.volume; let k = 0; const f = setInterval(() => { v.volume = Math.max(0, g0 * (1 - ++k / 10)); if (k >= 10) { clearInterval(f); v.pause(); el.remove(); v.removeAttribute('src'); v.load(); PRO.v = null; if (PRO.url) URL.revokeObjectURL(PRO.url); } }, 60); proHush(false); PRO.on = false; G.state = 'play'; clock.getDelta(); done && done(); };
+  const off = () => { end = true; PRO.ok = 0; cancelAnimationFrame(raf); v.pause(); };
+  const finish = () => { if (end) return; end = true; cancelAnimationFrame(raf); el.classList.add('out'); const g0 = v.volume; let k = 0; const f = setInterval(() => { v.volume = Math.max(0, g0 * (1 - ++k / 10)); if (k >= 10) { clearInterval(f); v.pause(); el.remove(); v.removeAttribute('src'); v.load(); PRO.v = null; if (PRO.url) URL.revokeObjectURL(PRO.url); } }, 60); proHush(false); PRO.on = false; PRO.ok = 0; G.state = 'play'; clock.getDelta(); done && done(); };
   const draw = (i) => {
     seg = i; sub = -1; el.classList.toggle('wide', i >= 4);
     if (i < 4) { const c = PRO_CARDS[i], k = PRO_K[i].join('　·　') + '　·　'; card.innerHTML = '<div class="nch"><span>' + c.d + '</span>' + c.ch + '<i>LIVE</i></div><div class="nfk">게임 속 가상 뉴스</div><div class="nlo"><div class="nsu"></div><div class="nbar"><em>' + c.tag + '</em><b><span>' + c.h + '</span></b></div><div class="ntk"><span>' + k + k + k + k + '</span></div></div>'; } else if (i === 4) card.innerHTML = '<div class="vbig">한 달 뒤</div>';
@@ -18519,7 +18525,7 @@ function sbPrologue(done) {
   };
   const tick = () => {
     if (end) return; raf = requestAnimationFrame(tick); const t = v.currentTime, w = performance.now() - t0;
-    if (!ok) { if (t > 0.02) { ok = true; ld.classList.remove('on'); } else { ld.classList.toggle('on', w > 700); if (PRO.bad || w > 9000) { off(); PRO.v = null; el.remove(); proHush(false); sbProPhoto(done); return; } return; } }
+    if (!ok) { if (t > 0.02) { ok = true; PRO.ok = 1; ld.classList.remove('on'); } else { ld.classList.toggle('on', w > 700); if (PRO.bad || w > 9000) { off(); PRO.v = null; el.remove(); proHush(false); sbProPhoto(done); return; } return; } }
     if (v.ended || t >= stop - 0.04) { finish(); return; }
     const i = t >= PRO_B ? 6 : t >= PRO_T[5] ? 5 : t >= PRO_T[4] ? 4 : t >= PRO_T[3] ? 3 : t >= PRO_T[2] ? 2 : t >= PRO_T[1] ? 1 : 0; if (i !== seg) draw(i);
     if (i < 4) { const q = t - PRO_T[i], L = PRO_S[i], j = q >= L[1][0] ? 1 : q >= L[0][0] ? 0 : -1; if (j !== sub) { sub = j; const n = card.querySelector('.nsu'); if (n) n.textContent = j < 0 ? '' : L[j][1]; } }
