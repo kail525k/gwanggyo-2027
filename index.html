@@ -15093,7 +15093,7 @@ function dqApply() {
   if (ART.bloom) ART.bloom.enabled = lv < 4; if (BLOOM.c) { const n = lv >= 3 ? 0 : lv === 2 ? 2 : 4; for (const t of [BLOOM.c.renderTarget1, BLOOM.c.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); } }
   // 그림자를 아예 끄면 모든 재질을 다시 만들어 몇 초 멈춘다 → 끄지 않고, 낮은 단계에선 그림자 지도를 3장에 한 번만 다시 그린다
   DQ.shEvery = lv >= 3 ? 3 : 1; if (SW.on && SW.act === 2027) DQ.shEvery = Math.max(4, lv >= 3 ? 6 : 4); renderer.shadowMap.autoUpdate = DQ.shEvery === 1;
-  try { localStorage.setItem('uw_dq4', String(lv)); localStorage.removeItem('uw_dq3'); } catch (e) {}
+  try { localStorage.setItem('uw_dq4', String(Math.min(2, lv))); localStorage.removeItem('uw_dq3'); } catch (e) {}
 }
 function progKeep() { const L = renderer.info.programs; if (!L || L.length === progKeep.n && L[L.length - 1] === progKeep.p) return; for (const p of L) if (!p.a1k) { p.a1k = 1; p.usedTimes++; } progKeep.n = L.length; progKeep.p = L[L.length - 1]; }
 const GQ = { ext: null, q: null, on: false, n: 0 };
@@ -15104,8 +15104,11 @@ function dqTick() {
   if (DQ.key !== key) { DQ.key = key; DQ.w = Math.max(DQ.w, now + 5000); DQ.s.length = 0; DQ.acc = 0; DQ.bad = 0; } // 새 장면·새 시점은 준비하느라 잠깐 느리다: 그 순간으로 화질을 정하지 않는다
   if (G.state !== 'play' || d <= 0 || document.hidden || !document.hasFocus() || now < DQ.w || d > 220) return; // 다른 창을 쓰는 동안은 브라우저가 일부러 늦춘다: 그때 값으로 화질을 내리지 않는다
   DQ.s.push(d); DQ.acc += d; if (DQ.acc < 2000) return; const S = DQ.s.sort((a, b) => a - b), md = S[S.length >> 1], hi = S[Math.floor(S.length * 0.8)]; const miss = S.filter((v) => v > 25).length / S.length; DQ.s = []; DQ.acc = 0; DQ.md = md; DQ.miss = miss;
-  if (md > 23 || hi > 24.5 || miss > 0.06) { DQ.good = 0; if (DQ.lv < 4 && (DQ.lv < 2 || !GQ.ext || DQ.gn < 4 || DQ.gpu > 10) && (DQ.bad += md > 30 ? 2 : 1) >= 2) { DQ.fail[DQ.lv] = now + 9e4 * ++DQ.fn[DQ.lv]; DQ.lv++; DQ.bad = 0; DQ.gn = 0; dqApply(); DQ.w = now + 1500; } }
-  else { DQ.bad = 0; if (DQ.lv > 0 && md < 19 && miss < 0.012 && now > DQ.fail[DQ.lv - 1]) { if (++DQ.good >= 4) { DQ.lv--; DQ.good = 0; DQ.gn = 0; dqApply(); DQ.w = now + 1500; } } else DQ.good = 0; } // 60Hz 화면은 아무리 빨라도 16.7ms다: 꾸준히 60장이 나오면 한 단계씩 올려 본다(그래픽카드 시간은 한가하면 느긋하게 재져서 올릴지 말지의 근거로 쓰지 않는다). 올렸다가 떨어지면 내리고 1분 30초부터 점점 길게 쉰다
+  const slow = md > 23 || hi > 24.5 || miss > 0.06, up = (l) => { DQ.lv = l; DQ.good = DQ.bad = DQ.gn = 0; dqApply(); DQ.w = now + 1500; };
+  // 두 단계를 낮춰도 빨라지지 않으면 해상도 탓이 아니다(배터리 절전 · 다른 프로그램): 화질을 되돌리고 2분 동안 건드리지 않는다
+  if (DQ.pm && DQ.lv >= Math.min(4, DQ.pl + 2)) { const ok = md < DQ.pm * 0.85, l = DQ.pl; DQ.pm = 0; if (!ok) { DQ.hold = now + 12e4; up(l); return; } }
+  if (slow) { DQ.good = 0; if (DQ.lv < 4 && now > (DQ.hold || 0) && (DQ.bad += md > 30 ? 2 : 1) >= 2) { if (!DQ.pm) { DQ.pm = md; DQ.pl = DQ.lv; } DQ.fail[DQ.lv] = now + 9e4 * ++DQ.fn[DQ.lv]; up(DQ.lv + 1); } }
+  else { DQ.bad = 0; DQ.pm = 0; if (DQ.lv > 0 && md < 19 && miss < 0.012 && now > DQ.fail[DQ.lv - 1]) { if (++DQ.good >= 4) up(DQ.lv - 1); } else DQ.good = 0; } // 꾸준히 60장이 나오면 한 단계씩 올려 본다. 올렸다가 떨어지면 내리고 1분 30초부터 점점 길게 쉰다
 }
 const BLOOM = { c: null };
 if (!TOUCH) (async () => {
