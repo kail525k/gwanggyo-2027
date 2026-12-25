@@ -14870,7 +14870,7 @@ function hfxDmgDir(ax, az) {
 function gxBloodInit() {
   const geo = new THREE.PlaneGeometry(2, 2); geo.rotateX(-Math.PI / 2);
   const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: '#5a0a10', map: gxSplatTex(), alphaTest: 0.35, transparent: true, opacity: 0.86, depthWrite: false }), 600);
-  if (HFX.splatT) { m.material.map = HFX.splatT; m.material.color.set('#b8b0b0'); m.material.alphaTest = 0.12; }
+  if (HFX.splatT) { m.material.map = HFX.splatT; m.material.color.set(SW.act === 2027 ? '#7f7373' : '#b8b0b0'); m.material.alphaTest = 0.12; }
   m.count = 0; m.frustumCulled = false; m.renderOrder = 3; SW.g.add(m); GXS.blood = m; GXS.bi = 0; GXS.bn = 0; GXS.corpses = []; GXS.rub = [];
 }
 function gxSplat(x, z, r, yaw, len) {
@@ -17571,7 +17571,7 @@ function giMat(m) {
 }
 function giAll(o) { if (GI.ok) o.traverse((q) => { if (q.material) for (const m of Array.isArray(q.material) ? q.material : [q.material]) giMat(m); }); }
 // ---- 역 빛 상자: 형광등 · 안내판 · 불이 벽과 천장에서 튕긴 빛을 0.4m 칸마다 미리 계산해 둔 것(등 21개를 매 점마다 더하던 일을 대신한다)
-const STG = window.__STG = { p: null, ok: false, k: 2.4, sky: 0.20 };
+const STG = window.__STG = { p: null, ok: false, k: 2.4, sky: 0.20, fc: '#54504a', fn: 5, ff: 95 };
 const stgIn = () => STG.ok && SW.on && SW.act === 2027 && !CTY.on && !ALY.on;
 function stgLoad() {
   return STG.p || (STG.p = fetch('models/st_gi2.bin').then((r) => { if (!r.ok) throw new Error('st_gi'); return r.arrayBuffer(); }).then((b) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }).then((b) => { const j = { o: [-20.6, -34.2], n: [103, 157, 13], s: 0.4, m: 90, e: 0.3, y: [-2.4, 0.5, 0.3] }; if (b.byteLength !== 103 * 157 * 13 * 8) throw new Error('st_gi size'); GI.V.sta = { j, v: giVol(j, b) }; GI.ok = true; giChunk(); STG.ok = true; }).then(() => { for (const k of ['bench','esc','gate','hyd','shelf','train','vend']) sbModel(k); return Promise.all([plzLoad(), fetch('models/stp.json').then((r) => { if (!r.ok) throw new Error('stp'); return r.json(); }), fetch('models/stp.bin').then((r) => { if (!r.ok) throw new Error('stp'); return r.arrayBuffer(); }).then((b) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; })]); }).then(([, j, b]) => { STG.d = j; STG.b = b; }).catch((e) => { console.warn('st_gi', e); }).then(() => { if (stgIn() && SBH.on && SW.g) stgOn(); }));
@@ -17604,6 +17604,7 @@ function stgEnv() { // 대합실 한가운데서 둘레를 찍어 금속 · 돌 
 }
 function stgTick() {
   if (!stgIn()) return; if (STG.g !== SW.g) stgOn(); stgEnv(); CTY.t.value = G.t || 0; giFrame(); if (!BO.on) moon.intensity = 0;
+  if (scene.fog) { const q = VW.m === 1, b = BO.on; scene.fog.color.set(b ? '#07080b' : q ? STG.fc : '#0b0e13'); scene.fog.near = b ? 14 : q ? STG.fn : 30; scene.fog.far = b ? 62 : q ? STG.ff : 100; } // 불이 난 역: 멀수록 뿌연 연기
 }
 function giFrame() { const al = ALY.on && GI.V.aly, st = !al && !CTY.on && stgIn(), on = GI.ok && (CTY.on || al || st); if (on) giUse(al ? 'aly' : st ? 'sta' : 'city'); GI.u.k.value.set(on ? 1 : 0, al ? 1 : st ? 2 : 0, al ? 0.16 : st ? (BO.on ? 2.2 : STG.sky) : GI.sky, al ? 1.0 : st ? STG.k : GI.loc); if (st) GI.u.y.value.w = BO.on ? 0.012 : 1; if (!on) return; GLN.u.value = VW.m === 3 && !CTY.fly && G.state !== 'title' ? 0.16 : 0.42; const t = CTY.t.value; GI.u.fl.value = 0.86 + 0.13 * Math.sin(t * 9.1) * Math.sin(t * 5.3 + 1.0) + 0.09 * Math.sin(t * 17.7 + 2.0) * Math.sin(t * 13.1); }
 GI.sky = 0.66; GI.loc = 1.6;
