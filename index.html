@@ -2266,6 +2266,7 @@ function kill(a, by) {
     if (fell) { setTimeout(() => { ARENA.fallStart = performance.now(); radio('알파2', '전기톱 들어갑니다! 나무 넘어갑니다!'); banner('미루나무 제거', '폴 버니언 작전 완료'); G.shake = Math.max(G.shake, 0.5); }, 700); }
     setTimeout(() => endGame(true), fell ? 4200 : 2200);
   } else if (Math.random() < (a.grunt ? 0.07 : 0.14) * (D.on ? 0.35 : 1)) {
+    if (sb27) { const m = medPouch(); m.position.set(a.x + rand(-0.35, 0.35), sbH(a.x, a.z) + 0.012, a.z + rand(-0.35, 0.35)); m.rotation.y = rand(0, TAU); scene.add(m); G.meds.push({ m, x: a.x, z: a.z, t: 0, st: 1 }); return; }
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.5), new THREE.MeshStandardMaterial({ color: '#e8f5ea', emissive: '#2fae5c', emissiveIntensity: 0.8 }));
     m.position.set(a.x, 0.3, a.z); scene.add(m); G.meds.push({ m, x: a.x, z: a.z, t: 0 });
   }
@@ -2698,6 +2699,11 @@ function rollGrade(src) {
   let r = Math.random(), acc = 0; for (let i = 0; i < 6; i++) { acc += t[i]; if (r < acc) return i; } return 5;
 }
 function rollItem(src) { const g = rollGrade(src); return makeItem(pick(['weapon', 'armor', 'helmet', 'gadget']), g, DIFF[R.diff].il + rand(0, 12) + g * 5 + Math.max(0, D.on ? Math.floor(D.wave / 2) : M.step) * 2); }
+// 바닥에 떨어진 군용 구급낭(빛나는 초록 상자 대신): 국방색 천 주머니 + 흰 바탕 붉은 십자 + 덮개 끈
+function medPouch() {
+  const K = medPouch; if (!K.m) { const fab = (cross) => canvasTex(128, 96, (c, W, H) => { c.fillStyle = '#4b5138'; c.fillRect(0, 0, W, H); for (let i = 0; i < 900; i++) { c.fillStyle = Math.random() < 0.5 ? 'rgba(20,22,14,.16)' : 'rgba(170,170,130,.10)'; c.fillRect(Math.random() * W, Math.random() * H, 2, 1); } c.strokeStyle = 'rgba(18,20,12,.8)'; c.lineWidth = 2; c.strokeRect(5, 5, W - 10, H - 10); if (cross) { c.fillStyle = '#d9d6cb'; c.fillRect(W / 2 - 25, H / 2 - 25, 50, 50); c.fillStyle = '#a92a22'; c.fillRect(W / 2 - 6, H / 2 - 18, 12, 36); c.fillRect(W / 2 - 18, H / 2 - 6, 36, 12); c.fillStyle = 'rgba(60,50,34,.22)'; for (let i = 0; i < 60; i++) c.fillRect(W / 2 - 25 + Math.random() * 50, H / 2 - 25 + Math.random() * 50, 3, 2); } }); const s = new THREE.MeshStandardMaterial({ map: fab(0), roughness: 0.95 }), t = new THREE.MeshStandardMaterial({ map: fab(1), roughness: 0.92, emissive: '#ffffff', emissiveIntensity: 0.10 }); t.emissiveMap = t.map; K.m = [s, s, t, s, t, s]; K.b = new THREE.MeshStandardMaterial({ color: '#23261c', roughness: 0.8 }); K.g = new THREE.BoxGeometry(0.30, 0.12, 0.22, 4, 2, 3); const p = K.g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / 0.15, y = p.getY(i) / 0.06, z = p.getZ(i) / 0.11, k = 1 - 0.10 * Math.max(0, Math.abs(x) + Math.abs(y) + Math.abs(z) - 1.6); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k + (y > 0.5 ? 0.012 * (1 - x * x) : 0), p.getZ(i) * k); } K.g.computeVertexNormals(); }
+  const g = new THREE.Group(), a = new THREE.Mesh(K.g, K.m), b = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.128, 0.232), K.b), c = b.clone(); a.position.y = 0.06; b.position.set(-0.105, 0.062, 0); c.position.set(0.105, 0.062, 0); g.add(a, b, c); g.scale.setScalar(1.15); if (GI.ok) giAll(g); return g;
+}
 function lootMat() { return lootMat.m || (lootMat.m = [new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.45, map: canvasTex(256, 128, (c) => { c.fillStyle = '#4a4f36'; c.fillRect(0, 0, 256, 128); for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '20,20,14' : '150,146,118'},${Math.random() * 0.16})`; c.fillRect(Math.random() * 256, Math.random() * 128, 1 + Math.random() * 9, 1 + Math.random() * 2); } c.fillStyle = 'rgba(226,214,150,.82)'; c.font = '700 21px sans-serif'; c.fillText('탄약 5.56MM', 18, 56); c.font = '600 13px sans-serif'; c.fillText('200발 · 연결탄', 18, 78); }) }), new THREE.MeshStandardMaterial({ color: '#33372a', roughness: 0.5, metalness: 0.55 })]); }
 function dropLoot(x, z, src) {
   const it = rollItem(src), col = GRADES[it.grade].c;
@@ -4163,8 +4169,9 @@ function defResultHTML(win, why, rew, unlock) {
 
 // ================= 실감 연출: 연기, 충격파, 먼지, 총구 화염
 const puffGeo = new THREE.SphereGeometry(0.5, 10, 8), ringGeo = new THREE.RingGeometry(0.85, 1, 40);
+const soft27 = () => SW.on && SW.act === 2027; // 2027: 하얀 공 모양 대신 부드러운 먼지 그림
 function smoke(x, z, r, n, col) {
-  if (G.fx.length > 520) return;
+  if (G.fx.length > 520) return; if (soft27()) { const y = sbH(x, z); for (let i = 0; i < Math.min(n, 5); i++) puff(x + rand(-r, r) * 0.4, y + rand(0.4, 1), z + rand(-r, r) * 0.4, r * rand(0.5, 0.8), rand(1, 1.7), rand(-0.3, 0.3), rand(0.5, 1.1), rand(-0.3, 0.3), 0.2, '#8d867c'); return; }
   for (let i = 0; i < n; i++) {
     const m = new THREE.Mesh(puffGeo, new THREE.MeshBasicMaterial({ color: col || '#6a6e78', transparent: true, opacity: 0.3, depthWrite: false }));
     m.position.set(x + rand(-r, r) * 0.4, 0.6 + rand(0, 0.6), z + rand(-r, r) * 0.4); m.scale.setScalar(r * 0.35); scene.add(m);
@@ -4172,7 +4179,7 @@ function smoke(x, z, r, n, col) {
   }
 }
 function dust(x, z, s) {
-  if (G.fx.length > 520) return;
+  if (G.fx.length > 520) return; if (soft27()) { puff(x, sbH(x, z) + 0.10, z, 0.28 * (s || 1), 0.65, rand(-0.25, 0.25), 0.22, rand(-0.25, 0.25), 0.13, '#a89f90'); return; }
   const m = new THREE.Mesh(puffGeo, new THREE.MeshBasicMaterial({ color: '#dfe5f0', transparent: true, opacity: 0.45, depthWrite: false }));
   m.position.set(x, 0.35, z); m.scale.setScalar(0.15 * (s || 1)); scene.add(m);
   G.fx.push({ m, t: 0, dur: 0.45, puff: true, s0: 0.15 * (s || 1), s1: 0.75 * (s || 1), vy: 0.8, a0: 0.45 });
@@ -15017,10 +15024,10 @@ function footTick() {
 }
 const PF = { list: [], tex: null };
 function pfTex() { return PF.tex || (PF.tex = canvasTex(64, 64, (x, w, h) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(0.5, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); })); }
-function puff(x, y, z, s, life, vx, vy, vz, op) {
+function puff(x, y, z, s, life, vx, vy, vz, op, col) {
   let p = PF.list.find((q) => q.t <= 0);
   if (!p) { if (PF.list.length >= 60) return; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pfTex(), transparent: true, depthWrite: false, color: '#e8eef8' })); scene.add(sp); p = { sp, t: 0 }; PF.list.push(p); }
-  p.sp.visible = true; p.sp.position.set(x, y, z); p.s0 = s; p.t = p.life = life; p.v = [vx, vy, vz]; p.op = op; p.sp.material.opacity = op; p.sp.scale.setScalar(s);
+  p.sp.visible = true; p.sp.position.set(x, y, z); p.s0 = s; p.t = p.life = life; p.v = [vx, vy, vz]; p.op = op; p.sp.material.color.set(col || '#e8eef8'); p.sp.material.opacity = op; p.sp.scale.setScalar(s);
 }
 function puffTick(dt) {
   for (const p of PF.list) {
@@ -16128,7 +16135,7 @@ function tick(dt) { G.frame = (G.frame || 0) + 1;
   }
   G.actors = G.actors.filter((a) => !a.removed);
   updateBullets(dt); hfxTick(dt); updateNades(dt); updateTeles(dt); updateFx(dt); updateFlare(dt); updateRadio(dt); fmineTick(dt); ch5Tick(dt); m7Tick(dt); m8Tick(dt); m9Tick(dt); m10Tick(dt); m11Tick(dt); if (D.on) updateDefense(dt); else if (SW.on) swTick(dt); else updateMission(dt); updateZones(dt); smokeTick(dt); xfxTick(dt); flTick(dt); updateLoot(dt);
-  for (const m of G.meds) { m.t += dt; m.m.rotation.y += dt * 2; m.m.position.y = 0.35 + Math.sin(m.t * 3) * 0.08; if (D.on && m.t > 30) { m.dead = true; scene.remove(m.m); } }
+  for (const m of G.meds) { m.t += dt; if (m.st) continue; m.m.rotation.y += dt * 2; m.m.position.y = 0.35 + Math.sin(m.t * 3) * 0.08; if (D.on && m.t > 30) { m.dead = true; scene.remove(m.m); } }
   if (D.on) { G.meds = G.meds.filter((m) => !m.dead); for (const d of G.decals) { d.userData.t = (d.userData.t || 0) + dt; if (d.userData.t > 22) d.material.opacity = Math.max(0, 0.7 * (1 - (d.userData.t - 22) / 6)); if (d.userData.t > 28) { scene.remove(d); d.userData.gone = true; } } G.decals = G.decals.filter((d) => !d.userData.gone); }
 }
 const clock = new THREE.Clock();
@@ -16698,7 +16705,7 @@ function dEnvApply() { if (DR.envOn || !DR.env.length || !envMapGet()) return; D
 const FSH = { m: null };
 function footSh() {
   const on = VW.m === 1 && (ALY.on || STG.g === SW.g && STG.ok && !CTY.on); if (!on) { if (FSH.m) FSH.m.visible = false; return; }
-  if (!FSH.m) { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); FSH.m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, fog: false, alphaMap: canvasTex(64, 64, (c, W) => { c.fillStyle = '#000'; c.fillRect(0, 0, W, W); const r = c.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); r.addColorStop(0, 'rgb(158,158,158)'); r.addColorStop(0.35, 'rgb(104,104,104)'); r.addColorStop(0.7, 'rgb(34,34,34)'); r.addColorStop(1, 'rgb(0,0,0)'); c.fillStyle = r; c.fillRect(0, 0, W, W); }) }), 40); FSH.m.frustumCulled = false; FSH.m.renderOrder = 1; FSH.o = new THREE.Object3D(); }
+  if (!FSH.m) { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); FSH.m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, fog: false, alphaMap: canvasTex(64, 64, (c, W) => { c.fillStyle = '#000'; c.fillRect(0, 0, W, W); const r = c.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); r.addColorStop(0, 'rgb(214,214,214)'); r.addColorStop(0.3, 'rgb(176,176,176)'); r.addColorStop(0.65, 'rgb(84,84,84)'); r.addColorStop(1, 'rgb(0,0,0)'); c.fillStyle = r; c.fillRect(0, 0, W, W); }) }), 40); FSH.m.frustumCulled = false; FSH.m.renderOrder = 1; FSH.o = new THREE.Object3D(); }
   if (FSH.m.parent !== scene) scene.add(FSH.m); FSH.m.visible = true; let n = 0; const o = FSH.o;
   for (const a of G.actors) { if (n >= 40) break; const r = a.ch && a.ch.root; if (!r || a.removed || !r.visible && a !== P.a) continue; const L = a.alive ? 1 : 1.7; o.position.set(a.x, r.position.y + 0.015, a.z); o.rotation.y = a.yaw || 0; o.scale.set(1.05 * (a.alive ? 1 : 1.25), 1, 1.05 * L); o.updateMatrix(); FSH.m.setMatrixAt(n++, o.matrix); }
   FSH.m.count = n; FSH.m.instanceMatrix.needsUpdate = true;
