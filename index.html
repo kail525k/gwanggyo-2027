@@ -7323,7 +7323,7 @@ function wsTick(a, aimYaw, dt, lockMove) {
   if (fpH) fpShot(a, i, FW, (od ? 1.2 : 1) * (SC.on && i === 3 ? 1.15 : 1)); else for (let k = 0; k < n; k++) fire(a, aimYaw + (FW ? rand(-0.012, 0.012) : rand(-sp, sp)), { spd: FW ? 110 : D0.spd || (W.model === 'sniper' ? 90 : 64), range: FW ? 60 : W.range * GM.range, dmg: (FW ? FW.dmg : W.dmg) * (od ? 1.2 : 1), pierce: W.pierce || 1, stag: D0.pellets ? 4 : 2, long: W.model === 'sniper', snipe: W.model === 'sniper', scoped: SC.on });
   wsNoise((i === 3 && !(i === 3 && GSM.w.k1.muzzle === 'sil') ? D0.noise : D0.noise) * GM.noise);
   GXS.t = 0;
-  if (D0.sil || (gsKeyOf(i) === 'k1' && GSM.w.k1.muzzle === 'sil')) { if (!gxPlay('sup', 0.9, 0.95 + Math.random() * 0.1, 0.08)) { noise(0.05, 0.06, 2800, 'bandpass'); tone(240, 0.04, 'triangle', 0.025, 110); } }
+  if (D0.sil || (gsKeyOf(i) === 'k1' && GSM.w.k1.muzzle === 'sil')) { if (SW.act === 2027 && gxVar('gun')) fpsSupSnd(W.model === 'sniper'); else if (!gxPlay('sup', 0.9, 0.95 + Math.random() * 0.1, 0.08)) { noise(0.05, 0.06, 2800, 'bandpass'); tone(240, 0.04, 'triangle', 0.025, 110); } }
   else if (D0.pellets) { if (GXB.buf.sniper && gxPlay('sniper', 0.9, 1.28 + Math.random() * 0.08, 0.15)) noise(0.12, 0.1, 1500, 'highpass'); else { SFX.boom(0.12); noise(0.2, 0.15, 1500, 'highpass'); } }
   else W.model === 'sniper' ? SFX.snipe() : SFX.shot();
   if (D0.scope) { tone(150, 0.08, 'sine', 0.06, 70); if (SC.on) { G.shake = Math.max(G.shake, 0.03); scShot(); } }
@@ -7347,6 +7347,11 @@ const FPS_W = {
   k14: { dmg: 260, rate: 2.2, head: 2, leg: 1, r0: 200, r1: 400, far: 1, rel: 1.6, kick: 1, pierce: 2 }
 };
 function fpsOn() { return !!(SW.on && SW.act === 2027 && SBH.on); }
+// 소음기 총소리(2027): 저격총은 묵직한 '퍽' + 메아리 + 노리쇠, 소음기 단 K1A는 짧고 눌린 소리
+function fpsSupSnd(snipe) {
+  const r = () => 0.97 + Math.random() * 0.06; if (!snipe) { gxPlayV('gun', 0.46, 1.2 * r(), 0.05); gxPlayV('slap', 0.6, 1.08 * r(), 0.05); return; }
+  gxPlayV('gun', 0.95, 0.72 * r(), 0.25); gxPlayV('slap', 0.75, 0.78 * r(), 0.1); gxPlayV('far', 0.55, 0.85 * r(), 0.4, 0.06); try { sOsc(AC.currentTime + 0.003, 0.24, 0.30, 'sine', 88, 32, 0.15); } catch (e) { /* 소리 장치 없음 */ } if (rl('fpBolt', 380)) gxPlay('bolt', 0.42, r(), 0.04, 0.22);
+}
 function fpsW(i) { return FPS_W[gsKeyOf(i)]; }
 function gxA() { return !!(SW.on && (GXA[SW.act] || SW.act === 2027)); }
 canvas.addEventListener('mousedown', (e) => { if (e.button === 0 && G.state === 'play') { FPS.q = 1; FPS.qt = performance.now(); } });
@@ -14485,7 +14490,7 @@ function gxAudioInit() {
   } catch (e) { GXS.room = null; GXS.echo = null; }
 }
 function gxOut(g, send) {
-  const a = AC, on = SW.on && GXA[SW.act], live = on && performance.now() - GXS.t < 40;
+  const a = AC, on = gxA(), live = on && performance.now() - GXS.t < 40;
   let node = g;
   if (live && (GXS.pan || GXS.att < 1 || GXS.occ)) {
     if (GXS.occ) { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700; node.connect(f); node = f; }
@@ -14499,9 +14504,9 @@ function gxOut(g, send) {
   if (on && GXS.echo && send >= 0.25) { const eg = a.createGain(); eg.gain.value = send * 0.55; node.connect(eg); eg.connect(GXS.echo); }
 }
 function gxSndAt(x, z) {
-  const p = P.a; if (!p || !(SW.on && GXA[SW.act])) return;
+  const p = P.a; if (!p || !gxA()) return;
   const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
-  GXS.dist = d; GXS.pan = clamp(dx / 13, -0.88, 0.88); GXS.att = clamp(1.12 - d / 27, 0.22, 1); GXS.occ = d > 4 && blocked(p.x, p.z, x, z); GXS.t = performance.now();
+  GXS.dist = d; GXS.pan = fpsOn() ? clamp((dz * Math.sin(VW.yaw) - dx * Math.cos(VW.yaw)) / Math.max(d, 1.5), -1, 1) * 0.8 : clamp(dx / 13, -0.88, 0.88); GXS.att = clamp(1.12 - d / 27, 0.22, 1); GXS.occ = d > 4 && blocked(p.x, p.z, x, z); GXS.t = performance.now();
 }
 function gxInside(x, z) { for (const B of SW.blds) if (x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1) return true; return false; }
 // 바퀴 자국: 진한 두 줄 홈 + 가장자리 눈 무더기 느낌의 캔버스 무늬를 곡선을 따라 이어 붙인다
@@ -14666,7 +14671,7 @@ function gxVar(base) {
 function gxPlayV(base, vol, rate, send, delay) { const k = gxVar(base); return k ? gxPlay(k, vol, rate, send, delay) : false; }
 function gxDuck(depth, hold) { if (!SND.duck || !AC) return; const g = SND.duck.gain, t = AC.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(depth, t + 0.02); g.setValueAtTime(depth, t + hold); g.linearRampToValueAtTime(1, t + hold + 0.6); }
 function gxPlay(k, vol, rate, send, delay) {
-  const b = GXB.buf[k]; if (!b || !sndInit() || !(SW.on && GXA[SW.act])) return false;
+  const b = GXB.buf[k]; if (!b || !sndInit() || !gxA()) return false; // 2027도 녹음 소리를 쓴다(예전 조건이 막아 총소리가 통째로 안 났다)
   try { const s = AC.createBufferSource(); s.buffer = b; s.playbackRate.value = rate || 1; const g = AC.createGain(); g.gain.value = vol == null ? 0.8 : vol; s.connect(g); gxOut(g, send || 0); s.start(AC.currentTime + (delay || 0), GXB.off[k] || 0); } catch (e) { return false; }
   return true;
 }
