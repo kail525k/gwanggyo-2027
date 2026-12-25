@@ -7363,7 +7363,7 @@ function fpsWall(o, d, maxT) {
   }
   if (d.y < -1e-4) { // 바닥 (역은 층 높이가 다르다)
     if (CTY.on || ALY.on) { const g = (0.01 - o.y) / d.y; if (g > 0 && g < t) { t = g; ax = 2; hb = null; } }
-    else for (let s = 0.4; s < Math.min(t, 90); s += 0.4) { const x = o.x + d.x * s, z = o.z + d.z * s, y = o.y + d.y * s, g = sbH(x, z); if (y < g) { t = s - 0.4 * (g - y) / Math.max(1e-3, -d.y * 0.4 + 1e-3); ax = 2; hb = null; break; } } }
+    else for (let s = 0.4; s < Math.min(t, 90); s += 0.4) { const x = o.x + d.x * s, z = o.z + d.z * s, y = o.y + d.y * s, g = sbH(x, z); if (y < g - 0.2) { t = s - 0.4 * (g - y) / Math.max(1e-3, -d.y * 0.4 + 1e-3); ax = 2; hb = null; break; } } }
   return { t, b: hb, ax, any: t < maxT };
 }
 const _fpo = new THREE.Vector3(), _fpd = new THREE.Vector3(), _fpm = new THREE.Vector3();
