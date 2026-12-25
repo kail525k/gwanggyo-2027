@@ -17660,7 +17660,7 @@ function wrWarm() {
   if (window.__CAP || window.__noRender || WR.warmed || !renderer.compileAsync) { wrEnv(); warmUp(); return; } WR.warmed = 1; WR.hold = 1; WR.t0 = performance.now(); warmLoad(); try { DR.ct = 0; dChars(0); } catch (e) { softErr(e, 'dChars'); } const P = [];
   const env = () => { const t = envMapGet(); if (!t) return; for (const m of WR.gm) if (!m.envMap) { m.envMap = t; m.needsUpdate = true; } if (!CTY.envOk) { CTY.envOk = 1; for (const [m, k] of CTY.envM) { m.envMap = t; m.envMapIntensity = k; m.needsUpdate = true; } } };
   const L = [() => wrEnv(), () => warmView(), () => { warmTex(); WR.hold = 0; WR.t3 = performance.now(); DQ.w = WR.t3 + 3000; }], nx = () => { const f = L.shift(); if (!f) return; try { f(); } catch (e) { softErr(e, 'wrWarm'); WR.hold = 0; } setTimeout(nx, 60); }, fin = () => { WR.t2 = performance.now(); nx(); };
-  const go2 = () => { if (!SW.on) { WR.hold = 0; WR.warmed = 0; return; } const rdy = FPA.root && FPW.m.rifle && (!FR.p || FR.root || FR.fail); if (!rdy && !FPA.fail && performance.now() - WR.t0 < 9000) { setTimeout(go2, 60); return; } env(); warmView(P); Promise.all(P).then(fin, fin); };
+  const go2 = () => { if (!SW.on) { WR.hold = 0; WR.warmed = 0; return; } const rdy = SW.act === 2027 && !FR.fail ? FR.root : FPA.root && FPW.m.rifle; if (!rdy && !FPA.fail && performance.now() - WR.t0 < 9000) { setTimeout(go2, 60); return; } env(); warmView(P); Promise.all(P).then(fin, fin); };
   setTimeout(() => { env(); warmView(P); WR.t1 = performance.now(); warmTex(); go2(); }, 30); setTimeout(() => { if (WR.hold) { WR.hold = 0; } }, 60000);
 }
 // 준비가 덜 끝났으면 기다렸다가 시작한다(그동안 전투 시간은 흐르지 않는다)
