@@ -14682,7 +14682,7 @@ function gsDrum(n) { if (!sndInit()) return; const t = AC.currentTime + 0.02; fo
 // ---- 광복전선 · 타격 연출: 핏자국 · 쓰러짐(래그돌풍) · 시신 유지 + 녹음 효과음 재생
 const GXB = { buf: {}, off: {}, loading: false }; window.__GXB = GXB;
 function gxSndLoad() {
-  if (SW.on && SW.act === 2027) { if (!GXB.l27 && sndInit()) { GXB.l27 = 1; gxSndPack('snd/fps.json'); } return; }
+  if (SW.on && SW.act === 2027) { if (!GXB.l27 && sndInit()) { GXB.l27 = 1; gxSndPack('snd/fps.json'); gxSndPack('snd/aly_snd.json'); } return; }
   if (GXB.loading || !sndInit()) return; GXB.loading = true;
   gxSndPack('snd/gs_sounds2.json'); gxSndPack('snd/gs_sounds3.json'); gxSndPack('snd/aly_snd.json'); // 3차: 실제 총성 녹음 느낌(근거리 소총·권총·원거리 메아리) // ElevenLabs로 새로 만든 2차 효과음(종류별 여러 버전). 없으면 1차 소리만 쓴다
   fetch('snd/gs_sounds.json').then((r) => (r.ok ? r.json() : null)).then((j) => {
