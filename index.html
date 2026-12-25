@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>AGENT ONE — 시청역 인질극</title>
 <meta name="description" content="AGENT ONE. 서울 2027, 경찰특공대원이 되어 서울광장을 뚫고 정전된 시청역에서 인질을 구하는 웹 FPS 체험판">
@@ -18877,7 +18878,7 @@ function titleHTML(loading) {
 
 // ── 서울 2027 첫 화면: 모드 카드 3개 · 협동 한 줄 · 작전 요약 · 키보드/마우스 그림 · 접는 설정 ──
 const K27 = { mv: ['#4fa3ff', '이동'], wp: ['#ff6a55', '사격·무기'], eq: ['#ffc14d', '장비'], sq: ['#3fd16a', '분대 지휘'], vw: ['#b69cff', '시점'] };
-const K27MAP = { W: ['mv', '앞'], A: ['mv', '왼'], S: ['mv', '뒤'], D: ['mv', '오른'], Shift: ['mv', '달리기'], Space: ['mv', '점프'], C: ['mv', '숙이기'],
+const K27MAP = { W: ['mv', '앞'], A: ['mv', '왼'], S: ['mv', '뒤'], D: ['mv', '오른'], Shift: ['mv', '달리기'], Space: ['mv', '점프'], C: ['mv', '숙이기'], 5: ['eq', '드론'], 6: ['eq', '박격포'], 7: ['eq', '헬기'],
   1: ['wp', '무기1'], 2: ['wp', '무기2'], 3: ['wp', '무기3'], 4: ['wp', '무기4'], R: ['wp', '재장전'], U: ['wp', '살펴보기'], V: ['wp', '개머리판'], Q: ['wp', '수류탄'], Z: ['wp', 'RPG'], F: ['wp', '연막탄'],
   T: ['eq', '열화상'], L: ['eq', '손전등'], E: ['eq', '사다리'], G: ['eq', '사용'],
   B: ['sq', '따라와'], H: ['sq', '사수'], N: ['sq', '저기로'], Y: ['sq', '측면'], X: ['sq', '저격'],
@@ -18922,7 +18923,7 @@ function t27HTML(acts, loading) {
     '<div class="btns t27m">' + card(' id="swGo"', loading ? '불러오는 중…' : '작전 개시', '골목 → 광장 → 역', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 21V9l6-3v15M9 21V3l7 4v14M16 21V11l5 2v8M2 21h20M12 9v0M12 13v0M12 17v0"/></svg>') + card(' data-sbmd="city"', '서울광장부터', R.ck27 === 'city' ? '이어서 하기' : '2막 · 광장 돌파', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 21V4h6v17M15 21V8h6v13M9 7h6M9 10h6M2 21h20M5.500 8v0M5.500 12v0M18 12v0M18 16v0"/></svg>') + card(' data-sbmd="story"', '시청역부터', R.ck27 === 'story' ? '이어서 하기' : '3막 · 인질 구출', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 3h12v13H6zM6 10h12M9 13.2v0M15 13.2v0M8 16l-3 5M16 16l3 5M7 19h10"/></svg>') + card(' data-sbmd="tdm"', '팀 데스매치', '먼저 30킬 · 6분', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 20v-3l2-2.5h7l2 2.5v3M16 5.3a3 3 0 0 1 0 5.4M17.5 14.5h2l2 2.5v3"/></svg>') + card(' data-sbmd="gf"', '2대2 건파이트', '40초 · 먼저 4승', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h7v12H3zM14 6h7v12h-7zM12 3v18"/></svg>') + '<span id="load"></span></div>' +
     '<div class="t27row"><div class="box" id="netBox"></div><div class="t27gg"><button class="btn t27g" id="gsBtn"' + dis + '>무기고</button><button class="btn t27g" id="m3Btn">3D 지도</button></div></div>' +
     '<div class="t27grid"><div class="box t27b"><h3>작전 한눈에</h3><ol class="t27o">' +
-    '<li><b>1막</b><span>북창동 골목 · 계단과 가게에서 튀어나오는 적</span></li><li><b>2막</b><span>서울광장 · 세종대로에서 5번 출구까지 돌파</span></li><li><b>3막</b><span>시청역 · 정전 속 인질 구출 · <kbd>L</kbd> 손전등 · <kbd>T</kbd> 열화상</span></li><li><b>인질</b><span>구출이 먼저 · 주동자는 2분 30초 안에</span></li><li><b>거점</b><span>A~D 점령 시 탄약·체력·RPG 보급</span></li><li><b>재도전</b><span>쓰러져도 그 구간부터 다시</span></li></ol>' +
+    '<li><b>1막</b><span>북창동 골목 · 계단과 가게에서 튀어나오는 적</span></li><li><b>2막</b><span>서울광장 · 낙하산 강하를 막고 5번 출구까지 돌파</span></li><li><b>3막</b><span>시청역 · 정전 속 인질 구출 · <kbd>L</kbd> 손전등 · <kbd>T</kbd> 열화상</span></li><li><b>인질</b><span>구출이 먼저 · 주동자는 2분 30초 안에</span></li><li><b>거점</b><span>A~D 점령 시 탄약·체력·RPG 보급</span></li><li><b>지원</b><span>처치할수록 드론 <kbd>5</kbd> · 박격포 <kbd>6</kbd> · 헬기 <kbd>7</kbd></span></li><li><b>재도전</b><span>쓰러져도 그 구간부터 다시</span></li></ol>' +
     '<details class="t27d"><summary>자세한 규칙</summary>' + (SW_DEF[2027].brief || '') + '</details></div>' +
     '<div class="box t27k"><h3>조작</h3><div class="t27kb">' + t27Keys() + t27Mouse() + '</div><div class="t27leg">' + leg + '</div></div></div>' +
     (TOUCH ? '<p class="tonly">📱 왼쪽 스틱 이동 · 오른쪽 큰 버튼 사격 · 가로 화면</p>' : '') +
