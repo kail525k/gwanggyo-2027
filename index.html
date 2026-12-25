@@ -17544,7 +17544,7 @@ function lndLoad() {
 function giChunk() {
   if (GI.ch) return; GI.ch = 1; const C = THREE.ShaderChunk, k = 'lights_fragment_begin', a = '#if defined( RE_IndirectSpecular )\n\tvec3 radiance = vec3( 0.0 );', s = C[k]; if (!s.includes(a)) { GI.ok = false; return; }
   C[k] = s.replace(a, `#if defined( GI27 ) && defined( RE_IndirectDiffuse )\n if (uGi.x > 0.5) { vec3 giP = cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, giN = normalize((vec4(geometryNormal, 0.0) * viewMatrix).xyz); vec4 giE = gi27(giP, giN); irradiance = irradiance * giE.a * uGi.z + giE.rgb * uGi.w; gGiE = giE.rgb * uGi.w; }\n#endif\n` + a);
-  C.lights_fragment_maps += '\n#if defined( GI27 ) && defined( RE_IndirectSpecular ) && defined( RE_IndirectDiffuse ) && defined( STANDARD )\n if (uGi.x > 0.5 && uGi.y > 1.5) { float gk = dot(gGiE, vec3(0.3, 0.6, 0.1)); iblIrradiance *= uGi.z * 0.5; radiance *= clamp(gk * 1.1, 0.04, 1.5); }\n#endif\n'; // 역: 비치는 빛도 그 자리의 밝기를 따라간다
+  C.lights_fragment_maps += '\n#if defined( GI27 ) && defined( RE_IndirectSpecular ) && defined( RE_IndirectDiffuse ) && defined( STANDARD )\n if (uGi.x > 0.5 && uGi.y > 1.5) { float gk = dot(gGiE, vec3(0.3, 0.6, 0.1)); iblIrradiance *= min(uGi.z, 0.25) * 0.5; radiance *= clamp(gk * 1.1, 0.04, 1.5); }\n#endif\n'; // 역: 비치는 빛도 그 자리의 밝기를 따라간다
 }
 function giDecl() {
   return `#define GI27\nprecision highp sampler3D;\nuniform sampler3D tGi; uniform sampler2D tGg; uniform vec4 uGi, uGo, uGs, uGq, uGy; uniform float uGf; vec3 gGiE = vec3(0.0);
@@ -17594,7 +17594,7 @@ function stgEnv() { // 대합실 한가운데서 둘레를 찍어 금속 · 돌 
 function stgTick() {
   if (!stgIn()) return; if (STG.g !== SW.g) stgOn(); stgEnv(); CTY.t.value = G.t || 0; giFrame(); if (!BO.on) moon.intensity = 0;
 }
-function giFrame() { const al = ALY.on && GI.V.aly, st = !al && !CTY.on && stgIn(), on = GI.ok && (CTY.on || al || st); if (on) giUse(al ? 'aly' : st ? 'sta' : 'city'); GI.u.k.value.set(on ? 1 : 0, al ? 1 : st ? 2 : 0, al ? 0.16 : st ? (BO.on ? 1 : STG.sky) : GI.sky, al ? 1.0 : st ? STG.k : GI.loc); if (st) GI.u.y.value.w = BO.on ? 0.012 : 1; if (!on) return; GLN.u.value = VW.m === 3 && !CTY.fly && G.state !== 'title' ? 0.16 : 0.42; const t = CTY.t.value; GI.u.fl.value = 0.86 + 0.13 * Math.sin(t * 9.1) * Math.sin(t * 5.3 + 1.0) + 0.09 * Math.sin(t * 17.7 + 2.0) * Math.sin(t * 13.1); }
+function giFrame() { const al = ALY.on && GI.V.aly, st = !al && !CTY.on && stgIn(), on = GI.ok && (CTY.on || al || st); if (on) giUse(al ? 'aly' : st ? 'sta' : 'city'); GI.u.k.value.set(on ? 1 : 0, al ? 1 : st ? 2 : 0, al ? 0.16 : st ? (BO.on ? 2.2 : STG.sky) : GI.sky, al ? 1.0 : st ? STG.k : GI.loc); if (st) GI.u.y.value.w = BO.on ? 0.012 : 1; if (!on) return; GLN.u.value = VW.m === 3 && !CTY.fly && G.state !== 'title' ? 0.16 : 0.42; const t = CTY.t.value; GI.u.fl.value = 0.86 + 0.13 * Math.sin(t * 9.1) * Math.sin(t * 5.3 + 1.0) + 0.09 * Math.sin(t * 17.7 + 2.0) * Math.sin(t * 13.1); }
 GI.sky = 0.66; GI.loc = 1.6;
 // ---- 모형
 function lndMat(k) {
@@ -17851,8 +17851,9 @@ function wrWarm() {
 function stgWarm() {
   if (window.__CAP || window.__noRender || STG.warmed || !renderer.compileAsync) { warmUp(); return; } STG.warmed = 1; WR.hold = 1; WR.t0 = performance.now(); warmLoad(); const g0 = SW.g, P2 = [];
   const all = () => { const L = []; SW.g.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; L.push(o); } }); try { stgOn(); stgTick(); stgRefl(); warmView(); } finally { for (const o of L) o.frustumCulled = true; } };
-  const L = [all, () => { warmTex(); WR.hold = 0; WR.t3 = performance.now(); DQ.w = WR.t3 + 3000; }], nx = () => { const f = L.shift(); if (!f) return; try { if (SW.on && SW.g === g0) f(); else WR.hold = 0; } catch (e) { softErr(e, 'stgWarm'); WR.hold = 0; } setTimeout(nx, 60); };
-  const go2 = () => { if (!SW.on || SW.g !== g0) { WR.hold = 0; STG.warmed = 0; return; } const T = performance.now() - WR.t0, rdy = (FR.root || FR.fail) && (STG.d || !STG.p) && SBH.props.every((p) => p.o || p.gone); if (!rdy && T < 9000) { setTimeout(go2, 60); return; } try { DR.ct = 0; dEnvApply(); stgOn(); dChars(0); } catch (e) { softErr(e, 'dChars'); } warmView(P2); Promise.all(P2).then(nx, nx); };
+  const dark = (f) => { const b0 = BO.on, f0 = FL.on; try { flInit(); sbBlackout(true); FL.L.visible = FL.L.castShadow = true; FL.L.intensity = 1; stgTick(); f(); } catch (e) { softErr(e, 'dark'); } finally { if (FL.L) FL.L.visible = false; sbBlackout(b0); FL.on = f0; flHud(); stgTick(); } }; // 정전 · 손전등일 때 재질도 미리
+  const L = [all, () => dark(all), () => { warmTex(); WR.hold = 0; WR.t3 = performance.now(); DQ.w = WR.t3 + 3000; }], nx = () => { const f = L.shift(); if (!f) return; try { if (SW.on && SW.g === g0) f(); else WR.hold = 0; } catch (e) { softErr(e, 'stgWarm'); WR.hold = 0; } setTimeout(nx, 60); };
+  const go2 = () => { if (!SW.on || SW.g !== g0) { WR.hold = 0; STG.warmed = 0; return; } const T = performance.now() - WR.t0, rdy = (FR.root || FR.fail) && (STG.d || !STG.p) && SBH.props.every((p) => p.o || p.gone); if (!rdy && T < 9000) { setTimeout(go2, 60); return; } try { DR.ct = 0; dEnvApply(); stgOn(); dChars(0); } catch (e) { softErr(e, 'dChars'); } warmView(P2); dark(() => warmView(P2)); Promise.all(P2).then(nx, nx); };
   setTimeout(go2, 30); setTimeout(() => { if (WR.hold) WR.hold = 0; }, 30000);
 }
 // 준비가 덜 끝났으면 기다렸다가 시작한다(그동안 전투 시간은 흐르지 않는다)
