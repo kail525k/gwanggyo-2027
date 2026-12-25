@@ -17169,7 +17169,8 @@ function warmView(PR) { // 1인칭 화면을 가려진 채로 한 장 그려 본
   } catch (e) { softErr(e, 'warm'); } finally { scene.remove(g); G.state = st; VW.m = m; if (a && a.ch) { vwBody(false); vwBody(true); } camera.position.copy(pos); camera.quaternion.copy(q); camera.fov = fov; camera.updateProjectionMatrix(); progKeep(); }
 }
 // 등 뒤에 있는 것까지 한 번 그려 모양 자료를 그래픽카드에 올린다 — 처음 돌아볼 때 멈칫하지 않게
-function warmAll(f) { const L = []; if (SW.g) SW.g.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; L.push(o); } }); try { f(); } finally { for (const o of L) o.frustumCulled = true; } }
+function warmAll(f) { const L = [], V = []; if (ALY.on && ALY.st) { levMesh(); if (GI.V.aly && !LEV.gi) { LEV.gi = 1; giMat(LEV.m.material); } const M = new THREE.Matrix4().makeTranslation(0, -60, 0); for (let i = 0; i < LEV.m.count; i++) LEV.m.setMatrixAt(i, M); LEV.m.instanceMatrix.needsUpdate = true; try { renderer.initTexture(dustTex()); } catch (e) { /* 처음 볼 때 올라간다 */ } for (const o of [LEV.m, ...ALY.st[1], ...ALY.st[2], ...ALY.st[3]]) if (!o.visible) { o.visible = true; V.push(o); } } // 무너진 뒤 모습도 미리 한 번
+  if (SW.g) SW.g.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; L.push(o); } }); try { f(); } finally { for (const o of L) o.frustumCulled = true; for (const o of V) o.visible = false; if (LEV.m && !LEV.on) LEV.m.visible = false; } }
 function warmTex() { // 장면에 있는 모든 그림(가까운 차의 자세한 그림 포함)을 조금씩 나눠 그래픽카드에 올린다
   const S = new Set(); scene.traverse((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const mt of ms) for (const k in mt) { const t = mt[k]; if (t && t.isTexture && t.image && !t.isRenderTargetTexture) S.add(t); } });
   for (const o of [HFX, XFX]) for (const k in o) if (o[k] && o[k].isTexture && o[k].image) S.add(o[k]);
@@ -18860,6 +18861,9 @@ function evtJets(yaw) { for (const s of [-1, 1]) { const g = new THREE.Group(), 
 // ---- 네거리 건물 붕괴: 포탄이 위층을 때리면 모서리가 무너져 내리고, 먼지가 골목을 쓸고 지나간 뒤 잔해가 엄폐물이 된다
 const LEV = window.__LEV = { on: 0, t: 0, hit: 0, m: null, L: [] };
 function levReset() { Object.assign(LEV, { on: 0, t: 0, hit: 0, dn: 0, sy: 0 }); if (LEV.m) LEV.m.visible = false; for (const A of [SW.obst, OBST]) for (let i = A.length - 1; i >= 0; i--) if (A[i].lev) A.splice(i, 1); if (ALY.st) { alyState(1); alyRub(1); } }
+function levMesh() {
+  if (!LEV.m) { const g = new THREE.IcosahedronGeometry(1, 0); g.computeVertexNormals(); LEV.m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ map: ALY.T.conc_c, color: '#b4aca0', roughness: 0.95, flatShading: true }), 130); LEV.m.frustumCulled = false; LEV.m.userData.noMerge = 1; scene.add(LEV.m); }
+}
 function levStart() { if (LEV.on || !ALY.cache) return; levReset(); LEV.on = 1; radioNow('알파 2', '포격 온다! 네거리 건물에서 떨어져!'); gxPlay('whistle', 0.9, 0.9, 0.3); }
 function levHit() {
   const X = 5.6, Y = 9.6, Z = -5.4, p = P.a, d = p ? Math.hypot(p.x - X, p.z - Z) : 30, k = clamp(1.35 - d / 45, 0.35, 1); alyState(2); alyRub(0.02); xfxTex(); if (!gxPlay('collapse', 1, 1, 0.25)) SFX.boom(0.7); gxPlayV('boom2', 0.8, 0.8, 0.3); gxDuck(0.45, 1.6); G.shake = Math.max(G.shake, 1.1 * k); scrFlash('#ffe9c4', 0.4 * k, 160); hitstop(60);
@@ -18867,7 +18871,7 @@ function levHit() {
   const L = LPOOL[lpi++ % LPOOL.length]; L.color.set('#ffa04a'); L.distance = 40; L.position.set(X - 1.6, Y, Z + 2.4); L.intensity = 420; LEV.li = L;
   const map = dustTex(); for (let i = 0; i < 34; i++) { const u = i / 34; xSprite({ x: X + rand(-3, 4.5), y: 1 + u * 11, z: Z + rand(-1.5, 2.6), s0: rand(2.4, 4), s1: rand(7, 11), life: rand(6, 11), op: 0.92, col: i % 3 ? '#b9ad99' : '#8f8472', vx: rand(-1.6, 0.8), vy: rand(-3.2, 0.6) * u, vz: rand(0, 2.2), drag: 0.8, smoke: true, map, delay: rand(0, 0.5) }); }
   for (let i = 0; i < 22; i++) { const a = rand(0.35, Math.PI + 0.9), sp = rand(8, 15); xSprite({ x: X - 1.5 + Math.cos(a) * 1.5, y: rand(0.6, 1.6), z: Z + 1.6 + Math.sin(a) * 1.2, s0: 2, s1: rand(5.5, 8.5), life: rand(4.5, 8), op: 0.75, col: '#a89c88', vx: Math.cos(a) * sp, vy: rand(0.05, 0.4), vz: Math.sin(a) * sp * 0.55, drag: 0.95, smoke: true, map, delay: 0.55 + rand(0, 0.5) }); }
-  if (!LEV.m) { const g = new THREE.IcosahedronGeometry(1, 0); g.computeVertexNormals(); LEV.m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ map: ALY.T.conc_c, color: '#b4aca0', roughness: 0.95, flatShading: true }), 130); LEV.m.frustumCulled = false; LEV.m.userData.noMerge = 1; scene.add(LEV.m); }
+  levMesh();
   if (LEV.m.parent !== scene) scene.add(LEV.m); LEV.m.visible = true; LEV.L = []; for (let i = 0; i < 130; i++) { const big = i < 16, w = big ? rand(0.7, 1.5) : 0.06 + Math.random() ** 2.4 * 0.5; LEV.L.push({ x: rand(3.9, 10.5), y: rand(6.4, 13.2), z: rand(-9, -4.4), vx: rand(-3.4, 1.4), vy: rand(-1, 3.5), vz: rand(0.2, 4.4), s: [w, big ? w * 0.16 : w * rand(0.4, 0.9), w * rand(0.55, 0.95)], r: [rand(0, 6), rand(0, 6), rand(0, 6)], w: [rand(-4, 4), rand(-3, 3), rand(-4, 4)], d: big ? rand(0, 0.35) : rand(0, 0.8) }); }
 }
 const _lvM = new THREE.Matrix4(), _lvQ = new THREE.Quaternion(), _lvE = new THREE.Euler(), _lvP = new THREE.Vector3(), _lvS = new THREE.Vector3(), LEV_FC = [new THREE.Color('#3b3d49'), new THREE.Color('#7a6e5c')];
