@@ -4658,7 +4658,7 @@ function flTick(dt) {
   const yaw = angTo(aimPt.x - p.x, aimPt.z - p.z); FL.yaw = yaw;
   const ox = p.x + fwdX(yaw) * 0.42 + fwdZ(yaw) * 0.16, oz = p.z + fwdZ(yaw) * 0.42 - fwdX(yaw) * 0.16;
   const s27 = SBH.on && SW.act === 2027, fp27 = s27 && VW.m === 1, y27 = s27 ? sbH(p.x, p.z) + (p.dk ? 3.25 : 0) : 0; if (fp27) FL.beam.visible = false;
-  FL.L.intensity = FL.k * FL.fl * (fp27 ? 46 : SW.on ? 80 : 55); FL.L.distance = SW.on ? 30 : 26; FL.L.decay = 1.1;
+  FL.L.intensity = FL.k * FL.fl * (fp27 ? 9.5 : SW.on ? 80 : 55); FL.L.distance = SW.on ? 30 : 26; FL.L.decay = fp27 ? 0.62 : 1.1; // 1인칭: 가까운 사람이 하얗게 타지 않고 먼 벽은 그대로 보이게
   FL.L.position.set(ox, y27 + 1.38, oz); if (fp27) { camera.getWorldDirection(_flD); FL.L.target.position.copy(FL.L.position).addScaledVector(_flD, 11); } else FL.L.target.position.set(ox + fwdX(yaw) * 11, y27 + 0.15, oz + fwdZ(yaw) * 11); FL.L.target.updateMatrixWorld();
   // 빛줄기: 벽에 닿으면 짧게
   let hit = 1; const ex = ox + fwdX(yaw) * FL.len, ez = oz + fwdZ(yaw) * FL.len;
