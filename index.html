@@ -801,6 +801,26 @@ body.aly #vign:not(.hurt){box-shadow:inset 0 0 120px rgba(0,0,0,.20)}body.aly #v
 #pro .pcard.place b{font:900 clamp(22px,2.8vw,40px) 'Pretendard Variable','Noto Sans KR';text-shadow:0 2px 10px #000}
 #pro .pcard.place small{font:700 clamp(13px,1.3vw,18px) 'Pretendard Variable','Noto Sans KR';color:#ffd27a;text-shadow:0 2px 6px #000}
 #pro .pskip{position:absolute;right:24px;bottom:22px;z-index:3;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:8px 16px;font:700 13px 'Pretendard Variable','Noto Sans KR';cursor:pointer}
+#pro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#pro.vid{cursor:default}#pro.vid::after{background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.5))}
+#pro .lbx{position:absolute;left:0;right:0;height:10vh;background:#000;z-index:2;transform:scaleY(0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}#pro .lbx.t{top:0;transform-origin:50% 0}#pro .lbx.b{bottom:0;transform-origin:50% 100%}#pro.wide .lbx{transform:none}
+#pro.vid .pcard{animation:none}
+#pro.vid .nch{position:absolute;right:3vw;top:4vh;display:flex;align-items:center;gap:12px;font:800 clamp(13px,1.35vw,20px)/1 'Pretendard Variable','Noto Sans KR';letter-spacing:-.2px;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+#pro.vid .nch i{font-style:normal;background:#d81e2a;border-radius:3px;padding:5px 8px 5px 21px;font-size:.72em;letter-spacing:.8px;position:relative}#pro.vid .nch i::before{content:'';position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.500px;border-radius:50%;background:#fff;animation:plv 1.2s steps(2) infinite}@keyframes plv{50%{opacity:.25}}
+#pro.vid .nch span{font-weight:600;opacity:.85;font-variant-numeric:tabular-nums}
+#pro.vid .nfk{position:absolute;left:3vw;top:4vh;font:600 clamp(12px,1.12vw,16px)/1.6 'Pretendard Variable','Noto Sans KR';color:#e6ecf6;opacity:.8;text-shadow:0 1px 4px #000}
+#pro.vid .nlo{position:absolute;left:4vw;right:4vw;bottom:68px}
+#pro.vid .nsu{text-align:center;font:700 clamp(15px,1.75vw,25px)/1.35 'Pretendard Variable','Noto Sans KR';letter-spacing:-.3px;text-shadow:0 0 3px #000,0 2px 6px #000,0 0 18px rgba(0,0,0,.8);margin:0 0 16px;min-height:1.35em;text-wrap:balance}
+#pro.vid .nbar{display:flex;height:clamp(44px,5vw,66px);box-shadow:0 8px 30px rgba(0,0,0,.5);animation:nba .55s cubic-bezier(.16,.9,.24,1) both}@keyframes nba{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#pro.vid .nbar em{font-style:normal;display:flex;align-items:center;background:#d81e2a;font:900 clamp(16px,1.8vw,25px)/1 'Pretendard Variable','Noto Sans KR';padding:0 1.500vw;letter-spacing:1px}
+#pro.vid .nbar b{flex:1;display:flex;align-items:center;background:#f3f5f8;color:#0d1420;font:800 clamp(18px,2.45vw,35px)/1 'Pretendard Variable','Noto Sans KR';letter-spacing:-.8px;padding:0 1.700vw;white-space:nowrap;overflow:hidden}#pro.vid .nbar b span{animation:nbt .5s .22s cubic-bezier(.16,.9,.24,1) both}@keyframes nbt{from{transform:translateY(110%)}to{transform:none}}
+#pro.vid .ntk{height:clamp(24px,2.35vw,32px);background:rgba(8,18,40,.92);overflow:hidden;white-space:nowrap;font:600 clamp(12px,1.12vw,15px)/clamp(24px,2.35vw,32px) 'Pretendard Variable','Noto Sans KR';color:#cfdbf2}#pro.vid .ntk span{display:inline-block;padding-left:4vw;animation:ntk 26s linear infinite}@keyframes ntk{to{transform:translateX(-50%)}}
+#pro.vid .vbig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 clamp(38px,5.600vw,84px)/1 'Pretendard Variable','Noto Sans KR';letter-spacing:.08em;text-shadow:0 2px 30px rgba(0,0,0,.8);animation:vbg 2.8s .5s ease both}@keyframes vbg{0%{opacity:0;letter-spacing:.02em}22%{opacity:1}80%{opacity:1}100%{opacity:0;letter-spacing:.12em}}
+#pro.vid .vpl{position:absolute;left:5vw;bottom:15vh;animation:pin .7s .25s ease-out both}#pro.vid .vpl small{display:block;font:600 clamp(14px,1.45vw,21px)/1.3 'Pretendard Variable','Noto Sans KR';color:#ffd27a;text-shadow:0 2px 6px #000;margin-bottom:6px}#pro.vid .vpl b{font:800 clamp(24px,3.100vw,46px)/1.15 'Pretendard Variable','Noto Sans KR';letter-spacing:-1px;text-shadow:0 2px 14px #000}
+#pro .pld{position:absolute;left:0;right:0;top:50%;text-align:center;z-index:3;font:600 15px 'Pretendard Variable','Noto Sans KR';color:#93a0b5;opacity:0;transition:opacity .4s}#pro .pld.on{opacity:1}
+#pro .pun{position:absolute;left:24px;bottom:22px;z-index:4;background:#fff;color:#111;border:0;border-radius:20px;padding:9px 16px;font:700 13px 'Pretendard Variable','Noto Sans KR';cursor:pointer}
+@media (max-width:760px){#pro.vid .nbar b{white-space:normal;line-height:1.15;font-size:16px}#pro.vid .nch span{display:none}#pro.vid .nlo{bottom:58px}}
+@media (prefers-reduced-motion:reduce){#pro.vid .ntk span{animation-duration:80s}}
 #pro .pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12);z-index:3}#pro .pbar i{display:block;height:100%;background:#d81e2a;width:0;transition:width .4s}
 
 .tshift{display:none;position:fixed;left:0;right:0;height:26vh;pointer-events:none;z-index:4;backdrop-filter:blur(2.6px) saturate(1.08);-webkit-backdrop-filter:blur(2.6px)}
@@ -1664,7 +1684,7 @@ function removeBody(ch) { scene.remove(ch.root); if (ch.holder) scene.remove(ch.
 
 // ================= audio
 let AC = null, NOISE = null; const lastS = {};
-function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); if (!NOISE) { NOISE = AC.createBuffer(1, AC.sampleRate * 0.6, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } } catch (e) { AC = null; } return AC; }
+function ac() { if (window.__hush) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); if (!NOISE) { NOISE = AC.createBuffer(1, AC.sampleRate * 0.6, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } } catch (e) { AC = null; } return AC; }
 function rl(n, ms) { const t = performance.now(); if ((lastS[n] || 0) + ms > t) return false; lastS[n] = t; return true; }
 function noise(d, v, f, type) { const a = ac(); if (!a) return; try { const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); s.buffer = NOISE; fl.type = type || 'lowpass'; fl.frequency.value = f; g.gain.setValueAtTime(v, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d); s.connect(fl); fl.connect(g); g.connect(a.destination); s.start(); s.stop(a.currentTime + d); } catch (e) { /* audio refused */ } }
 function tone(f, d, type, v, f2, dl) { const a = ac(); if (!a) return; try { const t0 = a.currentTime + (dl || 0), o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + d + 0.02); } catch (e) { /* audio refused */ } }
@@ -14851,7 +14871,7 @@ function ambTick(dt) {
 function surf() { if (!sndInit()) return; const t = AC.currentTime; sNoise(t, 3.4, 0.045, 'lowpass', 1200, 0.5, 260, 0.5); sNoise(t + 0.4, 2.2, 0.02, 'bandpass', 2400, 0.4, 700, 0.3); }
 // --- 무전 음성: ElevenLabs로 녹음한 목소리 (목록에 있는 대사만 재생, 무전은 무전기 필터)
 const VOX = { base: 'https://tozyoprymcvznkeqmrqp.supabase.co/storage/v1/object/public/uw-voice/', map: null, buf: {}, cur: null, pri: 0, until: 0 };
-const VOX_RADIO = /통제실|대대장|본부|경찰관|적 무전|알파\d|분대장|의무병|경비정|상황실|주동자/;
+const VOX_RADIO = /통제실|대대장|본부|경찰관|적 무전|알파 ?\d|분대장|의무병|경비정|상황실|주동자/;
 function voxLoad() { if (VOX.map) return; VOX.map = {}; VOX.p = fetch(VOX.base + 'manifest.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => (r.ok ? r.json() : {})).then((m) => { VOX.map = m || {}; }).catch(() => { /* no voice pack */ }); }
 const voxKey = (t) => String(t).replace(/\s+/g, ' ').trim();
 // 광교 2027 무전 음성 팩(Higgsfield TTS): 대사 → mp3. 이 대사는 VOX 목록보다 먼저 쓴다
@@ -14878,6 +14898,14 @@ async function voSay(text, who, pri) {
     } else { s.connect(g); sSend(g, 0.25); }
     g.connect(SND.bus); s.start(); VOX.cur = s; VOX.until = now + b.duration * 1000 + 150;
   } catch (e) { /* voice unavailable */ }
+}
+// 장면 넘김 해설(무전기 효과 없이). 녹음이 있는 문장만 읽는다
+function narSay(text) {
+  try {
+    const k = voxKey(text), d = !MUS.muted && SBV.map && SBV.map[k]; if (!d || !sndInit()) return false;
+    const go = (b) => { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; g.gain.value = 1.1; s.connect(g); g.connect(AC.destination); s.start(); };
+    const b = VOX.buf['sb:' + k]; if (b) go(b); else AC.decodeAudioData(b64buf(d)).then((q) => { VOX.buf['sb:' + k] = q; go(q); }).catch(() => { /* 음성 없음 */ }); return true;
+  } catch (e) { return false; }
 }
 // --- 외침: 아군이 방향을 알려 줌, 수류탄 경고
 function callout(a, text, pri) { if (!a) return; text = AT(text); dnum(a.x, 2.95, a.z, text, 'tag'); voSay(text, a.player ? '분대장' : a.name || '아군', pri || 1); }
@@ -17011,8 +17039,8 @@ function ctyTickG(dt) {
 // 출구로 내려가면 바로 2막 시청역으로 이어진다
 function ctyNext() {
   if (CTY.going) return; CTY.going = 1; r27Save('city'); const inv = P.a; if (inv) P.invT = 9; SFX.clear(); let d = $('chBr'); if (!d) { d = document.createElement('div'); d.id = 'chBr'; document.body.appendChild(d); }
-  d.innerHTML = r27Card('story', '2027년 6월 24일 밤 9시 13분', '시청역 지하 2층 대합실', '5번 출구 계단을 내려간다. 승강장 쪽에서 비명이 들린다.'); d.className = 'on';
-  let gone = false; const go = () => { if (gone) return; gone = true; CTY.going = 0; const ns = NET.started; swExit(); CTY.came = 1; SBMD.md = 'story'; NET.started = ns; if (NET.on) { NET.emap.clear(); NET.last = null; } swStart(2027); setTimeout(() => { d.className = 'off'; }, 350); }; d.onclick = go; setTimeout(go, 2600);
+  d.innerHTML = r27Card('story', '2027년 6월 24일 밤 9시 13분', '시청역 지하 2층 대합실', '5번 출구 계단을 내려간다. 승강장 쪽에서 비명이 들린다.'); d.className = 'on'; const nar = narSay('밤 9시 13분, 시청역. 승강장 쪽에서 비명이 들린다.');
+  let gone = false; const go = () => { if (gone) return; gone = true; CTY.going = 0; const ns = NET.started; swExit(); CTY.came = 1; SBMD.md = 'story'; NET.started = ns; if (NET.on) { NET.emap.clear(); NET.last = null; } swStart(2027); setTimeout(() => { d.className = 'off'; }, 350); }; d.onclick = go; setTimeout(go, nar ? 4800 : 2600);
 }
 function warmUp() { // 전투 중 처음 보는 것이 나올 때마다 멈칫하지 않게, 시작할 때 한꺼번에 준비한다
   if (window.__CAP || window.__noRender) return; warmLoad(); const t0 = performance.now(), run = () => {
@@ -17044,7 +17072,7 @@ function ctyIntro() {
 const CTY_K = [[[-168, 178, 452], [26, 6, -70]], [[-96, 118, 318], [26, 8, -70]], [[-44, 70, 212], [22, 10, -64]], [[-25, 34, 142], [6, 4, -10]]];
 function ctyFly(done) {
   const el = document.createElement('div'); el.id = 'ctyFly'; el.innerHTML = '<div class="cfl">' + A1LOGO + '</div><div class="cf1"><small>2027년 6월 24일 목요일 · 오후 9시 2분</small><b>서울특별시 중구 세종대로</b></div><div class="cf2">지도 데이터 © OpenStreetMap contributors</div><button>건너뛰기 ▸▸</button>' + [['서울광장', 43, 3, 8], ['서울특별시청', 92, 62, -100], ['서울도서관', 42, 38, -66], ['덕수궁', -190, 20, -30], ['대한문', -74, 13, 74], ['시청역 5번 출구', 2.8, 6, -45]].map((q) => '<i data-p="' + q[1] + ',' + q[2] + ',' + q[3] + '">' + q[0] + '</i>').join(''); document.body.appendChild(el);
-  const prev = G.state; void prev; G.state = 'cine'; mouse.down = false; $('hud').hidden = true; CTY.fly = { t: 0, d: 8.2, el, done, m0: VW.m }; if (VW.m !== 3) vwSet(3); el.querySelector('button').onclick = (e) => { e.stopPropagation(); ctyFlyEnd(); }; PRO.on = true; PRO.key = (e) => { if (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter') ctyFlyEnd(); return true; };
+  const prev = G.state; void prev; G.state = 'cine'; mouse.down = false; $('hud').hidden = true; CTY.fly = { t: 0, d: 8.2, el, done, m0: VW.m }; narSay('2027년 6월 24일, 밤 9시 2분. 서울 세종대로.'); if (VW.m !== 3) vwSet(3); el.querySelector('button').onclick = (e) => { e.stopPropagation(); ctyFlyEnd(); }; PRO.on = true; PRO.key = (e) => { if (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter') ctyFlyEnd(); return true; };
 }
 function ctyFlyEnd() { const F = CTY.fly; if (!F) return; CTY.fly = null; camera.near = 0.1; camera.updateProjectionMatrix(); PRO.on = false; F.el.classList.add('out'); setTimeout(() => F.el.remove(), 600); $('hud').hidden = false; G.state = 'play'; if (F.m0 !== 3) vwSet(F.m0); clock.getDelta(); F.done && F.done(); }
 const _cfp = new THREE.Vector3(), _cfl = new THREE.Vector3(), _cfg = new THREE.Vector3(), _cfd = new THREE.Vector3();
@@ -17325,7 +17353,7 @@ function alyTickG(dt) {
 }
 function alyNext() {
   if (ALY.going) return; ALY.going = 1; r27Save('alley'); if (P.a) P.invT = 9; SFX.clear(); let d = $('chBr'); if (!d) { d = document.createElement('div'); d.id = 'chBr'; document.body.appendChild(d); }
-  d.innerHTML = r27Card('city', '2027년 6월 24일 밤 9시 2분', '서울광장', '골목을 빠져나오자 불타는 광장이 펼쳐진다.'); d.className = 'on'; let gone = false; const go = () => { if (gone) return; gone = true; ALY.going = 0; const ns = NET.started; swExit(); SBMD.md = 'city'; CTY.saw = 1; R27.re = 0; NET.started = ns; if (NET.on) { NET.emap.clear(); NET.last = null; } swStart(2027); setTimeout(() => { d.className = 'off'; }, 900); }; d.onclick = go; setTimeout(go, 2600);
+  d.innerHTML = r27Card('city', '2027년 6월 24일 밤 9시 2분', '서울광장', '골목을 빠져나오자 불타는 광장이 펼쳐진다.'); d.className = 'on'; const nar = narSay('밤 9시 2분, 서울광장. 골목을 빠져나오자 불타는 광장이 펼쳐진다.'); let gone = false; const go = () => { if (gone) return; gone = true; ALY.going = 0; const ns = NET.started; swExit(); SBMD.md = 'city'; CTY.saw = 1; R27.re = 0; NET.started = ns; if (NET.on) { NET.emap.clear(); NET.last = null; } swStart(2027); setTimeout(() => { d.className = 'off'; }, 900); }; d.onclick = go; setTimeout(go, nar ? 5200 : 2600);
 }
 function alyIntro() {
   alyWarm(); vwSet(R27.vm || 1); const go = () => { banner('북창동 골목', '2027.6.24 20:20 · 네거리를 뚫고 서울광장으로'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 북창동 네거리를 막고 있다. 골목을 뚫고 서울광장으로 나가라. 가게 안에 시민이 숨어 있으니 확인하고 쏴라.'); radio('알파 2', '큰길은 저격수가 봅니다. 오른쪽 뒷골목으로 돌아갈 수도 있습니다.', true); }, on = () => wrThen(go, '북창동 골목 준비 중'); if (PRO.skipAll || NET.on || R27.re || CTY.saw) { R27.re = 0; on(); } else { CTY.saw = 1; sbPrologue(on); }
@@ -18447,19 +18475,58 @@ function sbCineTick(dt) {
 const _skV = new THREE.Vector3();
 function sbSkull(a) { if (!(SW.on && SW.act === 2027 && VW.m === 3)) return; const el = document.createElement('div'); el.className = 'skl'; el.innerHTML = '<i></i><b></b>'; el.querySelector('b').textContent = (a.name || '').replace(/^(인질범|침투조) /, ''); ($('sbFx') || document.body).appendChild(el); BO.skl.push({ el, x: a.x, y: a.fy || 0, z: a.z, t: 2.6 }); }
 
-// ── 프롤로그: 가상 뉴스 속보 → 1년 후 → 시청역 밤 9시 13분 (클릭·Space로 넘김) ──
+// ── 프롤로그: 가상 뉴스 속보 → 한 달 뒤 → 서울 (클릭·Space로 넘김). 영상(vid/open_a.mp4)이 안 열리면 예전 사진 화면으로 ──
 const PRO = { on: false, skipAll: /[?&]nopro\b/.test(location.search) };
 const PRO_CARDS = [
   { bg: 'g27_pro_1', pos: '0% 0%', ch: '한빛24 뉴스', d: '2026. 7. 14', tag: '속보', h: '한미 방위비·전작권 협상 끝내 결렬', sub: '양국 정부는 오늘 협상 중단을 공식 발표했습니다.' },
   { bg: 'g27_pro_1', pos: '100% 0%', ch: '한빛24 뉴스', d: '2026. 9. 2', tag: '속보', h: '한미상호방위조약 종료 합의', sub: '조약은 1년 뒤 효력을 잃게 됩니다.' },
   { bg: 'g27_pro_1', pos: '0% 100%', ch: '한빛24 뉴스', d: '2026. 11. 30', tag: '속보', h: '주한미군 6개월 내 전면 철수', sub: '마지막 부대는 내년 상반기에 한반도를 떠납니다.' },
   { bg: 'g27_pro_1', pos: '100% 100%', ch: '한빛24 뉴스', d: '2027. 5. 20', tag: '단독', h: '휴전선 일대 북한군 병력 이동 포착', sub: "정부는 '특이 동향은 없다'고 밝혔습니다." },
-  { big: '1년 후' },
+  { big: '한 달 뒤' },
   { bg: 'g27_pro_2', pos: '0% 0%', place: '2027년 6월 24일 목요일 · 오후 9시 13분', where: '서울 시청 앞' },
   { bg: 'g27_pro_2', pos: '100% 0%', place: '1·2호선 시청역', where: "역 안 TV: '북, 휴전선 일대 이상 징후'" },
 ];
 window.addEventListener('keydown', (e) => { if (PRO.on && PRO.key) { e.preventDefault(); e.stopImmediatePropagation(); PRO.key(e); } }, true);
+// 영상 구간(초): 뉴스 4편 → 한 달 뒤 → 서울광장 → 골목. 자막은 목소리에 맞춘다
+const PRO_T = [0, 9.9, 17.1333, 25.3333, 34.2333, 37.9667, 46.1667], PRO_B = 41.7667;
+const PRO_S = [[[0.35, '속보입니다. 한미 방위비, 전작권 협상이 끝내 결렬됐습니다.'], [5.75, '양국 정부는 오늘 협상 중단을 공식 발표했습니다.']], [[0.3, '한미상호방위조약이 결국 종료됩니다.'], [3.6, '조약은 1년 뒤 효력을 잃게 됩니다.']], [[0.3, '주한미군이 여섯 달 안에 전면 철수합니다.'], [3.55, '마지막 부대는 내년 상반기 한반도를 떠납니다.']], [[0.3, '단독입니다. 휴전선 일대에서 북한군 병력 이동이 포착됐습니다.'], [5.35, '정부는 특이 동향은 없다고 밝혔습니다.']]];
+const PRO_K = [['외교부 "추가 협상 계획 없다"', '원·달러 환율 장중 급등', '국회, 긴급 현안 질의 열기로'], ['국방부, 긴급 지휘관 회의 소집', '예비군 편성 확대 검토', '시민단체, 광화문에서 찬반 집회'], ['평택·오산 기지 이전 절차 시작', '전방 부대 경계 태세 강화', '방산업계 "자체 생산 늘린다"'], ['접경 지역 주민 "밤새 차량 소리"', '합참 "예의주시하고 있다"', '생필품 사재기 조짐… 정부 자제 당부']];
+function proVid(now) { // 제목 화면에서 미리 통째로 받아 두고(구간 넘기기가 바로 된다), 다 못 받았으면 받으면서 튼다
+  if (PRO.skipAll) return null; const F = 'vid/open_a.mp4'; if (!PRO.v) { const v = PRO.v = document.createElement('video'); v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.disablePictureInPicture = true; v.addEventListener('error', () => { if (v.src.startsWith('blob:') && !PRO.dir) { PRO.dir = 1; v.src = F; if (PRO.on) v.play().catch(() => { PRO.bad = 1; }); } else if (v.getAttribute('src')) PRO.bad = 1; }); }
+  const v = PRO.v; if (!PRO.ft && !now) PRO.ft = fetch(F).then((q) => { if (!q.ok) throw 0; return q.blob(); }).then((b) => { if (!v.getAttribute('src') && PRO.v === v) v.src = PRO.url = URL.createObjectURL(b.type.startsWith('video') ? b : new Blob([b], { type: 'video/mp4' })); }).catch(() => { /* 시작할 때 다시 시도 */ });
+  if (now && !v.getAttribute('src')) v.src = F; return v;
+}
+if (!PRO.skipAll && !window.__CAP && !window.__noRender) window.addEventListener('load', () => setTimeout(() => { const c = navigator.connection; if (!(c && c.saveData)) proVid(); }, 2500));
+const proHush = (on) => { window.__hush = on ? 1 : 0; try { if (AC) { if (on) AC.suspend(); else AC.resume(); } } catch (e) { /* 소리 장치 없음 */ } };
 function sbPrologue(done) {
+  const v = proVid(1); if (!v || PRO.bad) { sbProPhoto(done); return; }
+  PRO.on = true; G.state = 'cine'; mouse.down = false; proHush(true); let el = $('pro'); if (el) el.remove(); el = document.createElement('div'); el.id = 'pro'; el.className = 'vid'; document.body.appendChild(el);
+  el.innerHTML = '<div class="lbx t"></div><div class="lbx b"></div><div class="pcard"></div><div class="pld">영상 불러오는 중</div><button class="pskip">건너뛰기 ▸▸</button><div class="pbar"><i></i></div>'; el.prepend(v);
+  const card = el.querySelector('.pcard'), bar = el.querySelector('.pbar i'), ld = el.querySelector('.pld'); bar.style.transition = 'none';
+  const last = CTY.on ? 5 : ALY.on ? 6 : 5.5, stop = last === 5 ? PRO_T[5] : last === 6 ? PRO_T[6] : PRO_B; // 1막은 지도 위 비행 장면이, 3막은 광장까지만
+  let seg = -1, sub = -1, end = false, t0 = performance.now(), ok = false, raf = 0;
+  const off = () => { end = true; cancelAnimationFrame(raf); v.pause(); };
+  const finish = () => { if (end) return; end = true; cancelAnimationFrame(raf); el.classList.add('out'); const g0 = v.volume; let k = 0; const f = setInterval(() => { v.volume = Math.max(0, g0 * (1 - ++k / 10)); if (k >= 10) { clearInterval(f); v.pause(); el.remove(); v.removeAttribute('src'); v.load(); PRO.v = null; if (PRO.url) URL.revokeObjectURL(PRO.url); } }, 60); proHush(false); PRO.on = false; G.state = 'play'; clock.getDelta(); done && done(); };
+  const draw = (i) => {
+    seg = i; sub = -1; el.classList.toggle('wide', i >= 4);
+    if (i < 4) { const c = PRO_CARDS[i], k = PRO_K[i].join('　·　') + '　·　'; card.innerHTML = '<div class="nch"><span>' + c.d + '</span>' + c.ch + '<i>LIVE</i></div><div class="nfk">게임 속 가상 뉴스</div><div class="nlo"><div class="nsu"></div><div class="nbar"><em>' + c.tag + '</em><b><span>' + c.h + '</span></b></div><div class="ntk"><span>' + k + k + k + k + '</span></div></div>'; } else if (i === 4) card.innerHTML = '<div class="vbig">한 달 뒤</div>';
+    else card.innerHTML = i === 5 ? '<div class="vpl"><small>서울 시청 앞</small><b>2027년 6월 24일 목요일<br>' + (ALY.on ? '저녁 8시 20분' : '밤 9시 13분') + '</b></div>' : '<div class="vpl"><small>서울 중구 북창동</small><b>경찰특공대 알파팀 투입</b></div>';
+  };
+  const tick = () => {
+    if (end) return; raf = requestAnimationFrame(tick); const t = v.currentTime, w = performance.now() - t0;
+    if (!ok) { if (t > 0.02) { ok = true; ld.classList.remove('on'); } else { ld.classList.toggle('on', w > 700); if (PRO.bad || w > 9000) { off(); PRO.v = null; el.remove(); proHush(false); sbProPhoto(done); return; } return; } }
+    if (v.ended || t >= stop - 0.04) { finish(); return; }
+    const i = t >= PRO_B ? 6 : t >= PRO_T[5] ? 5 : t >= PRO_T[4] ? 4 : t >= PRO_T[3] ? 3 : t >= PRO_T[2] ? 2 : t >= PRO_T[1] ? 1 : 0; if (i !== seg) draw(i);
+    if (i < 4) { const q = t - PRO_T[i], L = PRO_S[i], j = q >= L[1][0] ? 1 : q >= L[0][0] ? 0 : -1; if (j !== sub) { sub = j; const n = card.querySelector('.nsu'); if (n) n.textContent = j < 0 ? '' : L[j][1]; } }
+    bar.style.width = (t / stop * 100).toFixed(2) + '%';
+  };
+  const next = () => { if (!ok) return; const L = [...PRO_T.slice(1, 6), PRO_B].filter((x) => x < stop - 0.1), n = L.find((x) => x > v.currentTime + 0.05); if (n == null) finish(); else if (v.seekable.length && v.seekable.end(v.seekable.length - 1) > n) v.currentTime = n + 0.01; };
+  v.currentTime = 0; v.volume = 1; v.muted = MUS.muted; const pl = v.play(); if (pl) pl.catch(() => { if (end) return; v.muted = true; v.play().catch(() => { PRO.bad = 1; }); const b = document.createElement('button'); b.className = 'pun'; b.textContent = '소리 켜기'; b.onclick = (e) => { e.stopPropagation(); v.muted = false; b.remove(); }; el.appendChild(b); });
+  el.querySelector('.pskip').onclick = (e) => { e.stopPropagation(); finish(); }; el.onclick = next;
+  PRO.key = (e) => { if (!PRO.on) return false; if (e.repeat) return true; if (e.code === 'Escape') finish(); else if (e.code === 'Space' || e.code === 'Enter') next(); else if (e.code === 'KeyM') { v.muted = !v.muted; MUS.muted = !v.muted; toggleMute(); } return true; };
+  raf = requestAnimationFrame(tick);
+}
+function sbProPhoto(done) {
   const PCD = ALY.on ? [...PRO_CARDS.filter((c) => !c.place), Object.assign({}, PRO_CARDS.find((c) => c.place), { place: '2027년 6월 24일 목요일 · 오후 8시 20분', where: '서울 시청 앞 · 북창동 골목' })] : PRO_CARDS.filter((c) => !(CTY.on && c.place)); // 1막은 진짜 지도 위 비행 장면이 장소를 보여 준다
   PRO.on = true; const prev = G.state; G.state = 'cine'; mouse.down = false;
   let el = $('pro'); if (el) el.remove(); el = document.createElement('div'); el.id = 'pro'; document.body.appendChild(el);
