@@ -16186,7 +16186,7 @@ function frame(man) {
   updateGhost(); updateAimFx();
   if (G.state === 'play' || G.state === 'pause' || G.state === 'menu' || G.state === 'story') { updateLabels(); placeLootLabels(); drawRadar(); drawEdge(); } else ex.clearRect(0, 0, edge.width, edge.height);
   if (MAP3.on) { m3Frame(raw); return; }
-  if (window.__noRender || WR.hold || (PRO.on && PRO.ok)) return; dqTick(); lbTick(1 / 60); if (DQ.shEvery > 1 && G.frame % DQ.shEvery === 0) renderer.shadowMap.needsUpdate = true; artTick(1 / 60); lensRender(); gqBegin(); try { if (ALY.on) alyRefl(); if (THM.on && SW.on) thmRender(); else if (BLOOM.c) BLOOM.c.render(); else renderer.render(scene, camera); } finally { gqEnd(); progKeep(); }
+  if (window.__noRender || WR.hold || (PRO.on && PRO.ok)) return; dqTick(); lbTick(1 / 60); if (DQ.shEvery > 1 && G.frame % DQ.shEvery === 0) renderer.shadowMap.needsUpdate = true; artTick(1 / 60); lensRender(); gqBegin(); try { if (ALY.on) alyRefl(); else if (STG.ok && SBH.on) stgRefl(); if (THM.on && SW.on) thmRender(); else if (BLOOM.c) BLOOM.c.render(); else renderer.render(scene, camera); } finally { gqEnd(); progKeep(); }
   if (SC.on) scRender();
 }
 
@@ -16494,7 +16494,7 @@ function sbPut(k, x, z, ry, fit, hide, y) {
   const root = SW.g; for (const b of hide || []) if (b) b.userData.noMerge = 1; const rec = { k, x, z, hide: hide || [], o: null, y: y != null ? y : z < -10.05 ? -SBH.H : 0 }; if (SBH.props) SBH.props.push(rec); // 모델이 오면 숨길 자리표시 상자는 합치지 않는다
   sbModel(k).then((m) => { if (!m || SW.g !== root) return; const o = m.clone(), sz = m.userData.sz;
     if (fit.s) o.scale.set(fit.s[0] / sz.x, fit.s[1] / sz.y, fit.s[2] / sz.z); else o.scale.setScalar(fit.h ? fit.h / sz.y : fit.w / sz.x);
-    o.position.set(x, y != null ? y : z < -10.05 ? -SBH.H : 0, z); o.rotation.y = ry || 0; root.add(o); rec.o = o; if (k === 'vend') o.traverse((q) => { if (q.isMesh && q.material && q.material.map) { q.material = q.material.clone(); q.material.emissive = new THREE.Color('#ffffff'); q.material.emissiveMap = q.material.map; q.material.emissiveIntensity = 0.7; } }); if (rec.gone) o.visible = false; for (const b of hide || []) if (b) b.visible = false; });
+    o.position.set(x, y != null ? y : z < -10.05 ? -SBH.H : 0, z); o.rotation.y = ry || 0; root.add(o); rec.o = o; if (STG.ok) giAll(o); if (k === 'vend') o.traverse((q) => { if (q.isMesh && q.material && q.material.map) { q.material = q.material.clone(); q.material.emissive = new THREE.Color('#ffffff'); q.material.emissiveMap = q.material.map; q.material.emissiveIntensity = 0.7; } }); if (rec.gone) o.visible = false; for (const b of hide || []) if (b) b.visible = false; });
 }
 // 벽 광고 포스터(Higgsfield로 만든 그림) — 테두리 + 조명 받는 광고판
 function sbPoster(n, x, z, ry, y) {
@@ -16693,12 +16693,22 @@ function sbDress(R) {
 }
 function dEnvApply() { if (DR.envOn || !DR.env.length || !envMapGet()) return; DR.envOn = true; for (const [m, k] of DR.env) { m.envMap = ENVM.t; m.envMapIntensity = k; m.needsUpdate = true; } }
 // 매 장: 천장은 1인칭에서만, 객실 지붕은 안에 들어가면 숨김, 등 깜빡임·불빛 일렁임, 정전이면 끈다
+// 발밑 그늘: 햇빛이 없는 곳(골목 · 역)에서 사람이 바닥에서 떠 보이지 않게
+const FSH = { m: null };
+function footSh() {
+  const on = VW.m === 1 && (ALY.on || STG.g === SW.g && STG.ok && !CTY.on); if (!on) { if (FSH.m) FSH.m.visible = false; return; }
+  if (!FSH.m) { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); FSH.m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, fog: false, alphaMap: canvasTex(64, 64, (c, W) => { c.fillStyle = '#000'; c.fillRect(0, 0, W, W); const r = c.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); r.addColorStop(0, 'rgb(158,158,158)'); r.addColorStop(0.35, 'rgb(104,104,104)'); r.addColorStop(0.7, 'rgb(34,34,34)'); r.addColorStop(1, 'rgb(0,0,0)'); c.fillStyle = r; c.fillRect(0, 0, W, W); }) }), 40); FSH.m.frustumCulled = false; FSH.m.renderOrder = 1; FSH.o = new THREE.Object3D(); }
+  if (FSH.m.parent !== scene) scene.add(FSH.m); FSH.m.visible = true; let n = 0; const o = FSH.o;
+  for (const a of G.actors) { if (n >= 40) break; const r = a.ch && a.ch.root; if (!r || a.removed || !r.visible && a !== P.a) continue; const L = a.alive ? 1 : 1.7; o.position.set(a.x, r.position.y + 0.015, a.z); o.rotation.y = a.yaw || 0; o.scale.set(1.05 * (a.alive ? 1 : 1.25), 1, 1.05 * L); o.updateMatrix(); FSH.m.setMatrixAt(n++, o.matrix); }
+  FSH.m.count = n; FSH.m.instanceMatrix.needsUpdate = true;
+}
 function dChars(dt) {
-  if (GI.ok && (CTY.on || (ALY.on && GI.V.aly))) { for (const o of G.actors) if (o.ch && o.ch.model && !o.ch._gi) { o.ch._gi = 1; giAll(o.ch.root); } if (FR.env && FR.mats && !FR.gi) { FR.gi = 1; FR.mats.forEach(giMat); } }
+  footSh();
+  if (GI.ok && (CTY.on || (ALY.on && GI.V.aly) || STG.g === SW.g)) { for (const o of G.actors) if (o.ch && o.ch.model && !o.ch._gi) { o.ch._gi = 1; giAll(o.ch.root); } if (FR.env && FR.mats && !FR.gi) { FR.gi = 1; FR.mats.forEach(giMat); } }
   DR.ct = (DR.ct || 0) - dt; if (DR.ct <= 0) { DR.ct = 0; const S = DR.cs || (DR.cs = new Set()); for (const o of G.actors) if (o.ch && o.ch.model && !o.ch._dl) { o.ch._dl = 1; o.ch.root.traverse((m) => { if (m.isSkinnedMesh && m.material && m.material.isMeshStandardMaterial && !S.has(m.material.uuid)) { S.add(m.material.uuid); m.material.color.multiplyScalar(o.team === FOE ? 1.5 : /^(swat|cop|alpha)/.test(o.ch.key) ? 2.6 : /^sp/.test(o.ch.key) ? 1.5 : 0.82); if (o.team !== 'civ' && !m.material.envMap && envMapGet()) { m.material.envMap = ENVM.t; m.material.envMapIntensity = 0.45; m.material.needsUpdate = true; } } }); } }
 }
 function sbDressTick(dt) {
-  if (CTY.on || ALY.on) { dChars(dt); return; } if (!DR.fp) return; dEnvApply(); const q = VW.m === 3, a = P.a, t = G.t || 0; DR.fp.visible = !q; for (const o of DR.fpo) o.visible = !q; const bo = BO.on; DR.pools.visible = !bo; DR.shaft.opacity = bo ? 0 : 1;
+  if (CTY.on || ALY.on) { dChars(dt); return; } if (!DR.fp) return; dEnvApply(); stgTick(); const q = VW.m === 3, a = P.a, t = G.t || 0; DR.fp.visible = !q; for (const o of DR.fpo) o.visible = !q; const bo = BO.on; DR.pools.visible = !bo; DR.shaft.opacity = bo ? 0 : 1;
   for (const g of DR.roofs) { const cx = g.userData.cx; g.visible = !(q && a && Math.abs(a.x) < 3.9 && a.z < -10 && !(a.dk || a.fy > 0.2)); void cx; }
   const f = Math.sin(t * 31) * Math.sin(t * 7.3 + 1) > 0.25 ? 1 : 0.14; DR.m.lampF.color.setScalar(bo ? 0.08 : f); DR.m.lamp.color.set(bo ? '#14161a' : '#f1f6ff'); if (bo !== DR.bo) { DR.bo = bo; for (const [m, k] of DR.env) m.envMapIntensity = bo ? k * 0.12 : k; for (const p of SBH.props) if (p.k === 'vend' && p.o) p.o.traverse((m) => { if (m.isMesh) m.material.emissiveIntensity = bo ? 0 : 0.7; }); }
   { const A = DR.air, c = camera.position, p = A.geometry.attributes.position, s = DR.airP; A.visible = !q; if (!q) { for (let i = 0; i < s.length; i += 3) { const w = (v, m) => ((v % m) + m) % m; p.array[i] = c.x - 8 + w(s[i] + t * 0.11 + Math.sin(t * 0.3 + i) * 0.2 - c.x, 16); p.array[i + 1] = c.y - 2 + w(s[i + 1] + t * 0.05 - c.y, 4); p.array[i + 2] = c.z - 8 + w(s[i + 2] + Math.cos(t * 0.23 + i) * 0.25 - c.z, 16); } p.needsUpdate = true; } }
@@ -16722,11 +16732,11 @@ function plzMat(k) {
   if (k === 'ext') { m.alphaTest = 0.5; m.side = THREE.DoubleSide; m.onBeforeCompile = (sh) => { sh.uniforms.uT = CTY.t; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aS; uniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float g = aS * (0.62 + 0.38 * sin(uT * 0.43 + position.x * 0.05)); vec3 q = position; transformed += g * vec3(0.10 * sin(uT * 1.7 + q.x * 0.9 + q.y * 1.1), 0.05 * sin(uT * 2.3 + q.x * 0.8 + q.z * 0.6), 0.24 * sin(uT * 1.5 + q.x * 0.55 + q.y * 0.8) + 0.05 * sin(uT * 4.7 + q.x * 1.9)); }'); }; }
   return m;
 }
-function plzBuild(G0) {
-  if (!PLZ.ok) return; const J = PLZ.d, n = J.n, b = PLZ.b; let o = 0; const P = new Uint16Array(b, o, n * 12); o += n * 24; const U = new Uint16Array(b, o, n * 8); o += n * 16; const N = new Int8Array(b, o, n * 12); o += n * 12; const T = new Uint8Array(b, o, n * 4), sx = J.hi.map((v, i) => (v - J.lo[i]) / 65535), MT = {};
-  for (const [k, s, c, um] of J.g) { const p = new Float32Array(c * 12), u = new Float32Array(c * 8), t = new Uint8Array(c * 12), I = c * 4 > 65535 ? new Uint32Array(c * 6) : new Uint16Array(c * 6), sw = k === 'ext' ? new Float32Array(c * 4) : null; for (let q = 0; q < c; q++) { const a = s + q; for (let v = 0; v < 4; v++) { for (let e = 0; e < 3; e++) { p[(q * 4 + v) * 3 + e] = J.lo[e] + P[(a * 4 + v) * 3 + e] * sx[e]; t[(q * 4 + v) * 3 + e] = T[a * 4 + e]; } for (let e = 0; e < 2; e++) u[(q * 4 + v) * 2 + e] = U[(a * 4 + v) * 2 + e] / 65535 * um; if (sw) sw[q * 4 + v] = T[a * 4 + 3] / 255; } I.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3], q * 6); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N.slice(s * 12, (s + c) * 12), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(t, 3, true)); if (sw) g.setAttribute('aS', new THREE.BufferAttribute(sw, 1)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, MT[k] || (MT[k] = plzMat(k))); m.receiveShadow = k !== 'mrk'; m.castShadow = false; m.matrixAutoUpdate = false; m.userData.noMerge = 1; if (k === 'mrk') m.renderOrder = 2; G0.add(m); }
-  for (const [x0, x1, z0, z1, h, k] of J.ob) SW.obst.push({ x0, x1, z0, z1, kind: k, low: h < 1.4, hh: h / 2, top: h });
+function plzBuild(G0, D, hi) {
+  D = D || PLZ; if (!PLZ.ok || !D.d) return; const J = D.d, n = J.n, b = D.b; let o = 0; const P = new Uint16Array(b, o, n * 12); o += n * 24; const U = new Uint16Array(b, o, n * 8); o += n * 16; const N = new Int8Array(b, o, n * 12); o += n * 12; const T = new Uint8Array(b, o, n * 4), sx = J.hi.map((v, i) => (v - J.lo[i]) / 65535), MT = {};
+  for (const [k, s, c, um, cl] of J.g) { const p = new Float32Array(c * 12), u = new Float32Array(c * 8), t = new Uint8Array(c * 12), I = c * 4 > 65535 ? new Uint32Array(c * 6) : new Uint16Array(c * 6), sw = k === 'ext' ? new Float32Array(c * 4) : null; for (let q = 0; q < c; q++) { const a = s + q; for (let v = 0; v < 4; v++) { for (let e = 0; e < 3; e++) { p[(q * 4 + v) * 3 + e] = J.lo[e] + P[(a * 4 + v) * 3 + e] * sx[e]; t[(q * 4 + v) * 3 + e] = T[a * 4 + e]; } for (let e = 0; e < 2; e++) u[(q * 4 + v) * 2 + e] = U[(a * 4 + v) * 2 + e] / 65535 * um; if (sw) sw[q * 4 + v] = T[a * 4 + 3] / 255; } I.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3], q * 6); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N.slice(s * 12, (s + c) * 12), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(t, 3, true)); if (sw) g.setAttribute('aS', new THREE.BufferAttribute(sw, 1)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, MT[k] || (MT[k] = plzMat(k))); m.receiveShadow = k !== 'mrk'; m.castShadow = false; m.matrixAutoUpdate = false; m.userData.noMerge = 1; if (k === 'mrk') m.renderOrder = 2; if (hi && cl === 2) hi.push(m); G0.add(m); }
+  for (const [x0, x1, z0, z1, h, k, lo] of J.ob) SW.obst.push({ x0, x1, z0, z1, kind: k, low: h < 1.4, hh: h / 2, top: (lo ? -SBH.H : 0) + h });
 }
 function ctyLoad() { return CTY.p || (CTY.p = fetch('models/city27.json').then((r) => { if (!r.ok) throw new Error(r.status + ' city27'); return r.json(); }).then((j) => Promise.all([cvhLoad(), wrLoad(), lndLoad(), plzLoad()]).then(() => (CTY.d = j))).catch((e) => { CTY.p = null; throw e; })); }
 // ---- 조각을 재질마다 한 덩어리로 모으는 통
@@ -17520,9 +17530,9 @@ addEventListener('mousedown', () => { const d = $('chBr'); if (document.pointerL
 // ================= 서울광장 대표 장소 · 미리 계산한 빛 (2026.12.24)
 // 서울도서관(옛 시청) · 덕수궁 대한문 · 시청역 출입구를 실제 모습에 맞춰 다시 지었다. 빛은 광장 전체를 1m 간격으로 미리 계산해(land/gi.c) 벽 · 차 · 사람 어디에나 비춘다
 const LND = window.__LND = { ok: false, p: null, T: {}, d: null, b: null, m: [], cut: [] };
-const GI = window.__GI = { ok: false, u: { v: { value: null }, g: { value: null }, k: { value: new THREE.Vector4(0, 1, 1, 1) }, fl: { value: 1 }, o: { value: new THREE.Vector4(0, 0, 1, 1) }, s: { value: new THREE.Vector4(1, 1, 9, 0) }, go: { value: new THREE.Vector4(0, 0, 1, 1) } }, d: null, S: new WeakSet(), V: {}, cur: '' };
+const GI = window.__GI = { ok: false, u: { v: { value: null }, g: { value: null }, k: { value: new THREE.Vector4(0, 1, 1, 1) }, fl: { value: 1 }, o: { value: new THREE.Vector4(0, 0, 1, 1) }, s: { value: new THREE.Vector4(1, 1, 9, 0) }, go: { value: new THREE.Vector4(0, 0, 1, 1) }, y: { value: new THREE.Vector4(0, 1, 0.55, 1) } }, d: null, S: new WeakSet(), V: {}, cur: '' };
 const giVol = (j, b) => { const v = new THREE.Data3DTexture(new Uint8Array(b), j.n[0], j.n[1], j.n[2] * 2); v.format = THREE.RGBAFormat; v.type = THREE.UnsignedByteType; v.minFilter = v.magFilter = THREE.LinearFilter; v.unpackAlignment = 1; v.needsUpdate = true; return v; };
-function giUse(k) { const q = GI.V[k]; if (!q || GI.cur === k) return; GI.cur = k; const j = q.j; GI.u.v.value = q.v; GI.u.o.value.set(j.o[0], j.o[1], j.n[0] * j.s, j.n[1] * j.s); GI.u.s.value.set(j.n[2], j.m, j.e || 9, j.gm || 1); if (j.g) GI.u.go.value.set(...j.g); if (q.g) GI.u.g.value = q.g; }
+function giUse(k) { const q = GI.V[k]; if (!q || GI.cur === k) return; GI.cur = k; const j = q.j; GI.u.v.value = q.v; GI.u.o.value.set(j.o[0], j.o[1], j.n[0] * j.s, j.n[1] * j.s); GI.u.s.value.set(j.n[2], j.m, j.e || 9, j.gm || 1); if (j.y) GI.u.y.value.set(...j.y, 1); else GI.u.y.value.set(0, 1, 0.55, 1); if (j.g) GI.u.go.value.set(...j.g); if (q.g) GI.u.g.value = q.g; }
 function lndLoad() {
   if (LND.p) return LND.p; const L = { at: ['ld_at.webp', { an: 8, c: 1, cx: 1 }], mrk: ['al_mark.webp', { an: 4, c: 1, cx: 1 }] }; for (const k of ['ashd', 'ashl', 'giwa', 'sago', 'marb']) { L[k + '_c'] = ['ld_' + k + '_c.jpg', { an: 8 }]; L[k + '_n'] = ['ld_' + k + '_n.jpg', { lin: 1, an: 4 }]; } for (const k of ['gran', 'conc', 'metl']) { L[k + '_c'] = ['al_' + k + '_c.jpg', { an: 8 }]; L[k + '_n'] = ['al_' + k + '_n.jpg', { lin: 1, an: 4 }]; }
   const bin = (n) => fetch('models/' + n).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + n); return r.arrayBuffer(); }).then((b) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }), js = (n) => fetch('models/' + n).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + n); return r.json(); });
@@ -17536,18 +17546,48 @@ function giChunk() {
   C[k] = s.replace(a, `#if defined( GI27 ) && defined( RE_IndirectDiffuse )\n if (uGi.x > 0.5) { vec3 giP = cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, giN = normalize((vec4(geometryNormal, 0.0) * viewMatrix).xyz); vec4 giE = gi27(giP, giN); irradiance = irradiance * giE.a * uGi.z + giE.rgb * uGi.w; }\n#endif\n` + a);
 }
 function giDecl() {
-  return `#define GI27\nprecision highp sampler3D;\nuniform sampler3D tGi; uniform sampler2D tGg; uniform vec4 uGi, uGo, uGs, uGq; uniform float uGf;
-vec4 gi27(vec3 p, vec3 n) { vec3 q = p + n * 0.55; vec2 e = min(q.xz - uGo.xy, uGo.xy + uGo.zw - q.xz); float in0 = smoothstep(0.0, uGs.z, min(e.x, e.y)); if (in0 <= 0.0) return vec4(0.0, 0.0, 0.0, 1.32);
- vec2 uv = (q.xz - uGo.xy) / uGo.zw; float l = min((-1.0 + sqrt(1.0 + 0.36 * max(q.y - 0.4, 0.0))) / 0.18, uGs.x - 1.0), k = 0.5 / uGs.x; vec4 A = texture(tGi, vec3(uv, (l + 0.5) * k)), B = texture(tGi, vec3(uv, (l + 0.5) * k + 0.5)); float fl = mix(1.0, uGf, B.a), up = 1.0 - smoothstep(26.0, 34.0, q.y);
+  return `#define GI27\nprecision highp sampler3D;\nuniform sampler3D tGi; uniform sampler2D tGg; uniform vec4 uGi, uGo, uGs, uGq, uGy; uniform float uGf;
+vec4 gi27(vec3 p, vec3 n) { vec3 q = p + n * uGy.z; vec2 e = min(q.xz - uGo.xy, uGo.xy + uGo.zw - q.xz); float in0 = smoothstep(0.0, uGs.z, min(e.x, e.y)); if (in0 <= 0.0) return vec4(0.0, 0.0, 0.0, 1.32);
+ vec2 uv = (q.xz - uGo.xy) / uGo.zw; float l = min((-1.0 + sqrt(1.0 + 0.36 * max(q.y - 0.4, 0.0))) / 0.18, uGs.x - 1.0), k = 0.5 / uGs.x; if (uGi.y > 1.5) l = clamp((q.y - uGy.x) / uGy.y - 0.5, 0.0, uGs.x - 1.0); // 역은 층 간격이 고르다
+ vec4 A = texture(tGi, vec3(uv, (l + 0.5) * k)), B = texture(tGi, vec3(uv, (l + 0.5) * k + 0.5)); float fl = mix(uGy.w, uGf, B.a), up = 1.0 - smoothstep(26.0, 34.0, q.y);
  if (uGi.y < 0.5 && n.y > 0.72 && p.y < 0.16) { vec4 G = texture2D(tGg, vec2((p.x - uGq.x) / uGq.z, 1.0 - (p.z - uGq.y) / uGq.w)); return mix(vec4(0.0, 0.0, 0.0, 1.32), vec4(G.rgb * G.rgb * uGs.w * fl, G.a), in0); }
- vec3 c = A.rgb * A.rgb * uGs.y, d = B.xyz * 2.0 - 1.0; float r = min(length(d), 0.98), w = 0.5 * (1.0 + dot(d / max(r, 0.02), n)), pw = 1.0 + 2.0 * r, a = (1.0 - r) / (1.0 + r); vec3 E = c * 0.25 * (a + (1.0 - a) * (pw + 1.0) * pow(max(w, 0.0), pw)); E *= fl * up; E /= 1.0 + max(E.r, max(E.g, E.b)) * 0.13; return mix(vec4(0.0, 0.0, 0.0, 1.32), vec4(E, A.a), in0); }\n`;
+ vec3 c = A.rgb * A.rgb * uGs.y, d = B.xyz * 2.0 - 1.0; float r = min(length(d), 0.98), w = 0.5 * (1.0 + dot(d / max(r, 0.02), n)), pw = 1.0 + 2.0 * r, a = (1.0 - r) / (1.0 + r); vec3 E = c * 0.25 * (a + (1.0 - a) * (pw + 1.0) * pow(max(w, 0.0), pw)); E *= fl * up; E /= 1.0 + max(E.r, max(E.g, E.b)) * (uGi.y > 1.5 ? 0.30 : 0.13); return mix(vec4(0.0, 0.0, 0.0, 1.32), vec4(E, A.a), in0); }\n`;
 }
 function giMat(m) {
   if (!GI.ok || !m || GI.S.has(m) || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) return; GI.S.add(m); const ob = m.onBeforeCompile, ck = m.customProgramCacheKey, df = ck === THREE.Material.prototype.customProgramCacheKey;
-  m.onBeforeCompile = function (sh, r) { ob.call(m, sh, r); Object.assign(sh.uniforms, { tGi: GI.u.v, tGg: GI.u.g, uGi: GI.u.k, uGf: GI.u.fl, uGo: GI.u.o, uGs: GI.u.s, uGq: GI.u.go }); sh.fragmentShader = giDecl() + sh.fragmentShader; }; m.customProgramCacheKey = () => 'gi|' + (df ? ob.toString() : ck.call(m)); m.needsUpdate = true;
+  m.onBeforeCompile = function (sh, r) { ob.call(m, sh, r); Object.assign(sh.uniforms, { tGi: GI.u.v, tGg: GI.u.g, uGi: GI.u.k, uGf: GI.u.fl, uGo: GI.u.o, uGs: GI.u.s, uGq: GI.u.go, uGy: GI.u.y }); sh.fragmentShader = giDecl() + sh.fragmentShader; }; m.customProgramCacheKey = () => 'gi|' + (df ? ob.toString() : ck.call(m)); m.needsUpdate = true;
 }
 function giAll(o) { if (GI.ok) o.traverse((q) => { if (q.material) for (const m of Array.isArray(q.material) ? q.material : [q.material]) giMat(m); }); }
-function giFrame() { const al = ALY.on && GI.V.aly, on = GI.ok && (CTY.on || al); if (on) giUse(al ? 'aly' : 'city'); GI.u.k.value.set(on ? 1 : 0, al ? 1 : 0, al ? 0.16 : GI.sky, al ? 1.0 : GI.loc); if (!on) return; GLN.u.value = VW.m === 3 && !CTY.fly && G.state !== 'title' ? 0.16 : 0.42; const t = CTY.t.value; GI.u.fl.value = 0.86 + 0.13 * Math.sin(t * 9.1) * Math.sin(t * 5.3 + 1.0) + 0.09 * Math.sin(t * 17.7 + 2.0) * Math.sin(t * 13.1); }
+// ---- 역 빛 상자: 형광등 · 안내판 · 불이 벽과 천장에서 튕긴 빛을 0.4m 칸마다 미리 계산해 둔 것(등 21개를 매 점마다 더하던 일을 대신한다)
+const STG = window.__STG = { p: null, ok: false, k: 1, sky: 0.10 };
+const stgIn = () => STG.ok && SW.on && SW.act === 2027 && !CTY.on && !ALY.on;
+function stgLoad() {
+  return STG.p || (STG.p = fetch('models/st_gi.bin').then((r) => { if (!r.ok) throw new Error('st_gi'); return r.arrayBuffer(); }).then((b) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }).then((b) => { const j = { o: [-20.6, -34.2], n: [103, 157, 13], s: 0.4, m: 90, e: 0.3, y: [-2.4, 0.5, 0.3] }; if (b.byteLength !== 103 * 157 * 13 * 8) throw new Error('st_gi size'); GI.V.sta = { j, v: giVol(j, b) }; GI.ok = true; giChunk(); STG.ok = true; }).then(() => { for (const k of ['bench','esc','gate','hyd','shelf','train','vend']) sbModel(k); return Promise.all([plzLoad(), fetch('models/stp.json').then((r) => { if (!r.ok) throw new Error('stp'); return r.json(); }), fetch('models/stp.bin').then((r) => { if (!r.ok) throw new Error('stp'); return r.arrayBuffer(); }).then((b) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; })]); }).then(([, j, b]) => { STG.d = j; STG.b = b; }).catch((e) => { console.warn('st_gi', e); }).then(() => { if (stgIn() && SBH.on && SW.g) stgOn(); }));
+}
+// 윤이 나는 돌바닥: 역 안을 거꾸로 한 번 더(3분의 1 크기로) 그려 바닥에 비춘다. 거친 곳일수록 흐리게
+const STR = { rt: null, c: null, f: [], u: { r: { value: null }, m: { value: new THREE.Matrix4() }, o: { value: 0 }, y: { value: 0 } } };
+function stgFloor(m) {
+  if (!m || m.userData.stR) return; m.userData.stR = 1; const ob = m.onBeforeCompile, ck = m.customProgramCacheKey, df = ck === THREE.Material.prototype.customProgramCacheKey;
+  m.onBeforeCompile = function (sh, r) { ob.call(m, sh, r); sh.uniforms.tRfS = STR.u.r; sh.uniforms.uRmS = STR.u.m; sh.uniforms.uRoS = STR.u.o; sh.uniforms.uRyS = STR.u.y; sh.fragmentShader = 'uniform sampler2D tRfS; uniform mat4 uRmS; uniform float uRoS, uRyS;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `if (uRoS > 0.5) { vec3 sP = cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz; if (abs(sP.y - uRyS) < 0.06) { vec4 q = uRmS * vec4(sP, 1.0); vec3 sV = normalize(cameraPosition - sP); float cs = clamp(sV.y, 0.0, 1.0), gl = 1.0 - smoothstep(0.22, 0.95, roughnessFactor), F = (0.05 + 0.55 * pow(1.0 - cs, 3.0)) * (0.30 + 0.70 * gl); vec2 ru = q.xy / q.w; vec3 R = textureLod(tRfS, ru, 1.2 + roughnessFactor * 3.2).rgb; R = min(R, vec3(4.0)); outgoingLight = outgoingLight * (1.0 - F * 0.75) + R * F; } }
+#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'stR|' + (df ? ob.toString() : ck.call(m)); m.needsUpdate = true;
+}
+const stRV = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Matrix4(), new THREE.Vector2(), new THREE.Plane(), new THREE.Vector4(), new THREE.Vector4()];
+function stgRefl() {
+  const on = stgIn() && STG.g === SW.g && DQ.lv <= 1 && VW.m === 1 && !BO.on && !(THM.on) && !window.__noRf; STR.u.o.value = 0; if (!on) return;
+  if (!STR.rt) { STR.rt = new THREE.WebGLRenderTarget(512, 256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); STR.u.r.value = STR.rt.texture; STR.c = new THREE.PerspectiveCamera(); }
+  if (STR.g !== SW.g) { STR.g = SW.g; STR.f = []; SW.g.traverse((o) => { if (o.isMesh && o.material === DR.m.floor) STR.f.push(o); }); }
+  const [p, t, u, R, z, pl, cp, q] = stRV, c = STR.c; renderer.getDrawingBufferSize(z); const w = Math.max(2, Math.round(z.x / 3)), h = Math.max(2, Math.round(z.y / 3)); if (STR.rt.width !== w || STR.rt.height !== h) STR.rt.setSize(w, h);
+  camera.updateMatrixWorld(); p.setFromMatrixPosition(camera.matrixWorld); const y0 = p.y > 0.45 ? 0.005 : -SBH.H + 0.005; R.extractRotation(camera.matrixWorld); t.set(0, 0, -1).applyMatrix4(R).add(p); u.set(0, 1, 0).applyMatrix4(R); c.position.set(p.x, 2 * y0 - p.y, p.z); c.up.set(u.x, -u.y, u.z); c.lookAt(t.x, 2 * y0 - t.y, t.z); c.updateMatrixWorld(); c.projectionMatrix.copy(camera.projectionMatrix);
+  STR.u.y.value = y0; STR.u.m.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+  pl.normal.set(0, 1, 0); pl.constant = -(y0 + 0.012); pl.applyMatrix4(c.matrixWorldInverse); cp.set(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant); const e = c.projectionMatrix.elements; q.set((Math.sign(cp.x) + e[8]) / e[0], (Math.sign(cp.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); cp.multiplyScalar(2 / cp.dot(q)); e[2] = cp.x; e[6] = cp.y; e[10] = cp.z + 1; e[14] = cp.w; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); // 바닥 아래는 잘라 낸다
+  const rt0 = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate, nu = renderer.shadowMap.needsUpdate, ac = renderer.autoClear, cv = camera.visible, av = DR.air && DR.air.visible; camera.visible = false; if (DR.air) DR.air.visible = false; if (FSH.m) FSH.m.visible = false; for (const o of STR.f) o.visible = false; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; renderer.autoClear = true;
+  try { renderer.setRenderTarget(STR.rt); renderer.render(scene, c); } finally { renderer.setRenderTarget(rt0); renderer.shadowMap.autoUpdate = au; renderer.shadowMap.needsUpdate = nu; renderer.autoClear = ac; camera.visible = cv; if (DR.air) DR.air.visible = av; if (FSH.m) FSH.m.visible = true; for (const o of STR.f) o.visible = true; } STR.u.o.value = 1;
+}
+function stgOn() { if (!STG.ok || !SW.g) return; stgFloor(DR.m.floor); if (STG.d && PLZ.ok && STG.pg !== SW.g) { STG.pg = SW.g; plzBuild(SW.g, STG, DR.fpo); } giAll(SW.g); for (const l of DR.pt) l.visible = false; STG.g = SW.g; }
+function stgTick() {
+  if (!stgIn()) return; if (STG.g !== SW.g) stgOn(); CTY.t.value = G.t || 0; giFrame(); if (!BO.on) moon.intensity = 0;
+}
+function giFrame() { const al = ALY.on && GI.V.aly, st = !al && !CTY.on && stgIn(), on = GI.ok && (CTY.on || al || st); if (on) giUse(al ? 'aly' : st ? 'sta' : 'city'); GI.u.k.value.set(on ? 1 : 0, al ? 1 : st ? 2 : 0, al ? 0.16 : st ? (BO.on ? 1 : STG.sky) : GI.sky, al ? 1.0 : st ? STG.k : GI.loc); if (st) GI.u.y.value.w = BO.on ? 0.012 : 1; if (!on) return; GLN.u.value = VW.m === 3 && !CTY.fly && G.state !== 'title' ? 0.16 : 0.42; const t = CTY.t.value; GI.u.fl.value = 0.86 + 0.13 * Math.sin(t * 9.1) * Math.sin(t * 5.3 + 1.0) + 0.09 * Math.sin(t * 17.7 + 2.0) * Math.sin(t * 13.1); }
 GI.sky = 0.66; GI.loc = 1.6;
 // ---- 모형
 function lndMat(k) {
@@ -18096,6 +18136,7 @@ function sbBuild() {
   sbApplyWUV();
   sbMerge(); gxBloodInit(); // 움직이지 않는 상자·바닥·벽을 재질별로 한 덩어리로 (그리기 호출 1100 → 수백)
   sbEmergency(); // 정전 때만 보이는 비상등
+  stgOn();
 }
 // 정적 상자 합치기: 같은 모양의 재질끼리 묶어 위치를 굳힌 한 메시로. 내장 그래픽에서 버벅임의 주원인(그리기 호출)을 줄인다
 // 지하역은 해 그림자가 거의 움직이지 않는다: 그림자 지도는 4장에 한 번만 다시 그리고, 화면 배율은 1.25배까지만
@@ -20415,7 +20456,7 @@ const FACEU = {}; blobUrl('img_squad.jpg').then((u) => { FACEU.a = u; document.d
 function face27(on) { if (on && !FACEU.b) { blobUrl('img_squad27.jpg').then((u) => { FACEU.b = u; if (SBH.on) face27(true); }).catch(() => {}); return; } const u = on ? FACEU.b : FACEU.a; if (u) document.documentElement.style.setProperty('--face', 'url(' + u + ')'); }
 tcBuild();
 { const n0 = scene.children.length; buildMap(); CAMP.objs = scene.children.slice(n0); CAMP.obst = OBST.slice(); CAMP.trees = TREES.slice(); CAMP.mgs = MGS.slice(); }
-showTitle(); alyLoad().catch(() => {}).then(() => ctyLoad().catch(() => {})); // 첫 구간(골목)부터 받고, 광장은 이어서 받는다
+showTitle(); alyLoad().catch(() => {}).then(() => stgLoad()).then(() => ctyLoad().catch(() => {})); // 첫 구간(골목)부터 받고, 광장은 이어서 받는다
 requestAnimationFrame(frame); setTimeout(async () => { if (window.__CAP) return; frLoad(); }, 1500);
 { const q = new URLSearchParams(location.search); if (q.has('map')) m3Open(q.get('map')); } // ?map 이면 3D 지도부터 연다
 for (const k in VMOD.files) vmodLoad(k); dogLoad();
