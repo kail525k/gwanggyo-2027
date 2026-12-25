@@ -15069,7 +15069,7 @@ function fpSqTick(dt) {
 const AO_LV = 0; // 구석 그림자는 장면을 한 번 더 그린다 → 최고 화질 단계에서만
 function artTick(dt) { if (ART.ao) { const on = !!(vwOn() && VW.m === 1 && !SC.on && SW.on && (GXA[SW.act] || SW.act === 2027) && DQ.lv <= (window.__aoLv == null ? AO_LV : window.__aoLv) && !window.__noAO); if (ART.ao.enabled !== on) ART.ao.enabled = on; } const g = SW.on && GRADE[SW.act] && (SW.act === 67 || SW.act === 2027 || GXA[SW.act]) ? (CTY.on ? GRADE.city : ALY.on ? GRADE.alley : GRADE[SW.act]) : null; if (ART.pass) { if (g) gradeSet(ART.pass.uniforms, g); else if (ART.bloom && ART.bloomK) { ART.bloomK = null; ART.bloom.strength = 0.3; ART.bloom.radius = 0.4; ART.bloom.threshold = 0.9; } } const on = !!g; const on67 = SW.on && SW.act === 67; const a = P.a; ARTL.intensity = on67 && a && G.state === 'play' ? 5.5 : on && a && G.state === 'play' ? (SW.act === 2027 ? (BO.on ? 0.6 : VW.m !== 1 ? 3.2 : 1.6) : VW.m !== 1 ? 5 : 2.4) : 0; pxTick(); gxConeTick(dt); gxDrumTick(dt); if (a) ARTL.position.set(a.x, 2.6, a.z + 0.4); if (!ART.pass) return; const u = ART.pass.uniforms; filmTick(u, dt); fpSqTick(dt); u.uOn.value = on ? 1 : 0; u.uFp.value = 0; u.uTs.value = on && SW.act !== 67 && SW.act !== 2027 && VW.m !== 1 ? 1 : 0; ART.t = (ART.t + dt * 60) % 997; u.uT.value = Math.floor(ART.t); u.uAsp.value = innerWidth / innerHeight; }
 // 자동 화질: 내장 그래픽처럼 느린 PC에서 프레임이 떨어지면 해상도·블룸·그림자를 단계적으로 낮춘다
-const DQ = { s: [], w: 0, bad: 0, fail: [0, 0, 0, 0, 0], fn: [0, 0, 0, 0, 0], lv: Math.max(0, Math.min(4, +(localStorage.getItem('uw_dq3') || 2))), mp: [3.3, 2.2, 1.55, 1.1, 0.72], gpu: 0, gn: 0, base: renderer.getPixelRatio(), last: 0, acc: 0, n: 0, good: 0, t0: 0 };
+const DQ = { s: [], w: 0, bad: 0, fail: [0, 0, 0, 0, 0], fn: [0, 0, 0, 0, 0], lv: Math.max(0, Math.min(4, +(localStorage.getItem('uw_dq4') || (TOUCH ? 2 : 1)))), mp: [3.3, 2.2, 1.55, 1.1, 0.72], gpu: 0, gn: 0, base: renderer.getPixelRatio(), last: 0, acc: 0, n: 0, good: 0, t0: 0 };
 // 픽셀 느낌 화면: 1923 경성 쿼터뷰에서는 낮은 해상도로 그린 뒤 각지게 키운다(성능도 좋아짐)
 const PX = { on: false, H: 500 };
 function pxWant() { return !!(window.__PX && SW.on && GXA[SW.act]); } // 픽셀(도트) 모드는 끄고 원래 해상도로 부드럽게 그린다
@@ -15093,7 +15093,7 @@ function dqApply() {
   if (ART.bloom) ART.bloom.enabled = lv < 4; if (BLOOM.c) { const n = lv >= 3 ? 0 : lv === 2 ? 2 : 4; for (const t of [BLOOM.c.renderTarget1, BLOOM.c.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); } }
   // 그림자를 아예 끄면 모든 재질을 다시 만들어 몇 초 멈춘다 → 끄지 않고, 낮은 단계에선 그림자 지도를 3장에 한 번만 다시 그린다
   DQ.shEvery = lv >= 3 ? 3 : 1; if (SW.on && SW.act === 2027) DQ.shEvery = Math.max(4, lv >= 3 ? 6 : 4); renderer.shadowMap.autoUpdate = DQ.shEvery === 1;
-  try { localStorage.setItem('uw_dq3', String(lv)); localStorage.removeItem('uw_dq2'); } catch (e) {}
+  try { localStorage.setItem('uw_dq4', String(lv)); localStorage.removeItem('uw_dq3'); } catch (e) {}
 }
 function progKeep() { const L = renderer.info.programs; if (!L || L.length === progKeep.n && L[L.length - 1] === progKeep.p) return; for (const p of L) if (!p.a1k) { p.a1k = 1; p.usedTimes++; } progKeep.n = L.length; progKeep.p = L[L.length - 1]; }
 const GQ = { ext: null, q: null, on: false, n: 0 };
@@ -15101,11 +15101,11 @@ function gqBegin() { if (GQ.ext === null) { const gl = renderer.getContext(); GQ
 function gqEnd() { if (GQ.on) { GQ.gl.endQuery(GQ.ext.TIME_ELAPSED_EXT); GQ.on = false; } }
 function dqTick() {
   const now = performance.now(), d = now - (DQ.last || now), key = G.state + (SW.on ? SW.act + '.' + VW.m + CTY.on : ''); DQ.last = now;
-  if (DQ.key !== key) { DQ.key = key; DQ.w = Math.max(DQ.w, now + 3000); DQ.s.length = 0; DQ.bad = 0; } // 새 장면·새 시점은 준비하느라 잠깐 느리다: 그 순간으로 화질을 정하지 않는다
-  if (G.state !== 'play' || d <= 0 || document.hidden || now < DQ.w || d > 220) return;
+  if (DQ.key !== key) { DQ.key = key; DQ.w = Math.max(DQ.w, now + 5000); DQ.s.length = 0; DQ.acc = 0; DQ.bad = 0; } // 새 장면·새 시점은 준비하느라 잠깐 느리다: 그 순간으로 화질을 정하지 않는다
+  if (G.state !== 'play' || d <= 0 || document.hidden || !document.hasFocus() || now < DQ.w || d > 220) return; // 다른 창을 쓰는 동안은 브라우저가 일부러 늦춘다: 그때 값으로 화질을 내리지 않는다
   DQ.s.push(d); DQ.acc += d; if (DQ.acc < 2000) return; const S = DQ.s.sort((a, b) => a - b), md = S[S.length >> 1], hi = S[Math.floor(S.length * 0.8)]; const miss = S.filter((v) => v > 25).length / S.length; DQ.s = []; DQ.acc = 0; DQ.md = md; DQ.miss = miss;
   if (md > 23 || hi > 24.5 || miss > 0.06) { DQ.good = 0; if (DQ.lv < 4 && (DQ.lv < 2 || !GQ.ext || DQ.gn < 4 || DQ.gpu > 10) && (DQ.bad += md > 30 ? 2 : 1) >= 2) { DQ.fail[DQ.lv] = now + 9e4 * ++DQ.fn[DQ.lv]; DQ.lv++; DQ.bad = 0; DQ.gn = 0; dqApply(); DQ.w = now + 1500; } }
-  else { DQ.bad = 0; if (DQ.lv > 0 && md < 19 && miss < 0.012 && now > DQ.fail[DQ.lv - 1] && (GQ.ext ? DQ.gn > 5 && DQ.gpu * DQ.mp[DQ.lv - 1] / DQ.mp[DQ.lv] < 9 : !DQ.fn[DQ.lv - 1])) { if (++DQ.good >= 8) { DQ.lv--; DQ.good = 0; DQ.gn = 0; dqApply(); DQ.w = now + 1500; } } else DQ.good = 0; } // 60Hz 화면은 아무리 빨라도 16.7ms다: 꾸준히 60장이 나오면 한 단계씩 다시 올린다
+  else { DQ.bad = 0; if (DQ.lv > 0 && md < 19 && miss < 0.012 && now > DQ.fail[DQ.lv - 1]) { if (++DQ.good >= 4) { DQ.lv--; DQ.good = 0; DQ.gn = 0; dqApply(); DQ.w = now + 1500; } } else DQ.good = 0; } // 60Hz 화면은 아무리 빨라도 16.7ms다: 꾸준히 60장이 나오면 한 단계씩 올려 본다(그래픽카드 시간은 한가하면 느긋하게 재져서 올릴지 말지의 근거로 쓰지 않는다). 올렸다가 떨어지면 내리고 1분 30초부터 점점 길게 쉰다
 }
 const BLOOM = { c: null };
 if (!TOUCH) (async () => {
