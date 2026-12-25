@@ -100,6 +100,9 @@ body.vwa #feed{zoom:.75;opacity:.8}
 .dn.heal{color:#5fe08a}
 .dn.tag{font:900 21px/1 'Pretendard Variable','Noto Sans KR';color:#4fb6ff}
 .dn.tag.gold{color:#ffc94a}
+body.vwa .dn{font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+body.vwa .dn.tag{font:600 13px/1 'Pretendard Variable','Noto Sans KR';color:#dbe6ef;letter-spacing:.02em}
+body.vwa .dn.tag.gold{color:#e9c46a}
 @keyframes up{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
 #hud{position:absolute;inset:0;pointer-events:none}
 #hud[hidden]{display:none}
@@ -1991,10 +1994,10 @@ function addTele(o) {
   if (!o.friendly && o.kind === 'circle' && P.a && D.on && Math.hypot(o.x - P.a.x, o.z - P.a.z) < 6.5 && rl('nadeC', 7000)) callout(nearAlly(P.a.x, P.a.z) || P.a, o.r <= 3.2 ? '수류탄! 피해!' : '포탄 온다! 피해!', 2);
   const g = new THREE.Group(); g.position.set(o.x, 0.05, o.z); g.rotation.y = o.yaw || 0; scene.add(g);
   const col = o.blue ? '#4fb6ff' : o.friendly ? '#ff9a3a' : '#ff3b2e';
-  let edgeM, fill;
+  let edgeM, fill; const tq = VW.m === 1 && vwOn() && SW.on && SW.act === 2027 ? 0.28 : 1; // 1인칭에서는 바닥을 덮지 않게 테두리 위주로
   if (o.kind === 'circle') {
-    edgeM = new THREE.Mesh(new THREE.RingGeometry(o.r - 0.12, o.r, 48), teleMat(col, 0.95)); fill = new THREE.Mesh(new THREE.CircleGeometry(o.r, 48), teleMat(col, 0.28));
-    const base = new THREE.Mesh(new THREE.CircleGeometry(o.r, 48), teleMat(col, 0.12)); base.rotation.x = -Math.PI / 2; g.add(base);
+    edgeM = new THREE.Mesh(new THREE.RingGeometry(o.r - (tq < 1 ? 0.07 : 0.12), o.r, 48), teleMat(col, tq < 1 ? 0.6 : 0.95)); fill = new THREE.Mesh(new THREE.CircleGeometry(o.r, 48), teleMat(col, 0.28 * tq));
+    const base = new THREE.Mesh(new THREE.CircleGeometry(o.r, 48), teleMat(col, 0.12 * tq)); base.rotation.x = -Math.PI / 2; g.add(base);
   } else if (o.kind === 'cone') {
     const h = o.ang / 2;
     edgeM = new THREE.Mesh(new THREE.RingGeometry(o.r - 0.15, o.r, 40, 1, -Math.PI / 2 - h, o.ang), teleMat(col, 0.95));
@@ -14808,7 +14811,7 @@ function hfxFace(x, z, dx, dz, maxd, only) {
   return { x: hx, z: hz, nx: ds[1], nz: ds[2] };
 }
 function hfxStick(f, mat, sz, y, list, cap) {
-  hfxInit(); const m = new THREE.Mesh(HFX.pg, mat); m.position.set(f.x + f.nx * 0.025, y, f.z + f.nz * 0.025); m.rotation.set(0, Math.atan2(f.nx, f.nz), 0); m.rotateZ(Math.random() * 0.5 - 0.25); m.scale.set(sz, sz, 1); m.renderOrder = 4; SW.g.add(m);
+  hfxInit(); HFX.wm.color.setScalar(ALY.on || CTY.on ? 0.40 : 1); const m = new THREE.Mesh(HFX.pg, mat); m.position.set(f.x + f.nx * 0.025, y, f.z + f.nz * 0.025); m.rotation.set(0, Math.atan2(f.nx, f.nz), 0); m.rotateZ(Math.random() * 0.5 - 0.25); m.scale.set(sz, sz, 1); m.renderOrder = 4; SW.g.add(m);
   list.push(m); while (list.length > cap) { const o = list.shift(); if (o.parent) o.parent.remove(o); }
 }
 // 적이 총에 맞은 순간: 피 안개 + 날아가는 피 방울 + 뒤쪽 벽 피자국
@@ -15076,7 +15079,7 @@ const ART_SHADER = {
 const ARTL = new THREE.PointLight('#ffd9a8', 0, 7.5, 1.7); scene.add(ARTL);
 // 시네마 색보정 프리셋: 67(기존) · 112 종로 밤(가로등 주황/그늘 청색) · 117 눈 내린 새벽(차갑게) · 1923 효제동 새벽(회청 → 아침 햇살)
 const GRADE = {
-  alley: { sat: 1.10, cool: [0.94, 0.99, 1.06], warm: [1.06, 1.0, 0.93], con: 1.10, vig: 0.5, gr: 0.0, lift: 0.010, bl: [0.32, 0.42, 0.92] },
+  alley: { sat: 1.10, cool: [0.94, 0.99, 1.06], warm: [1.06, 1.0, 0.93], con: 1.10, vig: 0.72, gr: 0.0, lift: 0.010, bl: [0.32, 0.42, 0.92] },
   67: { sat: 0.82, cool: [0.84, 0.97, 1.08], warm: [1.10, 1.0, 0.84], con: 1.1, vig: 0.62, gr: 0.03, lift: 0.022, bl: [0.55, 0.4, 0.82] },
   112: { sat: 0.9, cool: [0.84, 0.94, 1.08], warm: [1.16, 1.0, 0.8], con: 1.06, vig: 0.42, gr: 0.01, lift: 0.042, bl: [0.55, 0.55, 0.7] },
   117: { sat: 0.92, cool: [0.9, 0.97, 1.08], warm: [1.03, 1.0, 0.96], con: 1.1, vig: 0.34, gr: 0.01, lift: 0.02, bl: [0.45, 0.5, 0.74] },
@@ -15110,7 +15113,7 @@ function fpSqTick(dt) {
   const h = ord + mem; if (FPSQ.h !== h) { FPSQ.h = h; FPSQ.el.innerHTML = h; }
 }
 const AO_LV = 0; // 구석 그림자는 장면을 한 번 더 그린다 → 최고 화질 단계에서만
-function artTick(dt) { if (ART.pass && P) { P.sup = Math.max(0, (P.sup || 0) - dt * 0.42); ART.pass.uniforms.uSup.value = SW.on && VW.m === 1 && G.state === 'play' ? P.sup * P.sup * (3 - 2 * P.sup) : 0; } if (ART.ao) { const on = !!(vwOn() && VW.m === 1 && !SC.on && SW.on && (GXA[SW.act] || SW.act === 2027) && !ALY.on && DQ.lv <= (window.__aoLv == null ? AO_LV : window.__aoLv) && !window.__noAO); if (ART.ao.enabled !== on) ART.ao.enabled = on; } const g = SW.on && GRADE[SW.act] && (SW.act === 67 || SW.act === 2027 || GXA[SW.act]) ? (CTY.on ? GRADE.city : ALY.on ? GRADE.alley : GRADE[SW.act]) : null; if (ART.pass) { if (g) gradeSet(ART.pass.uniforms, g); else if (ART.bloom && ART.bloomK) { ART.bloomK = null; ART.bloom.strength = 0.3; ART.bloom.radius = 0.4; ART.bloom.threshold = 0.9; } } const on = !!g; const on67 = SW.on && SW.act === 67; const a = P.a; ARTL.intensity = on67 && a && G.state === 'play' ? 5.5 : on && a && G.state === 'play' ? (SW.act === 2027 ? (BO.on ? 0.6 : VW.m !== 1 ? 3.2 : 1.6) : VW.m !== 1 ? 5 : 2.4) : 0; pxTick(); gxConeTick(dt); gxDrumTick(dt); if (a) ARTL.position.set(a.x, 2.6, a.z + 0.4); if (!ART.pass) return; const u = ART.pass.uniforms; filmTick(u, dt); fpSqTick(dt); u.uOn.value = on ? 1 : 0; u.uFp.value = 0; u.uTs.value = on && SW.act !== 67 && SW.act !== 2027 && VW.m !== 1 ? 1 : 0; ART.t = (ART.t + dt * 60) % 997; u.uT.value = Math.floor(ART.t); u.uAsp.value = innerWidth / innerHeight; }
+function artTick(dt) { if (ART.pass && P) { P.sup = Math.max(0, (P.sup || 0) - dt * 0.42); ART.pass.uniforms.uSup.value = SW.on && VW.m === 1 && G.state === 'play' ? P.sup * P.sup * (3 - 2 * P.sup) : 0; } if (ART.ao) { const on = !!(vwOn() && VW.m === 1 && !SC.on && SW.on && (GXA[SW.act] || SW.act === 2027) && !ALY.on && !CTY.on && DQ.lv <= (window.__aoLv == null ? AO_LV : window.__aoLv) && !window.__noAO); if (ART.ao.enabled !== on) ART.ao.enabled = on; } const g = SW.on && GRADE[SW.act] && (SW.act === 67 || SW.act === 2027 || GXA[SW.act]) ? (CTY.on ? GRADE.city : ALY.on ? GRADE.alley : GRADE[SW.act]) : null; if (ART.pass) { if (g) gradeSet(ART.pass.uniforms, g); else if (ART.bloom && ART.bloomK) { ART.bloomK = null; ART.bloom.strength = 0.3; ART.bloom.radius = 0.4; ART.bloom.threshold = 0.9; } } const on = !!g; const on67 = SW.on && SW.act === 67; const a = P.a; ARTL.intensity = on67 && a && G.state === 'play' ? 5.5 : on && a && G.state === 'play' ? (SW.act === 2027 ? (BO.on ? 0.6 : VW.m !== 1 ? 3.2 : 1.6) : VW.m !== 1 ? 5 : 2.4) : 0; pxTick(); gxConeTick(dt); gxDrumTick(dt); if (a) ARTL.position.set(a.x, 2.6, a.z + 0.4); if (!ART.pass) return; const u = ART.pass.uniforms; filmTick(u, dt); fpSqTick(dt); u.uOn.value = on ? 1 : 0; u.uFp.value = 0; u.uTs.value = on && SW.act !== 67 && SW.act !== 2027 && VW.m !== 1 ? 1 : 0; ART.t = (ART.t + dt * 60) % 997; u.uT.value = Math.floor(ART.t); u.uAsp.value = innerWidth / innerHeight; }
 // 자동 화질: 내장 그래픽처럼 느린 PC에서 프레임이 떨어지면 해상도·블룸·그림자를 단계적으로 낮춘다
 const DQ = { s: [], w: 0, bad: 0, fail: [0, 0, 0, 0, 0], fn: [0, 0, 0, 0, 0], lv: Math.max(0, Math.min(4, +(localStorage.getItem('uw_dq4') || (TOUCH ? 2 : 1)))), mp: [3.3, 2.2, 1.55, 1.1, 0.72], gpu: 0, gn: 0, base: renderer.getPixelRatio(), last: 0, acc: 0, n: 0, good: 0, t0: 0 };
 // 픽셀 느낌 화면: 1923 경성 쿼터뷰에서는 낮은 해상도로 그린 뒤 각지게 키운다(성능도 좋아짐)
