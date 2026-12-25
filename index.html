@@ -14777,7 +14777,7 @@ function gxWallHit(x, z) {
 
 // ================= 1인칭 타격감: 피 분사·벽 피자국·총알구멍·히트마커·피격 방향 =================
 const GORE_N = ['끔', '보통', '강하게'];
-function view1() { return (SW.act === 2027 || ACT.id === 2027) ? R.view === 1 : R.view !== 3; } // 광교 2027은 위에서 보는 쿼터뷰가 기본(1인칭보다 약 2배 가볍다) — F1을 누르면 1인칭으로 바꿔 기억 // 기본은 1인칭(주력). 3인칭은 설정에서 고르는 보조 시점
+function view1() { return R.view !== 3; } // 기본은 1인칭. F3 이나 설정에서 쿼터뷰를 고르면 기억한다
 const SHK_N = ['끔', '약하게', '보통', '강하게']; function shk() { return R.shk == null ? 2 : R.shk; } // 1인칭 화면 흔들림 세기 (멀미 나면 줄이기)
 const _hfxV = new THREE.Vector3();
 function gore() { return R.gore == null ? 1 : R.gore; }
@@ -16061,7 +16061,7 @@ function drawEdge() {
   const arrow = (sx, sy, col, size, text) => { const top0 = SW.act === 2027 && text ? H * 0.17 : 0;
     const dx = sx - cx, dy = sy - cy; const s = Math.min((cx - m) / Math.abs(dx || 1e-6), (cy - m) / Math.abs(dy || 1e-6)); const x = cx + dx * s, y = Math.max(cy + dy * s, top0), ang = Math.atan2(dy, dx);
     ex.save(); ex.translate(x, y); ex.rotate(ang); ex.fillStyle = col; ex.beginPath(); ex.moveTo(size, 0); ex.lineTo(-size * 0.7, size * 0.75); ex.lineTo(-size * 0.4, 0); ex.lineTo(-size * 0.7, -size * 0.75); ex.closePath(); ex.fill(); ex.restore();
-    if (text) { ex.font = '700 13px "Noto Sans KR", sans-serif'; ex.textAlign = 'center'; ex.fillStyle = col; ex.strokeStyle = 'rgba(0,0,0,.7)'; ex.lineWidth = 3; const tx = x - Math.cos(ang) * 26, ty = y - Math.sin(ang) * 26 + 4; ex.strokeText(text, tx, ty); ex.fillText(text, tx, ty); }
+    if (text) { ex.font = (SW.act === 2027 && VW.m === 1 ? '600 11.5px' : '700 13px') + ' "Noto Sans KR", sans-serif'; ex.textAlign = 'center'; ex.fillStyle = col; ex.strokeStyle = 'rgba(0,0,0,.7)'; ex.lineWidth = SW.act === 2027 && VW.m === 1 ? 2.2 : 3; const tx = x - Math.cos(ang) * 26, ty = y - Math.sin(ang) * 26 + 4; ex.strokeText(text, tx, ty); ex.fillText(text, tx, ty); }
   };
   for (const a of G.actors) {
     if (!a.alive || a.team !== FOE || a.hid || a.flHid) continue;
@@ -16077,7 +16077,9 @@ function drawEdge() {
   if (D.on && D.st === 'place' && D.placing) { const hx = (mouse.nx + 1) / 2 * W, hy = (1 - mouse.ny) / 2 * H; ex.font = '700 14px "Noto Sans KR", sans-serif'; ex.textAlign = 'left'; ex.strokeStyle = 'rgba(0,0,0,.85)'; ex.lineWidth = 4; ex.fillStyle = '#5fe08a'; const t = (TOUCH ? '톡: ' : '좌클릭: ') + CARDS[D.placing].n + ' 배치' + (TOUCH ? '' : ' · Enter 자동'); ex.strokeText(t, hx + 18, hy + 26); ex.fillText(t, hx + 18, hy + 26); }
   if (M.mk && P.a) {
     const [sx, sy] = toScreen(M.mk.x, 1 + (M.mk.y || 0), M.mk.z), dm = Math.round(dist(P.a, M.mk)) + 'm';
-    if (sx > m && sx < W - m && sy > m && sy < H - m) { ex.font = '700 14px "Noto Sans KR", sans-serif'; ex.textAlign = 'center'; ex.strokeStyle = 'rgba(0,0,0,.75)'; ex.lineWidth = 4; ex.fillStyle = '#ffd24a'; const t = M.mk.label + ' · ' + dm; const ty = SW.act === 2027 ? Math.max(sy - 70, H * 0.2) : sy - 70; ex.strokeText(t, sx, ty); ex.fillText(t, sx, ty); }
+    if (sx > m && sx < W - m && sy > m && sy < H - m) { const t = M.mk.label + ' · ' + dm, ty = SW.act === 2027 ? Math.max(sy - 70, H * 0.2) : sy - 70; if (SW.act === 2027 && VW.m === 1) { // 작은 마름모 + 이름 + 거리
+        ex.save(); ex.textAlign = 'center'; ex.shadowColor = 'rgba(0,0,0,.9)'; ex.shadowBlur = 5; ex.strokeStyle = '#ffd24a'; ex.lineWidth = 1.6; ex.fillStyle = 'rgba(255,210,74,.28)'; ex.beginPath(); ex.moveTo(sx, ty - 30); ex.lineTo(sx + 7, ty - 23); ex.lineTo(sx, ty - 16); ex.lineTo(sx - 7, ty - 23); ex.closePath(); ex.fill(); ex.stroke(); ex.font = '600 12px "Noto Sans KR", sans-serif'; ex.fillStyle = 'rgba(244,247,250,.94)'; ex.fillText(M.mk.label, sx, ty); ex.font = '500 11px "Noto Sans KR", sans-serif'; ex.fillStyle = 'rgba(255,218,110,.95)'; ex.fillText(dm, sx, ty + 14); ex.restore(); }
+      else { ex.font = '700 14px "Noto Sans KR", sans-serif'; ex.textAlign = 'center'; ex.strokeStyle = 'rgba(0,0,0,.75)'; ex.lineWidth = 4; ex.fillStyle = '#ffd24a'; ex.strokeText(t, sx, ty); ex.fillText(t, sx, ty); } }
     else arrow(sx, sy, '#ffd24a', 16, M.mk.label + ' ' + dm);
   }
   if (STK.uav > 0) stkDraw(W, H);
@@ -17006,7 +17008,7 @@ function cyTent(x, z, ry, st, G0) { // 5×5m 몽골텐트. 지붕은 쿼터뷰�
   tb(-1.1, 1.5, 0, false); tb(1.2, 1.4, 0.25, true); tb(0.4, -1.4, 0.1, false);
 }
 function cyPhoto(x, z, ry, i) { const k = 'ph' + (1 + i % 4), s = Math.sin(ry), c = Math.cos(ry); cyB(CV.m, 2.1, 1.75, 0.08, x, 1.28, z, ry, '#22262a', 0.01); for (const q of [0, Math.PI]) cyT(CV.t, q ? 'ph' + (1 + (i + 2) % 4) : k, 1.64, 1.64, x + Math.sin(ry + q) * 0.046, 1.28, z + Math.cos(ry + q) * 0.046, ry + q); for (const q of [-0.85, 0.85]) { cyB(CV.m, 0.06, 2.0, 0.06, x + c * q, 1.0, z - s * q, ry, '#3b4147', 0.01); cyB(CV.m, 0.07, 0.05, 0.9, x + c * q, 0.03, z - s * q, ry, '#3b4147', 0.01); } cyO(x, z, 2.1, 0.22, 2.1, 'wall', ry); }
-function cyChair(x, z, ry, tip) { const M0 = new THREE.Matrix4().copy(cyM(x, tip ? 0.24 : 0, z, ry, tip ? Math.PI / 2 : 0)), b = CG.cb || (CG.cb = new THREE.BoxGeometry(1, 1, 1)), q = (px, py, pz, sx, sy, sz, col) => cyG(CV.m, b, new THREE.Matrix4().multiplyMatrices(M0, new THREE.Matrix4().compose(new THREE.Vector3(px, py, pz), new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz))), col), W = cyRGB('#cfd3d6'), G = cyRGB('#5a6268'); q(0, 0.45, 0, 0.44, 0.03, 0.42, W); q(0, 0.72, -0.2, 0.42, 0.34, 0.03, W); for (const a of [-0.2, 0.2]) { q(a, 0.22, 0.17, 0.03, 0.45, 0.03, G); q(a, 0.44, -0.2, 0.03, 0.88, 0.03, G); } }
+function cyChair(x, z, ry, tip) { const M0 = new THREE.Matrix4().copy(cyM(x, tip ? 0.24 : 0, z, ry, tip ? Math.PI / 2 : 0)), b = CG.cb || (CG.cb = new THREE.BoxGeometry(1, 1, 1)), q = (px, py, pz, sx, sy, sz, col) => cyG(CV.m, b, new THREE.Matrix4().multiplyMatrices(M0, new THREE.Matrix4().compose(new THREE.Vector3(px, py, pz), new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz))), col), kk = Math.abs(Math.sin(x * 7.13 + z * 3.71)), W = cyRGB(kk < 0.18 ? '#3b3a38' : '#a3a5a2').map((v) => v * (0.62 + kk * 0.45)), G = cyRGB('#3f464b'); q(0, 0.45, 0, 0.44, 0.03, 0.42, W); q(0, 0.72, -0.2, 0.42, 0.34, 0.03, W); for (const a of [-0.2, 0.2]) { q(a, 0.22, 0.17, 0.03, 0.45, 0.03, G); q(a, 0.44, -0.2, 0.03, 0.88, 0.03, G); } }
 function cyTrunk() { // 나무 줄기: 세로로 갈라진 껍질 골 + 뿌리께가 벌어진 모양
   const g = new THREE.CylinderGeometry(0.5, 1, 1, 22, 9), p = g.attributes.position, R = dRnd(17), rd = Array.from({ length: 22 }, () => 0.86 + R() * 0.26), nz = Array.from({ length: 10 * 22 }, () => (R() - 0.5) * 0.12); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i), l = Math.hypot(x, z); if (l < 0.01) continue; const a = ((Math.round((Math.atan2(z, x) + Math.PI) / (Math.PI * 2) * 22) % 22) + 22) % 22, r = Math.round((y + 0.5) * 9), k = rd[(a + (r >> 2)) % 22] + nz[r * 22 + a] + Math.max(0, -0.36 - y) * 2.6 * (0.6 + 0.8 * (a % 5 === 0)); p.setXYZ(i, x * k, y, z * k); } g.computeVertexNormals(); return g; }
 function cyTreeN(x, z, h, A, B2, lod) { const R = dRnd(Math.round(x * 13 + z * 7)), T = cyRGB('#3f362e'); cyG(A, CG.tk || (CG.tk = cyTrunk()), cyM(x, h * 0.26, z, R() * 6, 0, (R() - 0.5) * 0.08, 0.2, h * 0.54, 0.2), T); for (let i = 0; i < (lod ? 0 : 5); i++) { const a = R() * 6.28; cyG(A, CG.tk, cyM(x + Math.cos(a) * h * 0.09, h * (0.5 + i * 0.05), z + Math.sin(a) * h * 0.09, -a + Math.PI / 2, 0.7, 0, 0.09, h * 0.3, 0.09), T); }
