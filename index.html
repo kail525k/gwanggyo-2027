@@ -3077,7 +3077,7 @@ function gxTac(e, dt, tg, d, los) {
   if (e.dodgeT > 0) { e.dodgeT -= dt; e.tacCrouch = false; return { x: e.dodgeX, z: e.dodgeZ, spd: (e.run || e.spd * 1.6) * 1.3 }; }
   if (e.hitRush > 0) e.hitRush -= dt;
   const T = e.tac || (e.tac = { role: 'cover', t: 0, cov: null, side: Math.random() < 0.5 ? -1 : 1, peek: Math.random() < 0.5 ? -1 : 1, ft: 0 });
-  if (T.role === 'cover' && !T.flankDone && e.type === 'grunt' && d > 8 && SW.enemies.filter((q) => q.alive && q.tac && q.tac.role === 'flank').length < 2 && Math.random() < dt * 0.1) { T.role = 'flank'; T.ft = rand(7, 10); T.cov = null; if (rl('gxFlk', 9000)) radio('알파2', pick(['측면으로 돌아옵니다! 옆을 보세요!', '순사 하나가 옆으로 돌아요!']), true); }
+  if (T.role === 'cover' && !T.flankDone && e.type === 'grunt' && d > 8 && SW.enemies.filter((q) => q.alive && q.tac && q.tac.role === 'flank').length < 2 && Math.random() < dt * 0.1) { T.role = 'flank'; T.ft = rand(7, 10); T.cov = null; if (rl('gxFlk', 9000)) radio(SW.act === 2027 ? '알파 2' : '알파2', pick(SW.act === 2027 ? ['측면으로 돌아옵니다! 옆을 보십시오!', '적 하나가 옆으로 돕니다!'] : ['측면으로 돌아옵니다! 옆을 보세요!', '순사 하나가 옆으로 돌아요!']), true); }
   e.tacCrouch = false;
   if (T.role === 'flank') {
     T.ft -= dt; const a0 = Math.atan2(e.x - tg.x, e.z - tg.z) + T.side * 1.35, gx0 = tg.x + Math.sin(a0) * 7, gz0 = tg.z + Math.cos(a0) * 7;
@@ -3185,7 +3185,7 @@ function updateEnemy(e, dt) {
     else if (d < e.range && los && e.cd <= 0) {
       e.st = 'aim'; e.stT = 1.4; e.aimYaw = angTo(dx, dz);
       e.tele = addTele({ kind: 'line', x: e.x, z: e.z, yaw: e.aimYaw, w: 0.3, len: Math.min(40, d + 4), dur: 1.4, onEnd: () => { e.tele = null; } });
-      if (rl('snipeR', 15000)) radio('알파2', '저격수다! 붉은 선에서 옆으로 빠지세요!', true);
+      if (rl('snipeR', 15000)) radio(SW.act === 2027 ? '알파 2' : '알파2', SW.on && SW.act === 2027 ? '저격수다! 붉은 선에서 옆으로 빠지십시오!' : '저격수다! 붉은 선에서 옆으로 빠지세요!', true);
     } else { advance(D.on && (d > e.range * 0.75 || !los)); e.yaw = angLerp(e.yaw, angTo(spd ? mvx : dx, spd ? mvz : dz), 1 - Math.exp(-6 * dt)); }
   }
   if (D.on && spd) spd *= wireSlow(e);
@@ -5462,7 +5462,7 @@ function gxSee(e, s, d, los) {
   }
   if (s.inv) { s.inv.t -= 1 / 60; if (s.inv.t <= 0) { s.inv = null; if (!s.patrol) s.face = s.face0; } }
   const r = s.sus / (s.react || 1);
-  if (!s.q && r > 0.32) { s.q = true; if (!e.hid) dnum(e.x, 2.6, e.z, '?', 'tag gold'); if (rl('gxQ', 5000) && !e.hid) radio('알파 2', pick(['저 순사가 이쪽을 봅니다. 숙이세요!', '눈치챈 것 같습니다. 멈추세요!']), true); }
+  if (!s.q && r > 0.32) { s.q = true; if (!e.hid) dnum(e.x, 2.6, e.z, '?', 'tag gold'); if (rl('gxQ', 5000) && !e.hid) radio('알파 2', pick(SW.act === 2027 ? ['적이 이쪽을 봅니다. 숙이십시오!', '눈치챈 것 같습니다. 멈추십시오!'] : ['저 순사가 이쪽을 봅니다. 숙이세요!', '눈치챈 것 같습니다. 멈추세요!']), true); }
   else if (s.q && s.sus <= 0.02) s.q = false;
   return see;
 }
@@ -5853,7 +5853,7 @@ function swCiv(key, name, x, z, face, path) {
 function swCivHurt(a, dmg, src) {
   if (!a.cv || a.cv.done) return;
   a.hitT = 0.12; dnum(a.x, 2.1, a.z, '민간인!', 'hurt');
-  if (!a.cv.hurt) { a.cv.hurt = true; if (src === 'player') { SW.civHit++; feed(a.cv.mil ? '아군 오인 사격' : '민간인 오인 사격', 'bad'); radio('통제실', a.cv.mil ? '사격 중지! 아군이다! 확인하고 쏴라!' : '사격 중지! 민간인이다! 확인하고 쏴라!'); } else feed('민간인 부상', 'bad'); }
+  if (!a.cv.hurt) { a.cv.hurt = true; if (src === 'player') { SW.civHit++; feed(a.cv.mil ? '아군 오인 사격' : '민간인 오인 사격', 'bad'); radio(SW.act === 2027 ? '상황실' : '통제실', a.cv.mil ? '사격 중지! 아군이다! 확인하고 쏴라!' : '사격 중지! 민간인이다! 확인하고 쏴라!'); } else feed('민간인 부상', 'bad'); }
   if (a.cv.st === 'hide') swCivFound(a);
 }
 function swCivFound(a) {
@@ -14879,9 +14879,9 @@ const VOX = { base: 'https://tozyoprymcvznkeqmrqp.supabase.co/storage/v1/object/
 const VOX_RADIO = /통제실|대대장|본부|경찰관|적 무전|알파 ?\d|분대장|의무병|경비정|상황실|주동자/;
 function voxLoad() { if (VOX.map) return; VOX.map = {}; VOX.p = fetch(VOX.base + 'manifest.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => (r.ok ? r.json() : {})).then((m) => { VOX.map = m || {}; }).catch(() => { /* no voice pack */ }); }
 const voxKey = (t) => String(t).replace(/\s+/g, ' ').trim();
-// 광교 2027 무전 음성 팩(Higgsfield TTS): 대사 → mp3. 이 대사는 VOX 목록보다 먼저 쓴다
+// 2027 무전 · 해설 음성 팩(ElevenLabs, 상황실 · 알파 2 · 해설): 대사 → mp3. 이 대사는 VOX 목록보다 먼저 쓴다
 const SBV = { map: null, p: null };
-function sbvLoad() { gxSndLoad(); if (SBV.p) return SBV.p; SBV.p = fetch('snd/sb_voice.json').then((r) => r.json()).then((j) => { SBV.map = {}; for (const k in j) SBV.map[voxKey(k)] = j[k]; }).catch(() => { SBV.map = {}; }); return SBV.p; }
+function sbvLoad() { gxSndLoad(); if (SBV.p) return SBV.p; SBV.p = fetch('snd/sb_voice2.json').then((r) => r.json()).then((j) => { SBV.map = {}; for (const k in j) SBV.map[voxKey(k)] = j[k]; }).catch(() => { SBV.map = {}; }); return SBV.p; }
 async function voSay(text, who, pri) {
   try {
     if (MUS.muted || document.hidden || G.state !== 'play') return;
@@ -14901,7 +14901,7 @@ async function voSay(text, who, pri) {
       for (let i = 0; i < 256; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 1.8); } ws.curve = c;
       s.connect(hp); hp.connect(lp); lp.connect(ws); ws.connect(g);
     } else { s.connect(g); sSend(g, 0.25); }
-    g.connect(SND.bus); s.start(); VOX.cur = s; VOX.until = now + b.duration * 1000 + 150;
+    g.connect(SND.bus); s.start(); VOX.cur = s; VOX.until = now + b.duration * 1000 + 150; if (rCur && rCur.text === text) rCur.dur = Math.max(rCur.dur, rCur.t + b.duration + 0.4); // 자막은 목소리가 끝날 때까지
   } catch (e) { /* voice unavailable */ }
 }
 // 장면 넘김 해설(무전기 효과 없이). 녹음이 있는 문장만 읽는다
@@ -17070,7 +17070,7 @@ function warmTex() { // 장면에 있는 모든 그림(가까운 차의 자세�
 }
 function ctyIntro() {
   wrWarm();
-  vwSet(r27V()); const go = () => { banner('서울광장', '2027.6.24 21:02 · 세종대로에서 시청역 5번 출구까지 140m'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 시청 앞을 막고 있다. 5번 출구로 역에 들어가야 한다. 시민이 아직 남아 있으니 확인하고 쏴라.'); radio('알파 2', '앞에 버려진 차가 많습니다. 차 뒤로 붙어서 올라가시죠.', true); };
+  vwSet(r27V()); const go = () => { banner('서울광장', '2027.6.24 21:02 · 세종대로에서 시청역 5번 출구까지 140m'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 시청 앞을 막고 있다. 5번 출구로 역에 들어가야 한다. 시민이 아직 남아 있으니 확인하고 쏴라.'); radio('알파 2', '앞에 버려진 차가 많습니다. 차 뒤로 붙어서 올라가시죠.'); };
   if (PRO.skipAll || NET.on || R27.re) { R27.re = 0; wrThen(go); return; } const fl = () => wrThen(() => ctyFly(go)); if (CTY.saw) fl(); else { CTY.saw = 1; sbPrologue(fl); }
 }
 // ---- 하늘에서 내려오는 첫 장면: 남대문로 위 → 세종대로를 따라 → 분대 바로 뒤
@@ -17361,7 +17361,7 @@ function alyNext() {
   d.innerHTML = r27Card('city', '2027년 6월 24일 밤 9시 2분', '서울광장', '골목을 빠져나오자 불타는 광장이 펼쳐진다.'); d.className = 'on'; const nar = narSay('밤 9시 2분, 서울광장. 골목을 빠져나오자 불타는 광장이 펼쳐진다.'); let gone = false; const go = () => { if (gone) return; gone = true; ALY.going = 0; const ns = NET.started; swExit(); SBMD.md = 'city'; CTY.saw = 1; R27.re = 0; NET.started = ns; if (NET.on) { NET.emap.clear(); NET.last = null; } swStart(2027); setTimeout(() => { d.className = 'off'; }, 900); }; d.onclick = go; setTimeout(go, nar ? 5200 : 2600);
 }
 function alyIntro() {
-  alyWarm(); vwSet(R27.vm || 1); const go = () => { banner('북창동 골목', '2027.6.24 20:20 · 네거리를 뚫고 서울광장으로'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 북창동 네거리를 막고 있다. 골목을 뚫고 서울광장으로 나가라. 가게 안에 시민이 숨어 있으니 확인하고 쏴라.'); radio('알파 2', '큰길은 저격수가 봅니다. 오른쪽 뒷골목으로 돌아갈 수도 있습니다.', true); }, on = () => wrThen(go, '북창동 골목 준비 중'); if (PRO.skipAll || NET.on || R27.re || CTY.saw) { R27.re = 0; on(); } else { CTY.saw = 1; sbPrologue(on); }
+  alyWarm(); vwSet(R27.vm || 1); const go = () => { banner('북창동 골목', '2027.6.24 20:20 · 네거리를 뚫고 서울광장으로'); SFX.horn(); radio('상황실', '알파1, 무장 침투조가 북창동 네거리를 막고 있다. 골목을 뚫고 서울광장으로 나가라. 가게 안에 시민이 숨어 있으니 확인하고 쏴라.'); radio('알파 2', '큰길은 저격수가 봅니다. 오른쪽 뒷골목으로 돌아갈 수도 있습니다.'); }, on = () => wrThen(go, '북창동 골목 준비 중'); if (PRO.skipAll || NET.on || R27.re || CTY.saw) { R27.re = 0; on(); } else { CTY.saw = 1; sbPrologue(on); }
 }
 function alyWarm() {
   if (window.__CAP || window.__noRender || ALY.warmed || !renderer.compileAsync) { alyEnv(); warmUp(); return; } ALY.warmed = 1; WR.hold = 1; WR.t0 = performance.now(); warmLoad(); try { DR.ct = 0; dChars(0); } catch (e) { softErr(e, 'dChars'); } const P2 = [], UP = Object.values(ALY.T), up = (f) => { const t = UP.pop(); if (!t || !SW.on) { f(); return; } try { renderer.initTexture(t); } catch (e) { /* 처음 볼 때 올라간다 */ } setTimeout(() => up(f), 8); }, env = () => { const t = envMapGet(); if (!t) return; for (const [m, k] of CTY.envM) if (!m.envMap) { m.envMap = t; m.envMapIntensity = k; m.needsUpdate = true; } };
@@ -18480,7 +18480,7 @@ function sbCineTick(dt) {
 const _skV = new THREE.Vector3();
 function sbSkull(a) { if (!(SW.on && SW.act === 2027 && VW.m === 3)) return; const el = document.createElement('div'); el.className = 'skl'; el.innerHTML = '<i></i><b></b>'; el.querySelector('b').textContent = (a.name || '').replace(/^(인질범|침투조) /, ''); ($('sbFx') || document.body).appendChild(el); BO.skl.push({ el, x: a.x, y: a.fy || 0, z: a.z, t: 2.6 }); }
 
-// ── 프롤로그: 가상 뉴스 속보 → 한 달 뒤 → 서울 (클릭·Space로 넘김). 영상(vid/open_a.mp4)이 안 열리면 예전 사진 화면으로 ──
+// ── 프롤로그: 가상 뉴스 속보 → 한 달 뒤 → 서울 (클릭·Space로 넘김). 영상(vid/open_b.mp4)이 안 열리면 예전 사진 화면으로 ──
 const PRO = { on: false, skipAll: /[?&]nopro\b/.test(location.search) };
 const PRO_CARDS = [
   { bg: 'g27_pro_1', pos: '0% 0%', ch: '한빛24 뉴스', d: '2026. 7. 14', tag: '속보', h: '한미 방위비·전작권 협상 끝내 결렬', sub: '양국 정부는 오늘 협상 중단을 공식 발표했습니다.' },
@@ -18497,7 +18497,7 @@ const PRO_T = [0, 9.9, 17.1333, 25.3333, 34.2333, 37.9667, 46.1667], PRO_B = 41.
 const PRO_S = [[[0.35, '속보입니다. 한미 방위비, 전작권 협상이 끝내 결렬됐습니다.'], [5.75, '양국 정부는 오늘 협상 중단을 공식 발표했습니다.']], [[0.3, '한미상호방위조약이 결국 종료됩니다.'], [3.6, '조약은 1년 뒤 효력을 잃게 됩니다.']], [[0.3, '주한미군이 여섯 달 안에 전면 철수합니다.'], [3.55, '마지막 부대는 내년 상반기 한반도를 떠납니다.']], [[0.3, '단독입니다. 휴전선 일대에서 북한군 병력 이동이 포착됐습니다.'], [5.35, '정부는 특이 동향은 없다고 밝혔습니다.']]];
 const PRO_K = [['외교부 "추가 협상 계획 없다"', '원·달러 환율 장중 급등', '국회, 긴급 현안 질의 열기로'], ['국방부, 긴급 지휘관 회의 소집', '예비군 편성 확대 검토', '시민단체, 광화문에서 찬반 집회'], ['평택·오산 기지 이전 절차 시작', '전방 부대 경계 태세 강화', '방산업계 "자체 생산 늘린다"'], ['접경 지역 주민 "밤새 차량 소리"', '합참 "예의주시하고 있다"', '생필품 사재기 조짐… 정부 자제 당부']];
 function proVid(now) { // 제목 화면에서 미리 통째로 받아 두고(구간 넘기기가 바로 된다), 다 못 받았으면 받으면서 튼다
-  if (PRO.skipAll) return null; const F = 'vid/open_a.mp4'; if (!PRO.v) { const v = PRO.v = document.createElement('video'); v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.disablePictureInPicture = true; v.addEventListener('error', () => { if (v.src.startsWith('blob:') && !PRO.dir) { PRO.dir = 1; v.src = F; if (PRO.on) v.play().catch(() => { PRO.bad = 1; }); } else if (v.getAttribute('src')) PRO.bad = 1; }); }
+  if (PRO.skipAll) return null; const F = 'vid/open_b.mp4'; if (!PRO.v) { const v = PRO.v = document.createElement('video'); v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.disablePictureInPicture = true; v.addEventListener('error', () => { if (v.src.startsWith('blob:') && !PRO.dir) { PRO.dir = 1; v.src = F; if (PRO.on) v.play().catch(() => { PRO.bad = 1; }); } else if (v.getAttribute('src')) PRO.bad = 1; }); }
   const v = PRO.v; if (!PRO.ft && !now) PRO.ft = fetch(F).then((q) => { if (!q.ok) throw 0; return q.blob(); }).then((b) => { if (!v.getAttribute('src') && PRO.v === v) v.src = PRO.url = URL.createObjectURL(b.type.startsWith('video') ? b : new Blob([b], { type: 'video/mp4' })); }).catch(() => { /* 시작할 때 다시 시도 */ });
   if (now && !v.getAttribute('src')) v.src = F; return v;
 }
