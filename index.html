@@ -2053,7 +2053,7 @@ function boom(x, z, r, col) {
   if (r >= 1.8) fireball(x, z, r);
   if (r >= 1.8) gxBlastMark(x, z, r);
   if (SW.on && r >= 1.8) phyBlast(x, z, r);
-  if (SBH.on && r >= 1.8) sbDestroy(x, z, r);
+  if (SBH.on && r >= 1.8) sbDestroy(x, z, r); if (ALY.on && r >= 1.2) aglBlast(x, z, r);
   const m = new THREE.Mesh(fxGeoS, new THREE.MeshBasicMaterial({ color: col || '#ffb25a', transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
   m.position.set(x, 0.5, z); m.scale.setScalar(0.3); scene.add(m); if (vwOn() && VW.m === 1) m.visible = false; // 1인칭: 반투명 구슬 섬광은 숨기고 실사 불덩이만
   const L = LPOOL[lpi++ % LPOOL.length]; L.color.set(col || '#ff9a4a'); L.distance = r * 4; L.position.set(x, 1.5, z); L.intensity = 80;
@@ -7469,7 +7469,7 @@ function fpsMark(kill, head) {
 // 탄흔 · 불똥 · 흙먼지
 function fpsImpact(o, d, w, W) {
   const x = o.x + d.x * w.t, y = o.y + d.y * w.t, z = o.z + d.z * w.t, b = w.b, nx = w.ax === 1 ? -Math.sign(d.x) : 0, nz = w.ax === 3 ? -Math.sign(d.z) : 0, ny = w.ax === 2 ? 1 : 0, k = b ? b.kind : 'floor', mtl = k === 'car' || k === 'post' || k === 'bus' || k === 'drum' || k === 'barrel';
-  if (b && b.brl) barrelHit(b.brl); if (b && b.phy) phyHit(b.phy, { vx: d.x * 60, vz: d.z * 60, dmg: W.dmg, src: 'player' }, x, z); xfxTex(); hfxInit();
+  if (ALY.on && k === 'wall' && !ny && aglHit(x, y, z, nx, nz, W === FPS_W.k14 ? 3 : 1)) return; if (b && b.brl) barrelHit(b.brl); if (b && b.phy) phyHit(b.phy, { vx: d.x * 60, vz: d.z * 60, dmg: W.dmg, src: 'player' }, x, z); xfxTex(); hfxInit();
   if (!b || k === 'wall' || k === 'post') { if (w.ax === 2 && !b) { const m = new THREE.Mesh(HFX.pg, HFX.hm), s = 0.10 + Math.random() * 0.05; m.rotation.set(-Math.PI / 2, 0, Math.random() * 6); m.position.set(x, y + 0.012, z); m.scale.set(s, s, 1); m.renderOrder = 4; SW.g.add(m); HFX.holes.push(m); while (HFX.holes.length > 140) { const q = HFX.holes.shift(); if (q.parent) q.parent.remove(q); } } else if (!ny) hfxStick({ x, z, nx, nz }, HFX.hm, 0.1 + Math.random() * 0.05, y, HFX.holes, 140); }
   const n = mtl ? 7 : 4; for (let i = 0; i < n; i++) spark(x + nx * 0.04, y, z + nz * 0.04, mtl ? '#ffd890' : '#e6d6b8', mtl ? 5 : 3);
   if (mtl) xSprite({ hot: true, x: x + nx * 0.05, y, z: z + nz * 0.05, s0: 0.10, s1: 0.26, life: 0.07, op: 1, col: '#ffdf9a' });
@@ -14826,7 +14826,7 @@ function hfxBlood(a, px, pz, vx, vz, kill, big) {
   const f = hfxFace(px, pz, dx, dz, (kill ? 3.2 : 2.2) * k); if (f) hfxStick(f, HFX.wm, (0.45 + Math.random() * 0.45) * (kill ? 1.3 : 1) * k, 0.85 + Math.random() * 0.6, HFX.wall, 50);
 }
 function hfxHole(px, pz, vx, vz, b) {
-  if (!gxOn() || !b) return; const l = Math.hypot(vx, vz) || 1, f = hfxFace(px - vx / l * 0.3, pz - vz / l * 0.3, vx / l, vz / l, 0.8, b); if (!f) return;
+  if (!gxOn() || !b) return; const l = Math.hypot(vx, vz) || 1, f = hfxFace(px - vx / l * 0.3, pz - vz / l * 0.3, vx / l, vz / l, 0.8, b); if (!f) return; if (ALY.on && b.kind === 'wall' && aglHit(f.x, rand(0.8, 1.9), f.z, f.nx, f.nz, 0.6)) return;
   hfxStick(f, HFX.hm, 0.1 + Math.random() * 0.06, 1.05 + Math.random() * 0.45, HFX.holes, 140);
   xfxTex(); for (let i = 0; i < 2; i++) xSprite({ x: f.x + f.nx * 0.1, y: rand(1.1, 1.45), z: f.z + f.nz * 0.1, s0: 0.06, s1: 0.4, life: rand(0.35, 0.6), op: 0.55, col: '#c9bfae', vx: f.nx * rand(0.8, 1.8) + rand(-0.3, 0.3), vy: rand(-0.1, 0.5), vz: f.nz * rand(0.8, 1.8) + rand(-0.3, 0.3), drag: 4, smoke: true });
 }
@@ -17237,9 +17237,9 @@ function alMat(k) {
   const T = ALY.T, gl = k === 'glas', wi = k === 'wire', dk = k === 'dark', sp = k === 'shp', bk = k === 'brk', tr = bk || k === 'mrk' || k === 'dcl', ex = k === 'ext', at = k === 'sign' || k === 'prop' || ex || sp || tr, fl = k === 'asph' || k === 'blok', nm = !gl && !wi && !dk && !at;
   const m = new THREE.MeshStandardMaterial({ map: at ? (bk ? WR.T.glass : k === 'dcl' ? WR.T.decal : T[k]) : nm ? T[k + '_c'] : null, normalMap: nm ? T[k + '_n'] : null, roughness: gl ? 0.05 : at ? 0.55 : fl && k === 'asph' ? 0.62 : 0.8, metalness: 0, envMapIntensity: gl ? 5.0 : 2.5, envMap: ALY.env || null, transparent: tr, depthWrite: !tr, polygonOffset: tr, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); if (nm) m.normalScale.set(k === 'asph' ? 0.8 : 1.0, k === 'asph' ? 0.8 : 1.0);
   if (ex) { m.alphaTest = 0.5; m.side = THREE.DoubleSide; m.roughness = 0.9; m.envMapIntensity = 0.5; }
-  const D = (gl ? '#define AL_GL\n' : '') + (wi || dk ? '#define AL_W\n' : '') + (at ? '#define AL_AT\n' : '') + (sp ? '#define AL_SP\n' : '') + (tr ? '#define AL_TR\n' : '') + (bk ? '#define AL_BK\n' : '') + (nm && k !== 'asph' ? '#define AL_RN\n' : '') + (nm ? '#define AL_NM\n' : '') + (fl ? '#define AL_RF\n' : '');
+  const D = (gl ? '#define AL_GL\n' : '') + (wi || dk ? '#define AL_W\n' : '') + (at ? '#define AL_AT\n' : '') + (sp ? '#define AL_SP\n' : '') + (tr ? '#define AL_TR\n' : '') + (bk ? '#define AL_BK\n' : '') + (nm && k !== 'asph' ? '#define AL_RN\n' : '') + (nm ? '#define AL_NM\n' : '') + (fl ? '#define AL_RF\n' : '') + (ex ? '#define AL_EX\n' : '');
   m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { tLm: { value: T.lm }, tGr: { value: WR.T.grime }, tWet: { value: WR.T.wet }, uLk: ALY.u.k, uEx: ALY.u.ex, uGw: ALY.u.gl, uSg: ALY.u.sg, uCut: ALY.u.cut, uT: CTY.t, tLd: { value: T.ld }, tRf: ALY.u.rf, uRm: ALY.u.rm, uRo: ALY.u.ro });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aLm; attribute vec3 aT; attribute vec4 aX; varying vec2 vLm, vQ; varying vec3 vT, vP, vGN; varying vec4 vX;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLm = aLm; vT = aT * 1.3; vX = aX * vec4(1.3, 1.0, 1.0, 1.0); vP = position; vGN = normal; vQ = uv;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aLm; attribute vec3 aT; attribute vec4 aX; varying vec2 vLm, vQ; varying vec3 vT, vP, vGN; varying vec4 vX;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLm = aLm; vT = aT * 1.3; vX = aX * vec4(1.3, 1.0, 1.0, 1.0); vP = position; vGN = normal; vQ = uv;'); if (ex) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('vP = position;', '{ float g = aX.y * (0.62 + 0.38 * sin(uT * 0.43 + position.x * 0.05)); vec3 q = position; transformed += g * vec3(0.115 * sin(uT * 1.9 + q.z * 1.25 + q.y * 0.9) + 0.03 * sin(uT * 5.3 + q.z * 3.1), 0.030 * sin(uT * 2.6 + q.x * 1.4 + q.z * 1.1), 0.095 * sin(uT * 1.7 + q.x * 0.9 + q.y * 1.1)); } vP = transformed;');
     sh.fragmentShader = D + (ALY.cut ? '#define AL_CUT\n' : '') + sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec2 vLm, vQ; varying vec3 vT, vP, vGN; varying vec4 vX; uniform sampler2D tLm, tGr, tWet; uniform float uLk, uEx, uGw, uSg, uT; uniform vec2 uCut; uniform sampler2D tLd, tRf; uniform mat4 uRm; uniform float uRo; vec3 alL, alV = vec3(0.0); float alW = 0.0;
 float alH(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -17282,7 +17282,7 @@ if (up > 0.5 && vP.y < 0.16) { vec3 wa = texture2D(tWet, vP.xz / 15.0).rgb, wb =
 #if defined(AL_RN)
  roughnessFactor = clamp(texture2D(normalMap, vNormalMapUv).b * 1.02, 0.08, 1.0);
 #endif
-#if defined(AL_AT)
+#if defined(AL_AT) && !defined(AL_EX)
  roughnessFactor = mix(0.72, 0.16, vX.y);
 #endif
 #if defined(AL_SP) || defined(AL_BK)
@@ -17397,7 +17397,7 @@ const ALY_DEF = {
   result: (win) => { const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60); return { rank: win ? 'A' : '-', h1: '북창동 <span>' + (win ? '돌파' : '작전 실패') + '</span>', rows: [['침투조 제압', SW.resolved + ' / ' + SW.total], ['시민 대피', SW.saved + ' / 2'], ['거점 확보', (SW.sbPn || 0) + ' / 4'], ['걸린 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']], histHead: '', hist: [], note: '건물 자리는 OpenStreetMap의 실제 북창동 네거리를 바탕으로 했고, 상호와 사건은 모두 가상입니다. © OpenStreetMap contributors (ODbL)' }; }
 };
 function alyMode(on) {
-  const D = SW_DEF[2027]; ALY.on = on; document.body.classList.toggle('aly', on); if (!on) { warTick(0); ilmTick(0); if (LEV.m) LEV.m.visible = false; CVH.S = CTY.cache && CTY.cache.cvS ? CTY.cache.cvS : CVH.S; ctyMode(false); return; } for (const k of [...Object.keys(CTY_DEF), 'nav']) { if (ALY_DEF[k] === undefined) delete D[k]; else D[k] = ALY_DEF[k]; }
+  const D = SW_DEF[2027]; ALY.on = on; document.body.classList.toggle('aly', on); if (!on) { warTick(0); ilmTick(0); aglTick(0); if (LEV.m) LEV.m.visible = false; CVH.S = CTY.cache && CTY.cache.cvS ? CTY.cache.cvS : CVH.S; ctyMode(false); return; } for (const k of [...Object.keys(CTY_DEF), 'nav']) { if (ALY_DEF[k] === undefined) delete D[k]; else D[k] = ALY_DEF[k]; }
   SBP.length = 0; SBP.push(...ALY_SBP); const t = $('sbTop'); if (t) t.remove(); CAM.pitch = 58 * Math.PI / 180; camera.far = 700; scene.fog.far = 700; camera.updateProjectionMatrix();
 }
 // 길찾기: 모퉁이 점 + 차·화분 네 귀퉁이를 잇는 그물. 낮은 물건도 돌아간다
@@ -18768,6 +18768,40 @@ function levTick(dt) {
   if (!LEV.sy && T > 3.4) { LEV.sy = 1; radio('상황실', '네거리 건물이 무너졌다. 잔해 뒤에 붙어서 올라가라!'); }
   const d = P.a ? Math.hypot(P.a.x - 5, P.a.z + 4) : 20, w = T - 0.5 - d / 13, k = w < 0 ? 0 : Math.min(1, w / 0.7) * Math.exp(-Math.max(0, w - 1.0) * 0.32); scene.fog.far = 700 * (1 + 8.5 * k); scene.fog.color.copy(LEV_FC[0]).lerp(LEV_FC[1], Math.min(1, k * 1.2)); if (T > 24) { LEV.on = 2; scene.fog.far = 700; scene.fog.color.copy(LEV_FC[0]); }
 }
+// ---- 가게 유리 · 창문: 맞은 자리에 거미줄 금이 가고, 세 발째나 폭발에 와장창 깨져 조각이 쏟아진다
+const AGL = window.__AGL = { W: null, m: null, i: 0, N: 220, S: [], si: 0, sn: 0, nb: 0 };
+function aglInit() {
+  if (AGL.W || !ALY.d || !ALY.d.gw || !ALY.rq || !WR.T.glass) return !!AGL.W; AGL.W = ALY.d.gw.map(([a, p, s, u0, u1, y0, y1, k, g]) => ({ a, p, s, u0, u1, y0, y1, k, g, h: 0, br: 0, c: [] })); const N = AGL.N, g = new THREE.BufferGeometry(), I = new Uint16Array(N * 6); for (let i = 0; i < N; i++) I.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 12), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N * 12), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * 8), 2)); g.setAttribute('aK', new THREE.BufferAttribute(new Float32Array(N * 4), 1)); g.setIndex(new THREE.BufferAttribute(I, 1));
+  const m = new THREE.MeshStandardMaterial({ map: WR.T.glass, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.18, metalness: 0, envMap: ALY.env || null, envMapIntensity: 1.5, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aK; varying float vK;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvK = aK;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vK;').replace('#include <map_fragment>', 'vec4 gt = texture2D(map, vMapUv); diffuseColor = vec4(mix(vec3(0.006), gt.rgb * 1.5, gt.a), mix(min(1.0, gt.a * 1.25), 1.0, vK)); float gA = gt.a;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gt.rgb * gt.rgb * 0.16 * gA;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectSpecular *= gA;'); };
+  const M = AGL.m = new THREE.Mesh(g, m); M.frustumCulled = false; M.renderOrder = 3; M.userData.noMerge = 1; M.castShadow = M.receiveShadow = false;
+  const t = new THREE.BufferGeometry(); t.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, -0.34, 0, 0.52, -0.22, 0, 0.06, 0.55, 0]), 3)); t.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]), 3)); const q = AGL.sm = new THREE.InstancedMesh(t, new THREE.MeshStandardMaterial({ color: '#a9c3c9', roughness: 0.06, metalness: 0.35, envMap: ALY.env || null, envMapIntensity: 2.6, side: THREE.DoubleSide, transparent: true, opacity: 0.82 }), 260); q.frustumCulled = false; q.userData.noMerge = 1; for (let i = 0; i < 260; i++) { q.setMatrixAt(i, _lvM.makeScale(0, 0, 0)); AGL.S.push(null); } return true;
+}
+function aglReset() { if (!AGL.W) return; for (const w of AGL.W) { w.h = w.br = 0; w.c.length = 0; } AGL.m.geometry.attributes.position.array.fill(0); AGL.m.geometry.attributes.position.needsUpdate = true; for (let i = 0; i < 260; i++) { AGL.S[i] = null; AGL.sm.setMatrixAt(i, _lvM.makeScale(0, 0, 0)); } AGL.sm.instanceMatrix.needsUpdate = true; AGL.i = 0; }
+function aglQ(w, a0, a1, b0, b1, U, k, d) { // 창 안쪽으로 잘라 붙이기. U: 그림 [왼, 아래, 오른, 위]
+  const c0 = Math.max(a0, w.u0), c1 = Math.min(a1, w.u1), e0 = Math.max(b0, w.y0), e1 = Math.min(b1, w.y1); if (c1 - c0 < 0.02 || e1 - e0 < 0.02) return -1; const i = AGL.i++ % AGL.N, G = AGL.m.geometry.attributes, P = G.position.array, Q = G.uv.array, N = G.normal.array, f = (v, x0, x1, p0, p1) => p0 + (p1 - p0) * (v - x0) / (x1 - x0), pl = w.p + w.s * d;
+  [[c0, e0], [c1, e0], [c1, e1], [c0, e1]].forEach(([u, y], j) => { const o = i * 12 + j * 3; if (w.a) { P[o] = pl; P[o + 1] = y; P[o + 2] = u; N[o] = w.s; N[o + 1] = 0; N[o + 2] = 0; } else { P[o] = u; P[o + 1] = y; P[o + 2] = pl; N[o] = 0; N[o + 1] = 0; N[o + 2] = w.s; } Q[i * 8 + j * 2] = f(u, a0, a1, U[0], U[2]); Q[i * 8 + j * 2 + 1] = f(y, b0, b1, U[1], U[3]); G.aK.array[i * 4 + j] = k; }); for (const k2 of ['position', 'uv', 'normal', 'aK']) G[k2].needsUpdate = true; return i;
+}
+function aglShard(w, u, y, n, sp) { for (let i = 0; i < n; i++) { const a = u == null ? rand(w.u0, w.u1) : u + rand(-0.12, 0.12), b = y == null ? rand(w.y0, w.y1) : y + rand(-0.12, 0.12), v = rand(0.4, sp), L = rand(0.025, u == null ? 0.17 : 0.06); AGL.S[AGL.si++ % 260] = { x: w.a ? w.p + w.s * 0.06 : a, y: b, z: w.a ? a : w.p + w.s * 0.06, vx: w.a ? w.s * v : rand(-0.9, 0.9), vy: rand(-0.4, 1.3), vz: w.a ? rand(-0.9, 0.9) : w.s * v, r: [rand(0, 6), rand(0, 6), rand(0, 6)], w: [rand(-9, 9), rand(-9, 9), rand(-9, 9)], L, t: 0, go: 1 }; } AGL.act = 1; }
+function aglBreak(w) {
+  w.br = 1; const P = AGL.m.geometry.attributes.position.array; for (const i of w.c) if (i >= 0) P.fill(0, i * 12, i * 12 + 12); w.c.length = 0; const n = Math.max(1, Math.round((w.u1 - w.u0) / 1.35)), W = (w.u1 - w.u0) / n; for (let j = 0; j < n; j++) { const c = (w.k ? [7, 8, 11, 10, 9, 6] : [3, 4, 6, 7, 8, 11])[(Math.random() * 6) | 0], x = c % 4, y = (c / 4) | 0, U = [x / 4 + 0.004, 1 - (y + 1) / 4 + 0.004, (x + 1) / 4 - 0.004, 1 - y / 4 - 0.004]; if (c < 9 && Math.random() < 0.5) [U[0], U[2]] = [U[2], U[0]]; aglQ(w, w.u0 + W * j, w.u0 + W * (j + 1), w.y0, w.y1, U, w.k, 0.016); }
+  aglShard(w, null, null, Math.min(34, 10 + Math.round((w.u1 - w.u0) * (w.y1 - w.y0) * 9)), 2.6); const cx = w.a ? w.p : (w.u0 + w.u1) / 2, cz = w.a ? (w.u0 + w.u1) / 2 : w.p, cy = (w.y0 + w.y1) / 2; for (let i = 0; i < 4; i++) xSprite({ x: cx + (w.a ? w.s * 0.2 : rand(-0.4, 0.4)), y: cy + rand(-0.5, 0.5), z: cz + (w.a ? rand(-0.4, 0.4) : w.s * 0.2), s0: 0.2, s1: rand(0.7, 1.2), life: rand(0.4, 0.8), op: 0.28, col: '#dfe8ea', vx: w.a ? w.s * 0.9 : 0, vy: -0.4, vz: w.a ? 0 : w.s * 0.9, drag: 2, smoke: true });
+  AGL.nb++; if (rl('aglB', 90)) { gxSndAt(cx, cz); gxPlayV('glass', 0.85, 0.92 + Math.random() * 0.18, 0.18); }
+}
+function aglHit(x, y, z, nx, nz, pw) {
+  if (!ALY.on || !aglInit()) return false; if (AGL.m.parent !== scene) { scene.add(AGL.m); scene.add(AGL.sm); }
+  for (const w of AGL.W) { if (w.a !== (nx ? 1 : 0) || (nx || nz) !== w.s || (w.g && w.g !== 0 && Math.min(w.g, 2) !== ALY.sn)) continue; const u = w.a ? z : x, d = (w.a ? x : z) - w.p; if (Math.abs(d) > 0.5 || u < w.u0 - 0.02 || u > w.u1 + 0.02 || y < w.y0 || y > w.y1) continue; if (w.br) { if (Math.random() < 0.5) aglShard(w, u, y, 2, 1.6); return true; }
+    w.h += pw; if (w.h >= 3) { aglBreak(w); return true; } const S = rand(0.30, 0.46), r = 0.27, fl = Math.random() < 0.5 ? 1 : -1, U0 = 0.54, V0 = 0.70; w.c.push(aglQ(w, u - S, u + S, y - S, y + S, [(2 + U0 - r * fl) / 4, 0.75 + (V0 - r) / 4, (2 + U0 + r * fl) / 4, 0.75 + (V0 + r) / 4], 0, 0.012 + w.c.length * 0.002)); aglShard(w, u, y, 5, 2.2); if (rl('aglC', 50)) { gxSndAt(x, z); gxPlayV('gcrk', 0.7, 0.9 + Math.random() * 0.25, 0.08); } return true; }
+  return false;
+}
+function aglBlast(x, z, r) { if (!ALY.on || !aglInit()) return; if (AGL.m.parent !== scene) { scene.add(AGL.m); scene.add(AGL.sm); } let n = 0; const L = []; for (const w of AGL.W) { if (w.br || (w.g && Math.min(w.g, 2) !== ALY.sn)) continue; const c = (w.u0 + w.u1) / 2, dx = (w.a ? w.p : c) - x, dz = (w.a ? c : w.p) - z, d = Math.hypot(dx, dz, Math.max(0, w.y0 - 2) * 0.8), f = w.a ? -dx * w.s : -dz * w.s; if (f < -0.6 || d > r * 2.1) continue; L.push([d, w]); } L.sort((p, q) => p[0] - q[0]); for (const [d, w] of L) { if (n++ > 9) break; setTimeout(() => { if (ALY.on && !w.br) aglBreak(w); }, 25 + d * 14); } }
+AGL.f = { hit: aglHit, blast: aglBlast, brk: aglBreak };
+function aglTick(dt) {
+  if (!AGL.W) return; if (!ALY.on) { AGL.m.visible = AGL.sm.visible = false; return; } AGL.m.visible = AGL.sm.visible = true; if (!AGL.gi && GI.V.aly) { AGL.gi = 1; giMat(AGL.m.material); giMat(AGL.sm.material); } if (!AGL.act) return; let any = 0; dt = Math.min(dt, 0.05);
+  for (let i = 0; i < 260; i++) { const q = AGL.S[i]; if (!q || !q.go) continue; any = 1; q.t += dt; q.vy -= 9.8 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; for (let j = 0; j < 3; j++) q.r[j] += q.w[j] * dt; const fl = (Math.abs(q.z) > 3.05 && Math.abs(q.z) < 5 ? 0.13 : 0.02) + 0.004; if (q.y < fl) { q.y = fl; if (q.vy < -1.2) { q.vy *= -0.22; q.vx *= 0.5; q.vz *= 0.5; q.w = q.w.map((v) => v * 0.4); } else { q.go = 0; q.r[0] = Math.PI / 2; q.r[1] = 0; } } _lvM.compose(_lvP.set(q.x, q.y, q.z), _lvQ.setFromEuler(_lvE.set(...q.r)), _lvS.set(q.L, q.L * 1.2, 1)); AGL.sm.setMatrixAt(i, _lvM); }
+  AGL.sm.instanceMatrix.needsUpdate = true; AGL.act = any;
+}
 // ---- 조명탄: 지붕 너머에서 낙하산에 매달려 깜빡이며 천천히 내려온다(연기 꼬리)
 const ILM = window.__ILM = { L: null, t: 6, sk: 0 };
 function ilmTick(dt) {
@@ -18800,7 +18834,7 @@ function ashTick(dt) {
 function evtTick(dt) {
   for (const e of SW.enemies) if (e.ch && e.ch.holder && e.ch.holder.visible && !e.ch.root.visible) { e.ch.holder.visible = false; e.fpHv = 1; } else if (e.ch && e.ch.holder && e.fpHv && e.ch.root.visible) { e.ch.holder.visible = true; e.fpHv = 0; } // 숨은 적의 총만 허공에 떠 보이던 것
   for (const j of EVT.jets) { j.t += dt; j.g.position.x += fwdX(j.yaw) * 230 * dt; j.g.position.z += fwdZ(j.yaw) * 230 * dt; if (j.t > 2.4) { scene.remove(j.g); j.off = 1; } } if (EVT.jets.length) EVT.jets = EVT.jets.filter((j) => !j.off);
-  levTick(dt); warTick(dt); ilmTick(dt); if (ALY.on || ASH.p) ashTick(dt); if (NET.on && NET.guest) return; const a = P.a; if (!a || !a.alive || G.state !== 'play' || SW.gf) return; EVT.t += dt;
+  levTick(dt); warTick(dt); ilmTick(dt); aglTick(dt); if (ALY.on || ASH.p) ashTick(dt); if (NET.on && NET.guest) return; const a = P.a; if (!a || !a.alive || G.state !== 'play' || SW.gf) return; EVT.t += dt;
   if (ALY.on) {
     if (!EVT.a && a.x > -30) { EVT.a = 1; evtShell([[-13, 2.4], [-9.5, -1.8], [-15.5, -2.2]], 0.7); radioNow('알파 2', '포탄이다! 엎드려!'); setTimeout(() => { if (!fpsOn() || !ALY.on) return; evtRush([[-7.5, 1.2], [-6.2, -1.4], [-9, 0.2]]); radioNow('상황실', '연기 속에서 돌격조가 나온다! 쏴라!'); }, 1900); }
     if (!EVT.c && EVT.t > 5 && a.x > -40) { EVT.c = 1; evtJets(Math.PI / 2); }
@@ -18813,7 +18847,7 @@ function evtTick(dt) {
 }
 function evtShell(L, d0) { L.forEach(([x, z], i) => { STK.sh.push({ t: d0 + i * 0.45 + 0.3, x, z, w: 0, ev: 1 }); }); }
 function evtRush(L) { SW.total += L.length; for (const [x, z] of L) { const e = gfSpawnFoe(x, z); e.reinf = true; e.gfE = true; } }
-function fpsStage() { stkReset(false); parClear(); for (const j of EVT.jets) scene.remove(j.g); Object.assign(EVT, { a: 0, b: 0, c: 0, d: 0, t: 0, jets: [] }); if (ALY.on) levReset(); for (const e of SW.enemies) fpsFoe(e); stkHud(); }
+function fpsStage() { aglReset(); stkReset(false); parClear(); for (const j of EVT.jets) scene.remove(j.g); Object.assign(EVT, { a: 0, b: 0, c: 0, d: 0, t: 0, jets: [] }); if (ALY.on) levReset(); for (const e of SW.enemies) fpsFoe(e); stkHud(); }
 /*STREAK-END*/
 // ── RPG(Z) + 큰 먼지 구름 + 틸트시프트(쿼터뷰 위·아래 흐림) ──
 const RPG = { n: 3, list: [], cd: 0, geo: null, mat: null };
