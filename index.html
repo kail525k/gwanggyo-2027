@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://agent-one-game.vercel.app/">
 <meta property="og:description" content="강남역 인질극 · 서울 2027 경찰특공대 웹 FPS 체험판">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://agent-one-game.vercel.app/img/og_a2.jpg">
+<meta property="og:image" content="https://agent-one-game.vercel.app/img/og_a3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1012,11 +1012,12 @@ function box(w, h, d, m, x, y, z, opt) {
 }
 
 // ================= GPT-made textures (img/*), loaded as blob URLs so the page's image policy allows them
+let bootGo = null; const BOOT = new Promise((r) => { bootGo = r; }); setTimeout(() => bootGo(), 60000); // '작전 개시'를 누를 수 있게 될 때까지 급하지 않은 것(옛 막의 그림 · 차 · 역 안)은 미룬다
 const TEXL = new THREE.TextureLoader();
 const TEXC = {};
 function blobUrl(name) { return fetch('img/' + name).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + name); return r.blob(); }).then((b) => URL.createObjectURL(b)); }
 function loadTex(name) {
-  if (!TEXC[name]) TEXC[name] = blobUrl(name).then((url) => new Promise((res, rej) => TEXL.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; res(t); }, undefined, rej)));
+  if (!TEXC[name]) TEXC[name] = (/^tex_(?!g27)/.test(name) ? BOOT.then(() => blobUrl(name)) : blobUrl(name)).then((url) => new Promise((res, rej) => TEXL.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; res(t); }, undefined, rej)));
   return TEXC[name];
 }
 // put a texture on a material when it arrives. o: rep [u,v], off [u,v], wrap 'mirror'|'repeat', sub [u0,u1,v0,v1], flipU, alpha, tint
@@ -1069,7 +1070,7 @@ const VMOD = { files: { jeep: 'models/veh_jeep.json', taxi: 'models/veh_taxi.jso
 function vmodLoad(k) {
   if (VMOD.p[k]) return VMOD.p[k];
   const loader = new GLTFLoader(); loader.register((parser) => { parser.textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: 'img_textures' }; });
-  VMOD.p[k] = fetch(VMOD.files[k]).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + k); return r.json(); }).then((j) => loader.parseAsync(b64buf(j[0]), '')).then((g) => {
+  VMOD.p[k] = BOOT.then(() => fetch(VMOD.files[k])).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + k); return r.json(); }).then((j) => loader.parseAsync(b64buf(j[0]), '')).then((g) => {
     const inner = g.scene; inner.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(inner), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
     inner.position.set(-c.x, -bb.min.y, -c.z);
@@ -1273,8 +1274,10 @@ const RIFLE_SWAP = { idle: 'rIdle', aim: 'rAim', walk: 'rWalk', walkGun: 'rWalk'
 const NAT_MX = {};
 async function loadRifleAnims(sw) {
   let j; try { const r = await fetch('anims/rifle.json'); if (!r.ok) return; j = await r.json(); } catch (e) { return; }
-  CHR.mxc = {};
-  for (const mk of ['swat', 'robA', 'robB', 'robC', 'jpp', 'kim', 'alpha']) { const src = CHR.src[mk]; if (!src) continue; CHR.mxc[mk] = {};
+  CHR.mxc = {}; CHR.mxj = j; rifleFor(['swat', 'jpp', 'alpha'], j);
+}
+function rifleFor(L, j) {
+  for (const mk of L) { const src = CHR.src[mk]; if (!src) continue; CHR.mxc[mk] = {};
     for (const k in j) { const role = RIFLE_MAP[k]; if (!role) continue; try { CHR.mxc[mk][role] = retargetMx(j[k], src, role); if (mk === 'swat') { CHR.clips[role] = CHR.mxc[mk][role]; CHR.rifle = (CHR.rifle || 0) + 1; } } catch (e) { console.warn('retarget', mk, k, e); } } }
 }
 // Mixamo 뼈대 → 우리 캐릭터 뼈대: 기본 자세 차이를 뼈 방향으로 맞춰서 옮긴다(월드 회전 차이 방식)
@@ -1343,22 +1346,21 @@ async function loadGun(loader, name) {
 async function loadModels(onProg) {
   const loader = new GLTFLoader(); try { const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js'); loader.setMeshoptDecoder(MeshoptDecoder); } catch (e) {}
   loader.register((parser) => { parser.textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: 'img_textures' }; });
-  const keys = Object.keys(FILES), total = keys.length + Object.keys(GUNS).length;
+  const LATE = ['robA', 'robC', 'robB', 'kim'], keys = Object.keys(FILES).filter((k) => !LATE.includes(k)), total = keys.length + Object.keys(GUNS).length;
   let done = 0; const tick1 = () => onProg(++done, total);
   const jsons = keys.map((k) => fetch(FILES[k]).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + FILES[k]); return r.json(); }));
-  const wp = new THREE.Vector3();
-  for (let i = 0; i < keys.length; i++) {
-    const k = keys[i];
+  const wp = new THREE.Vector3(), one = async (k, js) => {
     try {
-      const j = await jsons[i]; const g = await loader.parseAsync(b64buf(j[0]), '');
+      const j = await js; const g = await loader.parseAsync(b64buf(j[0]), '');
       g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material && o.material.metalness > 0.6) o.material.metalness = 0.4; } });
       g.scene.updateMatrixWorld(true);
       const top = g.scene.getObjectByName('mixamorigHeadTop_End'), hips = g.scene.getObjectByName('mixamorigHips');
       const topY = top ? top.getWorldPosition(wp).y : new THREE.Box3().setFromObject(g.scene).max.y - 0.03, hipsY = hips ? hips.getWorldPosition(wp).y : 0.92;
       CHR.src[k] = { scene: g.scene, scale: HEIGHT[k] / (topY + 0.03), hipsY, anims: g.animations, hipsL: hips ? hips.position.y : 0 };
     } catch (err) { console.warn('model', k, err); }
-    tick1();
-  }
+  };
+  for (let i = 0; i < keys.length; i++) { await one(keys[i], jsons[i]); tick1(); }
+  BOOT.then(async () => { for (const k of LATE) await one(k, fetch(FILES[k]).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + FILES[k]); return r.json(); })); if (CHR.mxj) rifleFor(LATE, CHR.mxj); }).catch((e) => console.warn('late', e));
   for (const name of Object.keys(GUNS)) { try { CHR.guns[name] = await loadGun(loader, name); } catch (err) { console.warn('gun', name, err); } tick1(); }
   const sw = CHR.src.swat;
   if (!sw || !sw.anims.length) return false;
@@ -5926,6 +5928,7 @@ function swTcAct(a) { if (a === 'g') swUse(); else if (a === 'f') skillSmoke(); 
 function swStart(act) { VW.autoV = false; if (act === CH_ORDER[0]) CHRUN.legs = [];
   act = act || 1; if (act === 2027 && SBMD.md === 'city' && !CTY.d) { const l = $('load'); if (l) l.textContent = '서울 지도 불러오는 중…'; ctyLoad().catch(() => { SBMD.md = 'story'; }).then(() => swStart(2027)); return; }
   if (act === 2027 && SBMD.md === 'alley' && !ALY.ok) { const l = $('load'); if (l) l.textContent = '강남대로 불러오는 중…'; alyLoad().catch((e) => { console.warn(e); SBMD.md = 'story'; }).then(() => swStart(2027)); return; }
+  if (act === 2027 && SBMD.md !== 'alley' && SBMD.md !== 'city' && !STG.d && !STG.tr) { STG.tr = 1; const l = $('load'); if (l) l.textContent = '강남역 불러오는 중…'; const t0 = performance.now(), go = () => { if (STG.d || performance.now() - t0 > 45000 || STG.bad) swStart(2027); else setTimeout(go, 120); }; bootGo(); stgLoad(); go(); return; }
   ALY.on = false; ctyMode(act === 2027 && SBMD.md === 'city'); if (act === 2027 && SBMD.md === 'alley') alyMode(true); if (CTY.on && CTY.cache && CTY.cache.cvS) CVH.S = CTY.cache.cvS; const Dd = SW_DEF[act];
   scExit(); WS_DEF[2] = GXA[act] ? WS_GXSNIPE : WS_SNIPE; WS_DEF[0] = GXA[act] ? WS_SHOT : WS_KNIFE; // 광복전선: 대검 칸을 산탄총으로
   setAct(act); D.on = false; SW.act = act; SBH.on = act === 2027; face27(SBH.on);
@@ -9824,7 +9827,7 @@ function fogToggle() {
 const ST2 = { on: false, L: [], i: 0, done: null, fx: 0, fz: 0, zoom: 1, typeT: 0, full: false };
 const ST2_WHO = { '김상옥': ['#ffd24a', 'kim'], '분대장': ['#7ee08f', 'lead'], '알파 2': ['#4fb6ff', 'alpha'], '알파 3': ['#4fb6ff', 'alpha'], '알파 4': ['#ffb84a', 'alpha'], '내레이션': ['#b9c2d6', ''], '안정사 스님': ['#d9c7a0', ''] };
 const ST2_IMG = { kim: 'img/por_kim.png', lead: 'img/por_lead.png', alpha: 'img/por_alpha.png' }; // kim은 왼쪽을, 나머지는 오른쪽을 본다
-const ST2_OK = {}; for (const k in ST2_IMG) { const im = new Image(); im.onload = () => { ST2_OK[k] = true; }; im.src = ST2_IMG[k]; }
+const ST2_OK = {}; BOOT.then(() => { for (const k in ST2_IMG) { const im = new Image(); im.onload = () => { ST2_OK[k] = true; }; im.src = ST2_IMG[k]; } });
 {
   const st = document.createElement('style');
   st.textContent = `#stry{position:fixed;inset:0;z-index:60;display:none;font-family:"Noto Sans KR",sans-serif;cursor:pointer}
@@ -16735,9 +16738,9 @@ function sbDressTick(dt) {
 const CTY = window.__CTY = { on: false, d: null, p: null, lit: { value: 1 }, t: { value: 0 }, cache: null, fly: null, hide: [], pts: [], heli: [], boom: 5, S: [-21, 94], X: [2.8, -43.4] };
 // ---- 광장 전장 소품: 구덩이 · 잔해 · 방벽 · 고슴도치 · 철조망 · 불탄 전차 · 위장망 · 현수막(모형 한 덩어리)
 const PLZ = window.__PLZ = { ok: false, p: null, T: {}, d: null, b: null };
-function plzLoad() {
-  if (PLZ.p) return PLZ.p; const L = { conc_c: ['al_conc_c.jpg', { an: 8 }], conc_n: ['al_conc_n.jpg', { lin: 1, an: 4 }], metl_c: ['al_metl_c.jpg', { an: 8 }], metl_n: ['al_metl_n.jpg', { lin: 1, an: 4 }], brik_c: ['al_brik_c.jpg', { an: 8 }], brik_n: ['al_brik_n.jpg', { lin: 1, an: 4 }], rubl_c: ['al_rubl_c.jpg', { an: 8 }], rubl_n: ['al_rubl_n.jpg', { lin: 1, an: 4 }], asph_c: ['fx_asp_c.jpg', { an: 8 }], asph_n: ['fx_asp_n.jpg', { lin: 1, an: 4 }], ext: ['al_ext.webp', { an: 8, c: 1, cx: 1 }], mrk: ['al_mark.webp', { an: 4, c: 1, cx: 1 }] };
-  return (PLZ.p = Promise.all([fetch('models/plz.json').then((r) => { if (!r.ok) throw new Error(r.status + ' plz'); return r.json(); }), fetch('models/plz.bin').then((r) => { if (!r.ok) throw new Error(r.status + ' plz'); return r.arrayBuffer(); }).then((b) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }), ...Object.keys(L).map((k) => alTex(L[k][0], L[k][1]).then((t) => { PLZ.T[k] = t; }))]).then(([j, b]) => { PLZ.d = j; PLZ.b = b; PLZ.ok = true; }).catch((e) => { console.warn('plz off', e); PLZ.ok = false; }));
+function plzLoad(full) { // full: 광장 모형까지. 역은 재질 그림만 쓴다
+  if (PLZ.p && !(full && !PLZ.d)) return PLZ.p; const L = { conc_c: ['al_conc_c.jpg', { an: 8 }], conc_n: ['al_conc_n.jpg', { lin: 1, an: 4 }], metl_c: ['al_metl_c.jpg', { an: 8 }], metl_n: ['al_metl_n.jpg', { lin: 1, an: 4 }], brik_c: ['al_brik_c.jpg', { an: 8 }], brik_n: ['al_brik_n.jpg', { lin: 1, an: 4 }], rubl_c: ['al_rubl_c.jpg', { an: 8 }], rubl_n: ['al_rubl_n.jpg', { lin: 1, an: 4 }], asph_c: ['fx_asp_c.jpg', { an: 8 }], asph_n: ['fx_asp_n.jpg', { lin: 1, an: 4 }], ext: ['al_ext.webp', { an: 8, c: 1, cx: 1 }], mrk: ['al_mark.webp', { an: 4, c: 1, cx: 1 }] };
+  return (PLZ.p = Promise.all([!full ? null : fetch('models/plz.json').then((r) => { if (!r.ok) throw new Error(r.status + ' plz'); return r.json(); }), !full ? null : fetch('models/plz.bin').then((r) => { if (!r.ok) throw new Error(r.status + ' plz'); return r.arrayBuffer(); }).then((b) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }), ...Object.keys(L).map((k) => alTex(L[k][0], L[k][1]).then((t) => { PLZ.T[k] = t; }))]).then(([j, b]) => { if (full) { PLZ.d = j; PLZ.b = b; } PLZ.ok = true; }).catch((e) => { console.warn('plz off', e); PLZ.ok = false; }));
 }
 function plzMat(k) {
   const T = PLZ.T, at = k === 'ext' || k === 'mrk', m = new THREE.MeshStandardMaterial({ map: at ? T[k] : T[k + '_c'], normalMap: at ? null : T[k + '_n'], vertexColors: true, roughness: k === 'metl' ? 0.62 : k === 'ext' ? 0.85 : 0.8, metalness: k === 'metl' ? 0.25 : 0, envMapIntensity: k === 'metl' ? 0.8 : 0.5, transparent: k === 'mrk', depthWrite: k !== 'mrk', polygonOffset: k === 'mrk', polygonOffsetFactor: -3, polygonOffsetUnits: -8 });
@@ -16750,7 +16753,7 @@ function plzBuild(G0, D, hi) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N.slice(s * 12, (s + c) * 12), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(t, 3, true)); if (sw) g.setAttribute('aS', new THREE.BufferAttribute(sw, 1)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, MT[k] || (MT[k] = plzMat(k))); m.receiveShadow = k !== 'mrk'; m.castShadow = false; m.matrixAutoUpdate = false; m.userData.noMerge = 1; if (k === 'mrk') m.renderOrder = 2; if (hi && cl === 2) hi.push(m); G0.add(m); }
   for (const [x0, x1, z0, z1, h, k, lo] of J.ob) SW.obst.push({ x0, x1, z0, z1, kind: k, low: h < 1.4, hh: h / 2, top: (lo ? -SBH.H : 0) + h });
 }
-function ctyLoad() { return CTY.p || (CTY.p = fetch('models/city27.json').then((r) => { if (!r.ok) throw new Error(r.status + ' city27'); return r.json(); }).then((j) => Promise.all([cvhLoad(), wrLoad(), lndLoad(), plzLoad()]).then(() => (CTY.d = j))).catch((e) => { CTY.p = null; throw e; })); }
+function ctyLoad() { return CTY.p || (CTY.p = fetch('models/city27.json').then((r) => { if (!r.ok) throw new Error(r.status + ' city27'); return r.json(); }).then((j) => Promise.all([cvhLoad(), wrLoad().then(() => WR.city()), lndLoad(), plzLoad(1)]).then(() => (CTY.d = j))).catch((e) => { CTY.p = null; throw e; })); }
 // ---- 조각을 재질마다 한 덩어리로 모으는 통
 function cyA(m, o) { return Object.assign({ m, P: [], N: [], U: [], S: null, at: null, cs: false, rs: false }, o || {}, { I: [] }); }
 function cyQ(A, a, b, c, d, n, u0, v0, u1, v1, s) { const i = A.P.length / 3; A.P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2]); for (let k = 0; k < 4; k++) A.N.push(n[0], n[1], n[2]); A.U.push(u0, v0, u1, v0, u1, v1, u0, v1); if (s) { if (!A.S) A.S = []; for (let k = 0; k < 4; k++) A.S.push(s[0], s[1], s[2]); } A.I.push(i, i + 1, i + 2, i, i + 2, i + 3); }
@@ -17586,7 +17589,7 @@ function giAll(o) { if (GI.ok) o.traverse((q) => { if (q.material) for (const m 
 const STG = window.__STG = { p: null, ok: false, k: 2.4, sky: 0.20, fc: '#54504a', fn: 5, ff: 95 };
 const stgIn = () => STG.ok && SW.on && SW.act === 2027 && !CTY.on && !ALY.on;
 function stgLoad() {
-  return STG.p || (STG.p = fetch('models/st_gi2.bin').then((r) => { if (!r.ok) throw new Error('st_gi'); return r.arrayBuffer(); }).then((b) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }).then((b) => { const j = { o: [-20.6, -34.2], n: [103, 157, 13], s: 0.4, m: 90, e: 0.3, y: [-2.4, 0.5, 0.3] }; if (b.byteLength !== 103 * 157 * 13 * 8) throw new Error('st_gi size'); GI.V.sta = { j, v: giVol(j, b) }; GI.ok = true; giChunk(); STG.ok = true; }).then(() => { for (const k of ['bench','esc','gate','hyd','shelf','train','vend']) sbModel(k); return Promise.all([plzLoad(), fetch('models/stp.json').then((r) => { if (!r.ok) throw new Error('stp'); return r.json(); }), fetch('models/stp.bin').then((r) => { if (!r.ok) throw new Error('stp'); return r.arrayBuffer(); }).then((b) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; })]); }).then(([, j, b]) => { STG.d = j; STG.b = b; }).catch((e) => { console.warn('st_gi', e); }).then(() => { if (stgIn() && SBH.on && SW.g) stgOn(); }));
+  return STG.p || (STG.p = fetch('models/st_gi2.bin').then((r) => { if (!r.ok) throw new Error('st_gi'); return r.arrayBuffer(); }).then((b) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }).then((b) => { const j = { o: [-20.6, -34.2], n: [103, 157, 13], s: 0.4, m: 90, e: 0.3, y: [-2.4, 0.5, 0.3] }; if (b.byteLength !== 103 * 157 * 13 * 8) throw new Error('st_gi size'); GI.V.sta = { j, v: giVol(j, b) }; GI.ok = true; giChunk(); STG.ok = true; }).then(() => { for (const k of ['bench','esc','gate','hyd','shelf','train','vend']) sbModel(k); return Promise.all([plzLoad(), fetch('models/stp.json').then((r) => { if (!r.ok) throw new Error('stp'); return r.json(); }), fetch('models/stp.bin').then((r) => { if (!r.ok) throw new Error('stp'); return r.arrayBuffer(); }).then((b) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; })]); }).then(([, j, b]) => { STG.d = j; STG.b = b; }).catch((e) => { STG.bad = 1; console.warn('st_gi', e); }).then(() => { if (stgIn() && SBH.on && SW.g) stgOn(); }));
 }
 // 윤이 나는 돌바닥: 역 안을 거꾸로 한 번 더(3분의 1 크기로) 그려 바닥에 비춘다. 거친 곳일수록 흐리게
 const STR = { rt: null, c: null, f: [], u: { r: { value: null }, m: { value: new THREE.Matrix4() }, o: { value: 0 }, y: { value: 0 } } };
@@ -17703,8 +17706,8 @@ const WR = window.__WR = { ok: false, p: null, T: {}, imp: [], fxo: [], gm: [], 
 const WR_FOG = '#48434c';
 function wrTex(n, o) { return blobUrl(n).then((url) => new Promise((res, rej) => TEXL.load(url, (t) => { t.colorSpace = o.lin ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.wrapS = o.cx ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.wrapT = o.c ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = o.an || 1; res(t); URL.revokeObjectURL(url); }, undefined, rej))); }
 function wrLoad() {
-  if (WR.p) return WR.p; const L = { glass: ['fx_glass.webp', { c: 1, cx: 1, an: 4 }], sky: ['fx_sky3.jpg', { c: 1 }], grime: ['fx_grime.jpg', { lin: 1, an: 4 }], wet: ['fx_wet.jpg', { lin: 1, an: 2 }], smoke: ['fx_smoke.webp', { lin: 1, c: 1, cx: 1 }], fire: ['fx_fire.jpg', { c: 1, cx: 1 }], decal: ['fx_decal.webp', { c: 1, cx: 1, an: 6 }], asp_c: ['fx_asp_c.jpg', { an: 8 }], asp_n: ['fx_asp_n.jpg', { lin: 1, an: 4 }], pav_c: ['fx_pav_c.jpg', { an: 8 }], pav_n: ['fx_pav_n.jpg', { lin: 1, an: 4 }], grs_c: ['fx_grs_c.jpg', { an: 8 }], grs_n: ['fx_grs_n.jpg', { lin: 1, an: 4 }], shop: ['ct_shop.webp', { c: 1, cx: 1, an: 8 }], sign: ['ct_sign.webp', { c: 1, cx: 1, an: 8 }], tree: ['ct_tree.webp', { c: 1, cx: 1, an: 2 }], env: ['ct_env.jpg', { c: 1 }] }; for (const k of PB_KD) L['f' + k] = ['ct_f' + k + '.webp', { an: 8 }];
-  return (WR.p = Promise.all([fetch('models/war.json').then((r) => { if (!r.ok) throw new Error(r.status + ' war'); return r.json(); }).then((j) => { WR.J = j; }), ...Object.keys(L).map((k) => wrTex(L[k][0], L[k][1]).then((t) => { WR.T[k] = t; }))]).then(() => { WR.ok = true; }).catch((e) => { console.warn('war off', e); WR.ok = false; }));
+  if (WR.p) return WR.p; const L = { glass: ['fx_glass.webp', { c: 1, cx: 1, an: 4 }], grime: ['fx_grime.jpg', { lin: 1, an: 4 }], wet: ['fx_wet.jpg', { lin: 1, an: 2 }], smoke: ['fx_smoke.webp', { lin: 1, c: 1, cx: 1 }], fire: ['fx_fire.jpg', { c: 1, cx: 1 }], decal: ['fx_decal.webp', { c: 1, cx: 1, an: 6 }] }, LC = { sky: ['fx_sky3.jpg', { c: 1 }], asp_c: ['fx_asp_c.jpg', { an: 8 }], asp_n: ['fx_asp_n.jpg', { lin: 1, an: 4 }], pav_c: ['fx_pav_c.jpg', { an: 8 }], pav_n: ['fx_pav_n.jpg', { lin: 1, an: 4 }], grs_c: ['fx_grs_c.jpg', { an: 8 }], grs_n: ['fx_grs_n.jpg', { lin: 1, an: 4 }], shop: ['ct_shop.webp', { c: 1, cx: 1, an: 8 }], sign: ['ct_sign.webp', { c: 1, cx: 1, an: 8 }], tree: ['ct_tree.webp', { c: 1, cx: 1, an: 2 }], env: ['ct_env.jpg', { c: 1 }] }; for (const k of PB_KD) LC['f' + k] = ['ct_f' + k + '.webp', { an: 8 }]; const get = (Q) => Object.keys(Q).map((k) => wrTex(Q[k][0], Q[k][1]).then((t) => { WR.T[k] = t; })); WR.city = () => WR.cp || (WR.cp = Promise.all(get(LC)));
+  return (WR.p = Promise.all([fetch('models/war.json').then((r) => { if (!r.ok) throw new Error(r.status + ' war'); return r.json(); }).then((j) => { WR.J = j; }), ...get(L)]).then(() => { WR.ok = true; }).catch((e) => { console.warn('war off', e); WR.ok = false; }));
 }
 // ---- 안개: 도시에서는 멀수록 짙어지는 연무로(다른 작전은 예전 그대로)
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/RE_Direct\( directLight, /g, 'if ( directLight.visible ) RE_Direct( directLight, '); // 꺼져 있는 등은 계산하지 않는다
@@ -17862,7 +17865,7 @@ function wrFx(G0) { // 불 · 연기 · 불티 · 비
 }
 function wrFarSmoke() { return wrSmoke([[-190, 0, -640, 165, 420, 26, 0.5, 0.86, 0.009], [270, 40, -470, 98, 330, 24, 0.4, 0.86, 0.011], [430, 12, 190, 84, 260, 22, 0.5, 0.86, 0.012], [-330, 10, 250, 88, 290, 22, 0.5, 0.86, 0.011], [150, 0, 560, 140, 400, 24, 0.4, 0.86, 0.009], [-520, 0, -200, 126, 330, 22, 0.5, 0.86, 0.009], [560, 0, -160, 120, 330, 22, 0.5, 0.86, 0.01], [112, 20, -206, 38, 170, 22, 0.6, 0.86, 0.017], [-76, 8, 186, 26, 120, 20, 0.6, 0.84, 0.02]]); }
 function wrSky() { if (!WR.ok) return; const s = CTY.sky, u = s.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, Math.max(0.062, (90 - (1 - u.getY(i)) * 100.8 + 5.7) / 95.7)); u.needsUpdate = true; s.material.map = WR.T.sky; s.material.color.setRGB(1.55, 1.55, 1.62); s.material.needsUpdate = true; s.renderOrder = 5; }
-function wrFrame(raw, q) { if (!WR.ok || !WR.rain) return; const W = WR.u; W.q.value = q ? 0.4 : 1; WR.rain.visible = !q; WR.haze.visible = !q; WR.T.sky.offset.x = 0; }
+function wrFrame(raw, q) { if (!WR.ok || !WR.rain) return; const W = WR.u; W.q.value = q ? 0.4 : 1; WR.rain.visible = !q; WR.haze.visible = !q; if (WR.T.sky) WR.T.sky.offset.x = 0; }
 // ---- 시작할 때 그래픽 준비: 한 번에 하나씩(26초 멈춤) → 여러 개를 뒤에서 동시에. 다 되기 전에는 화면을 그리지 않고 뉴스 장면이나 준비 막대를 보여 준다
 function wrWarm() {
   if (window.__CAP || window.__noRender || WR.warmed || !renderer.compileAsync) { wrEnv(); warmUp(); return; } WR.warmed = 1; WR.hold = 1; WR.t0 = performance.now(); warmLoad(); try { DR.ct = 0; dChars(0); } catch (e) { softErr(e, 'dChars'); } const P = [];
@@ -18699,24 +18702,24 @@ function sbCineTick(dt) {
 const _skV = new THREE.Vector3();
 function sbSkull(a) { if (!(SW.on && SW.act === 2027 && VW.m === 3)) return; const el = document.createElement('div'); el.className = 'skl'; el.innerHTML = '<i></i><b></b>'; el.querySelector('b').textContent = (a.name || '').replace(/^(인질범|침투조) /, ''); ($('sbFx') || document.body).appendChild(el); BO.skl.push({ el, x: a.x, y: a.fy || 0, z: a.z, t: 2.6 }); }
 
-// ── 프롤로그 〈생방송이 끊긴 밤〉: 저녁 8시 가상 뉴스 생방송이 끊긴다 → 서울 (클릭·Space로 넘김). 영상(vid/open_g.mp4)이 안 열리면 사진 화면으로 ──
+// ── 프롤로그 〈생방송이 끊긴 밤〉: 저녁 8시 가상 뉴스 생방송이 끊긴다 → 서울 (클릭·Space로 넘김). 영상(vid/open_h.mp4)이 안 열리면 사진 화면으로 ──
 const PRO = { on: false, skipAll: /[?&]nopro\b/.test(location.search) };
 const PRO_CARDS = [
-  { bg: 'g27_pro_3', pos: '0% 0%', ch: '한빛 8시 뉴스', d: '2027. 6. 24 　20:00', tag: '오늘', tc: '#2457c5', h: '강남역 일대 퇴근길 혼잡… 밤부터 소나기', sub: '지금 강남역 일대는 퇴근길 시민들로 붐비고 있습니다.' },
-  { bg: 'g27_pro_3', pos: '100% 0%', ch: '한빛 8시 뉴스', d: '2027. 6. 24 　20:01', tag: '속보', h: '수도권 휴대전화 · 위성 신호 동시 두절', sub: '수도권 곳곳에서 휴대전화와 위성 신호가 한꺼번에 끊겼습니다.' },
-  { bg: 'g27_pro_3', pos: '0% 100%', ch: '한빛 8시 뉴스', d: '2027. 6. 24 　20:03', tag: '속보', h: '공군 전투기 긴급 출격… 휴전선 카메라 꺼져', sub: '이것이, 마지막으로 잡힌 화면입니다.' },
-  { bg: 'g27_pro_3', pos: '100% 100%', ch: '한빛 8시 뉴스', d: '2027. 6. 24 　20:04', tag: '긴급', h: '방송국 앞 총성… 가까운 지하철역으로 대피', sub: '시청자 여러분, 지금 바로 가까운 지하철역으로 대피하십시오.' },
+  { bg: 'g27_pro_5', pos: '0% 0%', ch: '한빛 8시 뉴스', d: '2027. 6. 24 　20:00', tag: '오늘', tc: '#2457c5', h: '강남역 일대 퇴근길 혼잡… 밤부터 소나기', sub: '지금 강남역 일대는 퇴근길 시민들로 붐비고 있습니다.' },
+  { bg: 'g27_pro_5', pos: '100% 0%', ch: '한빛 8시 뉴스', d: '2027. 6. 24 　20:01', tag: '속보', h: '수도권 휴대전화 · 위성 신호 동시 두절', sub: '수도권 곳곳에서 휴대전화와 위성 신호가 한꺼번에 끊겼습니다.' },
+  { bg: 'g27_pro_5', pos: '0% 100%', ch: '한빛 8시 뉴스', d: '2027. 6. 24 　20:03', tag: '속보', h: '공군 전투기 긴급 출격… 휴전선 카메라 꺼져', sub: '이것이, 마지막으로 잡힌 화면입니다.' },
+  { bg: 'g27_pro_5', pos: '100% 100%', ch: '한빛 8시 뉴스', d: '2027. 6. 24 　20:04', tag: '긴급', h: '방송국 앞 총성… 가까운 지하철역으로 대피', sub: '시청자 여러분, 지금 바로 가까운 지하철역으로 대피하십시오.' },
   { big: '신호 없음' },
-  { bg: 'g27_pro_4', pos: '0% 0%', place: '2027년 6월 24일 목요일 · 저녁 8시 20분', where: '서울 강남대로' },
-  { bg: 'g27_pro_4', pos: '100% 0%', place: '2호선 · 신분당선 강남역', where: "역 안 TV: '신호 없음'" },
+  { bg: 'g27_pro_6', pos: '0% 0%', place: '2027년 6월 24일 목요일 · 저녁 8시 20분', where: '서울 강남대로' },
+  { bg: 'g27_pro_6', pos: '100% 0%', place: '2호선 · 신분당선 강남역', where: "역 안 TV: '신호 없음'" },
 ];
 window.addEventListener('keydown', (e) => { if (PRO.on && PRO.key) { e.preventDefault(); e.stopImmediatePropagation(); PRO.key(e); } }, true);
 // 영상 구간(초): 8시 뉴스 → 속보 → 전투기 · 꺼지는 카메라 → 마지막 방송 → 신호 없음 → 서울광장 → 골목. 자막은 목소리에 맞춘다
-const PRO_T = [0, 8.08, 14.64, 24.4317, 38.5517, 40.7517, 48.9517], PRO_B = 44.5517;
-const PRO_S = [[[0.45, '한빛 8시 뉴스입니다.'], [2.3, '지금 강남역 일대는 퇴근길 시민들로 붐비고 있습니다.']], [[0.33, '방금 들어온 소식입니다.'], [1.95, '수도권 곳곳에서 휴대전화와 위성 신호가 한꺼번에 끊겼습니다.']], [[0.2, '공군 전투기가 긴급 출격했습니다.'], [2.8, '휴전선 감시 카메라도 5분 전부터 차례로 꺼지고 있습니다.'], [6.88, '이것이, 마지막으로 잡힌 화면입니다.']], [[2.4, '잠시만요.'], [3.85, '지금, 방송국 앞에서 총성이 들린다고 합니다.'], [7.7, '시청자 여러분, 지금 바로 가까운 지하철역으로 대피하십시오.'], [11.6, '다시 한번 말씀드립니다. 지금 바로…']], [], [[0.3, '상황실: 여기는 상황실. 강남대로에, 적이 내려오고 있다.'], [3.7, '']], [[0.4, '상황실: 알파팀, 즉시 투입하라. 시민부터 지켜라.'], [3.7, '']]];
+const PRO_T = [0, 6.32, 13.04, 22.8317, 36.9517, 39.1517, 47.3517], PRO_B = 42.9517;
+const PRO_S = [[[0.45, '한빛 8시 뉴스입니다.'], [2.45, '지금 강남역 일대는 퇴근길 시민들로 붐비고 있습니다.']], [[0.35, '방금 들어온 소식입니다.'], [2.06, '수도권 곳곳에서 휴대전화와 위성 신호가 한꺼번에 끊겼습니다.']], [[0.2, '공군 전투기가 긴급 출격했습니다.'], [2.8, '휴전선 감시 카메라도 5분 전부터 차례로 꺼지고 있습니다.'], [6.88, '이것이, 마지막으로 잡힌 화면입니다.']], [[2.4, '잠시만요.'], [3.85, '지금, 방송국 앞에서 총성이 들린다고 합니다.'], [7.7, '시청자 여러분, 지금 바로 가까운 지하철역으로 대피하십시오.'], [11.6, '다시 한번 말씀드립니다. 지금 바로…']], [], [[0.3, '상황실: 여기는 상황실. 강남대로에, 적이 내려오고 있다.'], [3.7, '']], [[0.4, '상황실: 알파팀, 즉시 투입하라. 시민부터 지켜라.'], [3.7, '']]];
 const PRO_K = [['강남대로 양방향 정체 · 버스 이용 권장', '강남역 11번 출구 주변 보행자 주의', '밤부터 서울 곳곳 소나기'], ['통신 3사 "원인 파악 중"', '지하철 일부 열차 서행', '긴급 신고는 가까운 지구대 · 소방서로'], ['합참 "상황 확인 중"', '인천 · 김포공항 이륙 중단', '접경 지역 주민 대피 시작'], ['가까운 지하철역으로 대피하십시오', '창문에서 떨어지십시오', '이 방송은 곧 중단될 수 있습니다']];
 function proVid(now) { // 제목 화면에서 미리 통째로 받아 두고(구간 넘기기가 바로 된다), 다 못 받았으면 받으면서 튼다
-  if (PRO.skipAll) return null; const F = 'vid/open_g.mp4'; if (!PRO.v) { const v = PRO.v = document.createElement('video'); v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.disablePictureInPicture = true; v.addEventListener('error', () => { if (v.src.startsWith('blob:') && !PRO.dir) { PRO.dir = 1; v.src = F; if (PRO.on) v.play().catch(() => { PRO.bad = 1; }); } else if (v.getAttribute('src')) PRO.bad = 1; }); }
+  if (PRO.skipAll) return null; const F = 'vid/open_h.mp4'; if (!PRO.v) { const v = PRO.v = document.createElement('video'); v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.disablePictureInPicture = true; v.addEventListener('error', () => { if (v.src.startsWith('blob:') && !PRO.dir) { PRO.dir = 1; v.src = F; if (PRO.on) v.play().catch(() => { PRO.bad = 1; }); } else if (v.getAttribute('src')) PRO.bad = 1; }); }
   const v = PRO.v; if (!PRO.ft && !now) PRO.ft = fetch(F, { signal: (PRO.ac = new AbortController()).signal }).then((q) => { if (!q.ok) throw 0; return q.blob(); }).then((b) => { if (!v.getAttribute('src') && PRO.v === v) v.src = PRO.url = URL.createObjectURL(b.type.startsWith('video') ? b : new Blob([b], { type: 'video/mp4' })); }).catch(() => { /* 시작할 때 다시 시도 */ });
   if (now && !v.getAttribute('src')) { if (PRO.ac) PRO.ac.abort(); v.src = F; } return v; // 미리 받기가 덜 끝났으면 멈추고 바로 이어 재생(두 번 받지 않게)
 }
@@ -19426,7 +19429,7 @@ function t27HTML(acts, loading) {
     '<div class="box t27k"><h3>조작</h3><div class="t27kb">' + t27Keys() + t27Mouse() + '</div><div class="t27leg">' + leg + '</div></div></div>' +
     (TOUCH ? '<p class="tonly">📱 왼쪽 스틱 이동 · 오른쪽 큰 버튼 사격 · 가로 화면</p>' : '') +
     '<details class="t27d t27s"><summary>난이도 · 화면 설정 · 진행 기록</summary>' + charBox() + '</details>' +
-    '<p class="cred t27c">1인칭 손 원본: "FPS AK-74m animations" by Cransh (CC-BY 4.0, 자세·무늬 수정) · 실사 텍스처: Poly Haven (CC0) · 일부 텍스처·이미지 AI 생성 · 서울 지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</p></div>';
+    '<p class="cred t27c">1인칭 손 원본: "FPS AK-74m animations" by Cransh (CC-BY 4.0, 자세·무늬 수정) · 실사 텍스처: Poly Haven (CC0) · 오프닝 뉴스·일부 이미지 AI 생성(가상) · 서울 지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</p></div>';
 }
 function charBox() {
   const il = itemLevel(), D = DIFF[R.diff], sf = spFree();
@@ -20604,19 +20607,19 @@ function opKey(e) {
 }
 
 // ================= boot
-blobUrl('img_a1.jpg').then((u) => document.documentElement.style.setProperty('--art', 'url(' + u + ')')).catch(() => {});
+blobUrl('img_a3.jpg').then((u) => document.documentElement.style.setProperty('--art', 'url(' + u + ')')).catch(() => {});
 const FACEU = {}; blobUrl('img_squad.jpg').then((u) => { FACEU.a = u; document.documentElement.style.setProperty('--face', 'url(' + u + ')'); }).catch(() => {});
 function face27(on) { if (on && !FACEU.b) { blobUrl('img_squad27.jpg').then((u) => { FACEU.b = u; if (SBH.on) face27(true); }).catch(() => {}); return; } const u = on ? FACEU.b : FACEU.a; if (u) document.documentElement.style.setProperty('--face', 'url(' + u + ')'); }
 tcBuild();
 { const n0 = scene.children.length; buildMap(); CAMP.objs = scene.children.slice(n0); CAMP.obst = OBST.slice(); CAMP.trees = TREES.slice(); CAMP.mgs = MGS.slice(); }
-showTitle(); alyLoad().catch(() => {}).then(() => stgLoad()); // 첫 구간(강남대로)부터 받고, 역은 이어서 받는다
+showTitle(); Promise.all([alyLoad().catch(() => {}), BOOT]).then(() => setTimeout(() => stgLoad(), 400)); // 첫 구간(강남대로)부터 받고, 역은 이어서 받는다
 requestAnimationFrame(frame); setTimeout(async () => { if (window.__CAP) return; frLoad(); }, 1500);
 { const q = new URLSearchParams(location.search); if (q.has('map')) m3Open(q.get('map')); } // ?map 이면 3D 지도부터 연다
-for (const k in VMOD.files) vmodLoad(k); dogLoad();
+BOOT.then(() => { for (const k in VMOD.files) vmodLoad(k); dogLoad(); });
 loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델 ' + d + ' / ' + n; }).then((ok) => {
-  CHR.loaded = true; if (!ok) console.warn('models missing, capsule bodies');
+  CHR.loaded = true; alyLoad().catch(() => {}).then(() => bootGo()); if (!ok) console.warn('models missing, capsule bodies');
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } }
-}).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } } });
+}).catch((err) => { console.warn(err); CHR.loaded = true; bootGo(); if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
 window.__QA = { dq: (lv) => { if (lv != null) { DQ.lv = lv; dqApply(); DQ.w = performance.now() + 9e5; } return { lv: DQ.lv, pr: renderer.getPixelRatio(), gpu: +DQ.gpu.toFixed(1), md: DQ.md, fn: DQ.fn.join(), ao: !!(ART.ao && ART.ao.enabled) }; }, SWe: () => SW.enemies, ownMs: () => CHR.ownMs, ri: () => ({ tri: renderer.info.render.triangles, calls: renderer.info.render.calls }), vwMan: (m) => vwMan(m), bo: (o) => sbBlackout(o), rpg: () => rpgFire(), rpgN: () => RPG.n, boom: (x, z) => rpgBoom(x, z, 0), rk: () => RPG.list.map((r) => ({ foe: r.foe, net: r.net })), dbgR: () => SW.enemies.filter((e) => e.rpg).map((e) => ({ x: +e.x.toFixed(1), z: +e.z.toFixed(1), fy: e.fy || 0, cd: +e.rpg.cd.toFixed(1), alive: e.alive, st: e.sw && e.sw.st, d: +Math.hypot(e.x - P.a.x, e.z - P.a.z).toFixed(1), los: !blocked(e.x, e.z, P.a.x, P.a.z) })), bones: () => { const e = SW.enemies.find((x) => x.ch && x.ch.model); const r = []; if (e) e.ch.model.traverse((o) => { if (o.isBone && r.length < 80) r.push(o.name); }); return { key: e && e.ch.key, r, meshes: (() => { const m = []; e && e.ch.model.traverse((o) => { if (o.isMesh) m.push(o.name + ':' + (o.material.name || '') + ':' + (o.material.color ? o.material.color.getHexString() : '')); }); return m; })() }; }, roles: () => SW.enemies.filter((e) => e.roleM).map((e) => e.role27 + (e.hid ? '(h)' : '')), killNear: () => { const p = P.a; let b = null, bd = 99; for (const e of SW.enemies) { if (!e.alive) continue; const d = Math.hypot(e.x - p.x, e.z - p.z); if (d < bd) { bd = d; b = e; } } if (b) { hurt(b, 999, 'player', { kb: [1, 0] }); } return b && b.name; }, alertAll: () => { for (const e of SW.enemies) if (e.sw) e.sw.st = 'alert'; }, dstat: () => ({ g: SBH.glass.filter((o) => o.gone).length, p: SBH.props.filter((o) => o.gone).length, ob: SW.obst.length }),  renderer, scene, DQq: () => DQ, ARTq: () => ART, CIVWq: () => CIVW, GRASSq: () => GRASS, fpMelee, skillQ, WS, PROPSq: () => JPR, BKDq: () => BKD, FLAREq: () => FLARE, NESTq: () => NEST, SWq: () => SW, GXSTq: () => (typeof GXST !== "undefined" ? GXST : null), FPAq: () => FPA, VWAq: () => VWA, JTKq: () => JTK, vehHit: (b, n) => barrelHit(b, n), ARTq: () => ART, HFXq: () => HFX, FOGq: () => FOG, LAMPq: () => SW.lamps, gxDrumsSpawn, GXSTq: () => GXST, step: (n) => { for (let i = 0; i < (n || 1); i++) frame(true); }, GX, lob,  gxOrder, SWo: () => SW, depStart, DEP, hurt, swEnd, obstQ: () => OBST, gxCoverPt, BRL, barrelHit, GXST, JN, GXS, SWg: () => SW.g, fpgSet: (o) => Object.assign(FPG, o), FPG, DQ, dqApply, attLoad, FPA, fpaSet: (p, r, k) => { FPA_POS = p; FPA_ROT = r; FPA_S = k; }, VW, vwSet, GSV, ATT, gsDecorate, GSM, SC, scEnter, scExit, scMark, WS_DEF, THREE, makeBody, play, bodyUpdate, CHR, GUNS, wsModel, WAVES_A12, M11, M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
